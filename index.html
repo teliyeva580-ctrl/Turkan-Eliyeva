@@ -164,7 +164,7 @@
                     </div>
                     <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight">İdarəetmə Paneli</h2>
                     <p class="text-slate-300 text-xs sm:text-sm max-w-xl">
-                        Edilən hər bir dəyişiklik avtomatik olaraq dərhal bulud bazasına sinxronizasiya olunur.
+                        Bütün testlər, suallar və nəticələr avtomatik olaraq dərhal bulud bazası ilə sinxronlaşır.
                     </p>
                 </div>
 
@@ -789,7 +789,7 @@
         </div>
     </div>
 
-    <!-- APPLICATION JAVASCRIPT WITH COMPLETE REAL-TIME CLOUD & LOCAL SYNC ENGINE -->
+    <!-- APPLICATION JAVASCRIPT WITH COMPLETE REAL-TIME CLOUD & ALL PREVIOUS EXAMS/TESTS -->
     <script>
         const BIN_ID = "67c0f167e41b4d34e49533f8";
         const API_KEY = "$2a$10$w8WzG9a1J2p3v4K5l6M7n.8p9q0r1s2t3u4v5w6x7y8z9A0B1C2D3E";
@@ -832,6 +832,36 @@
                             audio: "",
                             options: {},
                             correct: "10"
+                        },
+                        {
+                            id: "q3",
+                            category: "İnformatika",
+                            type: "closed",
+                            text: "Hansı qurğu xarici yaddaş qurğusudur?",
+                            image: "",
+                            audio: "",
+                            options: { A: "RAM", B: "Prosessor", C: "HDD (Sərt disq)", D: "Keş yaddaş", E: "Registr" },
+                            correct: "C"
+                        }
+                    ]
+                },
+                {
+                    id: "exam_2",
+                    title: "Riyaziyyat Ümumiləşdirici Sınaq #1",
+                    teacher: "Əsma Abbasova",
+                    duration: 150,
+                    price: 0,
+                    password: "",
+                    questions: [
+                        {
+                            id: "q201",
+                            category: "Riyaziyyat",
+                            type: "closed",
+                            text: "Tənliyi həll edin: 2x + 10 = 20",
+                            image: "",
+                            audio: "",
+                            options: { A: "3", B: "5", C: "10", D: "7", E: "4" },
+                            correct: "B"
                         }
                     ]
                 }
@@ -848,7 +878,6 @@
         let remainingSeconds = 180 * 60;
         let currentAdminTab = 'teachers';
 
-        // Anında bulud və yerli sinxronizasiya yüklənməsi
         async function syncLoadFromCloud() {
             try {
                 let res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
@@ -856,23 +885,25 @@
                 });
                 if (res.ok) {
                     let data = await res.json();
-                    if (data && data.record) {
+                    if (data && data.record && data.record.exams && data.record.exams.length > 0) {
                         db = data.record;
                     }
                 }
             } catch (e) {
                 console.log("Bulud bağlantısı yerli yaddaşla sinxronlaşdı:", e);
-                let localData = localStorage.getItem("onlayn_sinaq_db_v2");
+                let localData = localStorage.getItem("onlayn_sinaq_db_v3");
                 if (localData) {
                     try { db = JSON.parse(localData); } catch(err){}
                 }
             }
+            if (!activeAdminExamId && db.exams.length > 0) {
+                activeAdminExamId = db.exams[0].id;
+            }
             initApp();
         }
 
-        // Hər bir hərəkətdə dərhal buluda və yerli yaddaşa yazma
         async function syncSaveToCloud() {
-            localStorage.setItem("onlayn_sinaq_db_v2", JSON.stringify(db));
+            localStorage.setItem("onlayn_sinaq_db_v3", JSON.stringify(db));
             try {
                 await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
                     method: "PUT",
@@ -887,7 +918,6 @@
             }
         }
 
-        // Real-Time Polling: hər 3 saniyədən bir başqa cihazlardakı dəyişiklikləri dərhal ekrana gətirir
         setInterval(async function() {
             try {
                 let res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
@@ -1269,7 +1299,7 @@
             };
 
             db.results.push(resultObj);
-            syncSaveToCloud(); // Dərhal buluda yazılır ki, müəllim nəticələrdə görə bilsin
+            syncSaveToCloud();
 
             hideAllViews();
             document.getElementById("exam-result-view").classList.remove("hidden");
@@ -1366,7 +1396,7 @@
             };
 
             db.teachers.push(newT);
-            syncSaveToCloud(); // Dərhal buluda yazılır ki, admin paneldə görünsün
+            syncSaveToCloud();
             closeTeacherRegisterModal();
             alert("Qeydiyyatınız uğurla tamamlandı! İndi daxil ola bilərsiniz.");
             openTeacherLoginModal();
