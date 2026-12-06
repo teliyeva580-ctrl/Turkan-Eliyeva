@@ -223,7 +223,14 @@ label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
 .rec::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:bl 1.4s infinite}
 @keyframes bl{50%{opacity:.25}}
 .dur{display:inline-flex;gap:6px;align-items:center;font-size:14px;white-space:nowrap}
-.dur select{min-height:36px;padding:4px 8px;font-size:14px}
+.dur select,.dur input{min-height:36px;padding:4px 8px;font-size:14px}
+.dur input{width:72px;text-align:center}
+.rec.off::before{background:var(--mute,#888);animation:none}
+.rec.off{opacity:.75}
+.slnk{all:unset;cursor:pointer;font:inherit;color:inherit;font-weight:inherit;border-bottom:1px dashed currentColor;overflow-wrap:anywhere}
+.slnk:hover,.slnk:focus-visible{color:var(--y,#f5c542);outline:none}
+.spav{flex:none}.spav .uava{width:72px;height:72px;font-size:26px}
+#bRec.on{background:var(--red);color:#fff;border-color:var(--red)}
 .left{font-size:14px;white-space:nowrap;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.08)}
 .left.warn{background:var(--red);color:#fff}
 .bmid{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:0}
@@ -595,7 +602,7 @@ body:not([data-view=home]) .wafab{display:none}
  .side.open .sidel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 0 4px;animation:up .25s ease both}
  .side.open .sidel button{white-space:normal;min-height:46px;background:var(--panel);border:1px solid var(--line)}
  .side .sidel button.on{box-shadow:inset 0 -3px 0 var(--acc)}
- input,select,textarea,.inl input,.dur select,.wait .acts select{font-size:16px}
+ input,select,textarea,.inl input,.dur select,.dur input,.wait .acts select{font-size:16px}
  .hdr.home .links{display:none}
  .hdr.home.open .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding:6px 0 4px;animation:up .25s ease both}
  .hdr.home.open .links a{padding:10px 0;border-bottom:1px solid var(--line)}
@@ -788,6 +795,50 @@ tr.tot td{border-top:2px solid var(--acc)}
 @media (max-width:700px){.msgs .cvh .hsm{display:none}.fphead>.row{margin-left:0}}
 .fpage>a.btn{justify-self:start}
 
+/* ---------- ratings ---------- */
+.stars{display:inline-flex;gap:1px;color:#5a5f57;font-size:15px;letter-spacing:0;vertical-align:-1px}
+.stars i{font-style:normal}.stars i.f{color:#f6b93b}.stars i.h{background:linear-gradient(90deg,#f6b93b 50%,#5a5f57 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars.lg{font-size:20px}
+.rbadge{margin:-4px 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.revs{display:grid;gap:10px}
+.revl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg2);display:grid;gap:6px}
+.rev p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rev .row>span{display:inline-flex;align-items:center;gap:8px}.rev .uava{width:28px;height:28px;font-size:11px}
+.rpick{display:flex;align-items:center;gap:4px}
+.rpick button{font-size:36px;line-height:1;border:0;background:transparent;color:#5a5f57;cursor:pointer;padding:2px;transition:transform .15s,color .15s}
+.rpick button.on{color:#f6b93b}.rpick button:hover{transform:scale(1.15)}
+.rpick .mini{margin-left:8px;font-size:15px}
+.adminv select{min-height:38px;max-width:240px}
+
+/* rating link on teacher cards */
+.rbadge .rshow{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none}
+.rbadge .rbtn{color:var(--acc);font-weight:600;margin-left:auto}
+.rbadge .rbtn:hover{text-decoration:underline}
+
+/* ---------- blocking, plans ---------- */
+.blkn{margin:0;padding:14px;border-top:1px solid var(--line);color:var(--mut);text-align:center;font-size:14px}
+.msgs .cvh [data-dmblock].on{border-color:var(--coral);color:var(--coral)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.plan{position:relative;display:grid;gap:6px;align-content:start;transition:transform .3s,border-color .3s}
+.plan:hover{transform:translateY(-4px)}
+.plan h3{margin:0}.plan .pp{margin:0 0 4px;font-size:15px;color:var(--mut)}.plan .pp b{font:800 30px "Inter Tight",sans-serif;color:var(--ink)}
+.plan.pro .pp b{color:var(--acc)}
+.plan.cur{border-color:var(--acc);box-shadow:0 0 0 2px rgba(246,185,59,.35)}
+.plan .steps{margin:4px 0 0;font-size:14px}
+.pn{justify-self:start;display:inline-block;font:800 11px Inter,sans-serif;letter-spacing:.12em;border-radius:999px;padding:3px 10px;background:var(--mint);color:#06261b}
+.pn.pro,.plan.pro .pn{background:linear-gradient(90deg,var(--acc),var(--coral));color:#1b1505}
+.planbar .row{gap:10px}.planbar .row>span{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tarifb{background:radial-gradient(900px 260px at 80% 0,rgba(63,208,160,.10),transparent 70%)}
+
+/* ---------- narrow phones: nothing may stick out of the screen ---------- */
+.btn,.tag{max-width:100%}
+.plist li{flex-wrap:wrap;gap:6px}
+.wait .acts{flex-wrap:wrap;min-width:0}
+@media (max-width:480px){.btn{white-space:normal;text-align:center;line-height:1.25}.tag{white-space:normal}.wait li{flex-wrap:wrap}}
+.two>*,.grid>*{min-width:0}.plist .tag{white-space:normal;text-align:left}
+.hero{overflow:hidden}.hero-in{position:relative;z-index:1}@media (max-width:700px){.floaters span{font-size:20px!important;opacity:.12}}
+
 </style>
 </head>
 <body>
@@ -841,6 +892,7 @@ tr.tot td{border-top:2px solid var(--acc)}
 
   <div class="band" id="fenn"><div class="wrap"><h2 class="rv">Fənlərimiz</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">14 fənn üzrə dərs, sınaq və hazırlıq. Fənni seçin: müəllimlərini, sınaqlarını görün və kursa yazılın.</p><div class="subjg" id="subjList"></div></div></div>
   <div class="band alt" id="kurs"><div class="wrap"><h2 class="rv">Hazırlıq kursları</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">Kursu, fənni və müəllimi seçib sorğu göndərin. Müəllim təsdiqləyəndə onun dərs saatına uyğun qrupa əlavə olunursunuz.</p><div class="grid" id="courseList"></div></div></div>
+  <div class="band tarifb" id="tarif"><div class="wrap"><h2 class="rv">Müəllimlər üçün tariflər: Free və Pro</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">Müəllim kimi qoşulun: 7 şagirdə qədər tamamilə pulsuz. Şagird sayı artdıqca tarif özü dəyişir, ödəniş hər ay ilk giriş gününüzdə kabinetinizdə görünür.</p><div id="planList"></div><div class="row start" style="margin-top:16px"><button class="btn y" data-regt>Müəllim kimi qoşul</button></div></div></div>
   <div class="band" id="ach"><div class="wrap"><h2 class="rv">Şagirdlərimizin nailiyyətləri</h2><div class="grid" id="achList"></div>
     <p class="note" style="margin-top:12px">Bu bölməni admin doldurur: şagirdin adı, şəkli, nəticəsi və qəbul olduğu yer.</p></div></div>
   <div class="band" id="tests"><div class="wrap"><h2 class="rv">Sınaqlar</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">Pulsuz sınaqlar hamıya açıqdır. Ödənişli sınaq: karta ödəniş, çek WhatsApp-a, admin təsdiqləyəndən sonra açılır.</p><div class="fchips rv" id="testF" role="group" aria-label="Sınaqları fənnə görə süz"></div><div class="grid" id="testList"></div></div></div>
@@ -857,8 +909,8 @@ tr.tot td{border-top:2px solid var(--acc)}
   <footer class="band"><div class="wrap grid">
     <div><p style="font:800 20px/1.2 'Inter Tight',sans-serif">Onlayn Sınaq Akademiyası</p><p class="mini">Canlı dərslər və onlayn sınaqlar</p></div>
     <div><p style="font-weight:600">Əlaqə</p><p class="mini">WhatsApp: <a href="https://wa.me/994558586707" target="_blank" rel="noopener">055 858 67 07</a><br>Ünvan: Bakı şəhəri</p></div>
-    <div><p style="font-weight:600">Bölmələr</p><p class="mini"><a href="#fenn">Fənlər</a> · <a href="#tests">Sınaqlar</a> · <a href="#books">Kitablar</a> · <a href="#news">Xəbərlər</a><br><button type="button" class="tname mini" data-privacy>Məxfilik qaydası</button></p></div>
-    <div><p style="font-weight:600">Rəhbərlik</p><p class="mini">Sayt qurucusu: Türkan Əliyeva<br>Adminlər və müəllimlər (Riyaziyyat, İnformatika): Türkan Əliyeva, Əsma Abbasova</p></div>
+    <div><p style="font-weight:600">Bölmələr</p><p class="mini"><a href="#fenn">Fənlər</a> · <a href="#tarif">Tariflər</a> · <a href="#tests">Sınaqlar</a> · <a href="#books">Kitablar</a> · <a href="#news">Xəbərlər</a><br><button type="button" class="tname mini" data-privacy>Məxfilik qaydası</button></p></div>
+    <div><p style="font-weight:600">Rəhbərlik</p><p class="mini">Saytın qurucusu və rəhbəri: Türkan Əliyeva<br>Saytın rəhbəri: Əsma Abbasova<br>Hər ikisi Riyaziyyat və İnformatika müəllimidir</p></div>
   </div></footer>
 </section>
 
@@ -905,8 +957,9 @@ tr.tot td{border-top:2px solid var(--acc)}
     <div class="bar">
       <div class="gname"><b id="rName">11-A Riyaziyyat</b><button class="btn s ghost t-only" id="rRen">Adını dəyiş</button>
         <form id="renameForm" class="inl" hidden><input id="renIn" aria-label="Qrupun yeni adı"><button class="btn s y">Saxla</button></form></div>
-      <span class="rec">Yazılır</span><span id="liveSt"></span>
-      <label class="dur t-only">Müddət <select id="rDur"><option value="45">45 dəq</option><option value="60" selected>60 dəq</option><option value="75">75 dəq</option><option value="90">90 dəq</option><option value="120">120 dəq</option></select></label>
+      <span class="rec" id="recSt">Yazılır</span><span id="liveSt"></span>
+      <button class="btn s t-only" id="bRec">⏹ Yazını dayandır</button>
+      <form class="dur t-only" id="durF">Müddət <input id="rDur" type="number" min="5" max="300" step="1" value="60" inputmode="numeric" aria-label="Dərsin müddəti, dəqiqə"> dəq</form>
       <span class="left" id="rLeft">60:00</span>
       <button class="btn s" id="bCam">📷 Kamera</button><button class="btn s" id="bMic">🎙 Mikrofon</button>
       <button class="btn s t-only" id="bShare">🖥 Ekranı paylaş</button>
@@ -997,7 +1050,7 @@ A.CLASSES=['1-ci sinif','2-ci sinif','3-cü sinif','4-cü sinif','5-ci sinif','6
 /* follows (student → teacher), teacher posts, monthly teacher reports; commission the course takes from teachers */
 A.MON=['yanvar','fevral','mart','aprel','may','iyun','iyul','avqust','sentyabr','oktyabr','noyabr','dekabr'];
 A.vp=s=>s&&s.vn?`${s.vr||'Valideyn'}: ${s.vn}${s.vt?', '+s.vt:''}`:'';
-A.fol=[];A.posts=[];A.reps=[];A.COM={stu:3,test:3,pdf:1};
+A.fol=[];A.posts=[];A.reps=[];A.rates=[];A.blocks=[];A.bans=[];A.bills=[];A.COM={stu:3,test:3,pdf:1};
 A.opts=(list,sel)=>list.map(s=>`<option ${s===sel?'selected':''}>${A.esc(s)}</option>`).join('');
 /* passwords: only a hash is kept. Prototype only: a real site checks passwords on its server */
 A.pwHash=s=>'h'+A.hash('osa:'+s).toString(36)+A.hash(s+':osa').toString(36);
@@ -1014,8 +1067,11 @@ A.teachers=[
  {n:'Günay Quliyeva',f:'İngilis dili',y:'7 il təcrübə',e:'Xarici dil müəllimliyi, bakalavr',b:'Qrammatika, oxu və dinləmə bacarıqları üzərində işləyir. Dərslərdə audio materiallardan istifadə edir.',a:'',ph:null},
  {n:'Tural İsmayılov',f:'Fizika',y:'10 il təcrübə',e:'Fizika, magistr',b:'Məsələ həllinə xüsusi diqqət ayırır, hər mövzunu təcrübə və nümunə ilə izah edir.',a:'«Fizika məsələləri» kitabının müəllifi',ph:null}];
 /* the two admins also teach: Riyaziyyat and İnformatika. They log in as admin or as teacher with the same password */
-A.ADMIN_T={'Türkan Əliyeva':{y:'Akademiyanın qurucusu',b:'Riyaziyyat və informatika üzrə dərs keçir. Akademiyanın qurucusu və rəhbəridir.'},'Əsma Abbasova':{y:'Akademiyanın rəhbəri',b:'Riyaziyyat və informatika üzrə dərs keçir. Akademiyanın rəhbərlərindən biridir.'}};
-A.ensureAdminT=()=>{for(const n of [...A.ADMINS].reverse()){const t=A.teachers.find(x=>x.n===n),d=A.ADMIN_T[n];if(!t)A.teachers.unshift({n,f:'Riyaziyyat',f2:'İnformatika',y:d.y,e:'',b:d.b,a:'',ph:null,adm:true});else{t.adm=true;if(!t.f2&&t.f!=='İnformatika')t.f2='İnformatika'}}};
+A.ADMIN_T={'Türkan Əliyeva':{y:'Saytın qurucusu və rəhbəri',b:'Riyaziyyat və informatika üzrə dərs keçir. Onlayn Sınaq Akademiyası saytının qurucusu və rəhbəridir.'},'Əsma Abbasova':{y:'Saytın rəhbəri',b:'Riyaziyyat və informatika üzrə dərs keçir. Onlayn Sınaq Akademiyası saytının rəhbərlərindən biridir.'}};
+/* the title shown on the two admins' cards */
+A.titleOf=n=>n==='Türkan Əliyeva'?'Saytın qurucusu və rəhbəri':A.ADMINS.includes(n)?'Saytın rəhbəri':'';
+const OLD_T=['Akademiyanın qurucusu','Akademiyanın rəhbəri','Riyaziyyat və informatika üzrə dərs keçir. Akademiyanın qurucusu və rəhbəridir.','Riyaziyyat və informatika üzrə dərs keçir. Akademiyanın rəhbərlərindən biridir.'];
+A.ensureAdminT=()=>{for(const n of [...A.ADMINS].reverse()){const t=A.teachers.find(x=>x.n===n),d=A.ADMIN_T[n];if(!t)A.teachers.unshift({n,f:'Riyaziyyat',f2:'İnformatika',y:d.y,e:'',b:d.b,a:'',ph:null,adm:true});else{t.adm=true;if(!t.f2&&t.f!=='İnformatika')t.f2='İnformatika';if(OLD_T.includes(t.y))t.y=d.y;if(OLD_T.includes(t.b))t.b=d.b}}};
 A.ensureAdminT();
 /* a teacher may teach two subjects */
 A.tF=t=>t.f+(t.f2&&t.f2!==t.f?', '+t.f2:'');
@@ -1181,7 +1237,7 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
    - A.bus sends live-lesson messages (board, chat, quiz) to everyone who has the site open: other tabs, and other viewers where a live room is available. */
 (()=>{'use strict';
 const A=window.A,VER='osa3';
-const KEYS=['teachers','stus','groups','lessons','books','creqs','pwreqs','news','ach','regs','tapps','logins','pays','reqs','mats','results','recs','tests','journal','pw','quizzes','qruns','dms','hw','hws','fol','posts','reps'];A.KEYS=KEYS;
+const KEYS=['teachers','stus','groups','lessons','books','creqs','pwreqs','news','ach','regs','tapps','logins','pays','reqs','mats','results','recs','tests','journal','pw','quizzes','qruns','dms','hw','hws','fol','posts','reps','rates','blocks','bans','bills'];A.KEYS=KEYS;
 /* blob: links only live as long as the page that made them: never store them */
 const rep=(k,v)=>typeof v==='string'&&v.startsWith('blob:')?null:v;
 const last={};let lsFull=false;
@@ -1770,7 +1826,7 @@ addEventListener('hashchange',route);
 function header(){const home=curH==='home';$('#hdr').classList.toggle('home',home);$('#hdr').classList.remove('open');
   $('#links').innerHTML=home?['teach:Müəllimlər','fenn:Fənlər','about:Haqqımızda','kurs:Kurslar','kitab:Kitab','tests:Sınaqlar','books:Nəşrlər','news:Xəbərlər','faq:Suallar'].map(x=>{const[a,b]=x.split(':');return`<a href="#${a}">${b}</a>`}).join('')
     :`<a href="#home">Ana səhifə</a>${S.role?`<a href="#${cabOf(S.role)}">Kabinetim</a>`:''}`;
-  $('#acts').innerHTML=S.role?`${home?`<a class="btn s y" href="#${cabOf(S.role)}">Kabinetim</a>`:''}<div class="user">${uava(S.user)}<span class="nm"><b>${esc(S.user)}</b><small>${ROLE[S.role]}${S.user==='Türkan Əliyeva'?' · sayt qurucusu':''}</small></span></div>${A.ADMINS.includes(S.user)&&S.role!=='sagird'?`<button class="btn s swr" data-swrole="${S.role==='admin'?'muellim':'admin'}" title="${S.role==='admin'?'Müəllim kabinetinə keç':'Admin panelinə keç'}">⇄ <span>${S.role==='admin'?'Müəllim kabineti':'Admin paneli'}</span></button>`:''}<button class="btn s ghost" data-logout>Çıxış</button>`
+  $('#acts').innerHTML=S.role?`${home?`<a class="btn s y" href="#${cabOf(S.role)}">Kabinetim</a>`:''}<div class="user">${uava(S.user)}<span class="nm"><b>${esc(S.user)}</b><small>${ROLE[S.role]}${S.user==='Türkan Əliyeva'?' · saytın qurucusu və rəhbəri':''}</small></span></div>${A.ADMINS.includes(S.user)&&S.role!=='sagird'?`<button class="btn s swr" data-swrole="${S.role==='admin'?'muellim':'admin'}" title="${S.role==='admin'?'Müəllim kabinetinə keç':'Admin panelinə keç'}">⇄ <span>${S.role==='admin'?'Müəllim kabineti':'Admin paneli'}</span></button>`:''}<button class="btn s ghost" data-logout>Çıxış</button>`
     :`<button class="btn s ghost" data-reg>Qeydiyyat</button><button class="btn s y" data-login>Giriş</button>`;
   if(S.role&&A.drawBell)A.drawBell();
   {const h=$('#hdr'),l=$('#links');h.classList.remove('crowd');if(home&&l.scrollWidth>l.clientWidth+4)h.classList.add('crowd')}
@@ -1795,7 +1851,7 @@ const R={};
 let slideT=0,slideI=0;
 R.home=()=>{
   const fl=$('#floaters');if(!fl.children.length){const sy='π ∑ √ ∫ ∞ △ x² α β ∠ ≈ ½ θ Δ ƒ(x) ∈ ⊥ %'.split(' '),co=['#f6b93b','#3fd0a0','#ff7a59','#6cc3ff','#f3f0e6'];
-    fl.innerHTML=sy.map((s,i)=>{const h=A.hash(s+i);return`<span style="left:${h%95}%;top:${(h>>5)%90}%;--fs:${22+(h>>3)%40}px;--c:${co[i%5]};--t:${10+(h%9)}s;--dl:-${h%7}s;--dx:${(h%80)-40}px;--dy:${((h>>4)%80)-40}px;--r:${(h%60)-30}deg">${s}</span>`}).join('')}
+    fl.innerHTML=sy.map((s,i)=>{const h=A.hash(s+i);/* symbols stay at the left and right edges so they never sit on the text */return`<span style="left:${i%2?h%9:87+h%9}%;top:${(h>>5)%90}%;--fs:${22+(h>>3)%40}px;--c:${co[i%5]};--t:${10+(h%9)}s;--dl:-${h%7}s;--dx:${(h%80)-40}px;--dy:${((h>>4)%80)-40}px;--r:${(h%60)-30}deg">${s}</span>`}).join('')}
   const st=[[A.groups.length,'aktiv qrup'],[A.SUBJ.length,'fənn'],[A.teachers.length,'müəllim'],[A.tests.filter(t=>t.pub).length*9,'sınaq']];
   $('#stats').innerHTML=st.map(s=>`<div class="stat"><b data-count="${s[0]}">0</b><span>${s[1]}</span></div>`).join('');
   const sio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;sio.disconnect();$$('[data-count]').forEach(b=>{const n=+b.dataset.count,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}));sio.observe($('#stats'));
@@ -1820,7 +1876,7 @@ function testList(){const subs=A.SUBJ.filter(s=>A.tests.some(t=>t.pub&&t.subj===
   $('#testF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tsSubj?'on':''}" data-xsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
   $('#testList').innerHTML=ts.map(testCard).join('')||'<p class="empty">Bu fənn üzrə hələ sınaq yoxdur.</p>'}
 /* a teacher's card on the home page and on a subject page: big photo, subjects, experience, education, short text */
-const tCard=(t,k)=>{const i=A.teachers.indexOf(t);return stag(`<div class="card hov tcard"><div class="ava" data-teach="${i}" role="button" tabindex="0" aria-label="${esc(t.n)}: önizləmə">${t.ph?`<img src="${t.ph}" alt="${esc(t.n)}">`:esc(A.ini(t.n))}${A.hasPv(t)?'<span class="pvb" aria-hidden="true">▶</span>':''}${t.adm?'<span class="tbadge">Akademiya rəhbəri</span>':''}</div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button></h3><p class="k">${esc(A.tF(t))}${t.y?' · '+esc(t.y):''}</p>${t.e?`<p class="mini tedu">🎓 ${esc(t.e)}</p>`:''}${t.pi||t.b?`<p class="mini tclip">${esc(t.pi||t.b)}</p>`:''}<div class="row start"><button class="btn s ghost" data-teach="${i}">${A.hasPv(t)?'▶ Önizləmə':'Ətraflı'}</button><button class="btn s y" data-tpick="${i}">Müəllimi seç</button>${A.folBtn?A.folBtn(t.n):''}</div></div>`,k)};
+const tCard=(t,k)=>{const i=A.teachers.indexOf(t);return stag(`<div class="card hov tcard"><div class="ava" data-teach="${i}" role="button" tabindex="0" aria-label="${esc(t.n)}: önizləmə">${t.ph?`<img src="${t.ph}" alt="${esc(t.n)}">`:esc(A.ini(t.n))}${A.hasPv(t)?'<span class="pvb" aria-hidden="true">▶</span>':''}${t.adm?'<span class="tbadge">'+esc(A.titleOf(t.n))+'</span>':''}</div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button></h3><p class="k">${esc(A.tF(t))}${t.y?' · '+esc(t.y):''}</p>${A.rateBadge?A.rateBadge(t.n):''}${t.e?`<p class="mini tedu">🎓 ${esc(t.e)}</p>`:''}${t.pi||t.b?`<p class="mini tclip">${esc(t.pi||t.b)}</p>`:''}<div class="row start"><button class="btn s ghost" data-teach="${i}">${A.hasPv(t)?'▶ Önizləmə':'Ətraflı'}</button><button class="btn s y" data-tpick="${i}">Müəllimi seç</button>${A.folBtn?A.folBtn(t.n):''}</div></div>`,k)};
 const noTeach=s=>`<div class="card empty-c"><span class="sic" aria-hidden="true">${esc(A.SUBJ_IC[s]||'✦')}</span><h3>${esc(s)}: müəllim tezliklə əlavə olunacaq</h3><p class="mini">Bu fənn üzrə qrup açılanda kursa yazıla bilərsiniz. İndi pulsuz sınağı həll edin və ya bizə yazın.</p><div class="row start"><a class="btn s wa" href="${A.waLink('Salam! '+s+' fənni üzrə kursla maraqlanıram.')}" target="_blank" rel="noopener">WhatsApp-da yaz</a><button class="btn s ghost" data-regt>Müəllim kimi qoşul</button></div></div>`;
 function teachList(){const subs=A.SUBJ,ts=A.teachers.filter(t=>!tSubj||A.tHas(t,tSubj));
   $('#teachF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tSubj?'on':''}" data-tsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
@@ -1862,6 +1918,7 @@ function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teache
   c.querySelector('.roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;r=b.dataset.r;$$('[data-r]',c).forEach(x=>x.classList.toggle('on',x===b));fill()};
   c.querySelector('#lgForgot').onclick=()=>forgotPw(r,c.querySelector('#lgN').value);
   c.querySelector('#lgF').onsubmit=e=>{e.preventDefault();const n=c.querySelector('#lgN').value,p=c.querySelector('#lgP');
+    if(r!=='admin'&&A.isBanned&&A.isBanned(n)){const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=`Bu hesab admin tərəfindən bloklanıb. Ətraflı məlumat üçün WhatsApp-a yazın: <a href="${A.waLink('Salam! Hesabım bloklanıb: '+n)}" target="_blank" rel="noopener">${A.WA_SHOW}</a>`;p.value='';return}
     if(A.pw[A.pwKey(r,n)]!==A.pwHash(p.value)){fails++;const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`;p.value='';p.focus();
       if(fails>=2)c.querySelector('#lgForgot').classList.add('pulse');if(fails===3)A.logA(`${n} (${ROLE[r]}): 3 dəfə yanlış şifrə ilə giriş cəhdi`);return}
     login(r,n)}}
@@ -1923,10 +1980,12 @@ function teacherCard(i){const t=A.teachers[i];
    ${t.e?`<p><b>Təhsil:</b> ${esc(t.e)}</p>`:''}<p>${esc(t.b)}</p>${t.a?`<p><b>Nailiyyətlər:</b></p><ul class="steps">${t.a.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
    </div></div>${A.hasPv(t)?`<div class="pvbox"><p class="lbl2">Önizləmə: müəllim özü haqqında</p>${A.pvHTML(t)}${t.pi?`<p class="pvi">${esc(t.pi)}</p>`:''}</div>`:''}
    ${(()=>{const gs=A.groups.filter(g=>g.t===t.n);return gs.length?`<p class="mini" style="margin:0">Dərs saatları: ${gs.map(g=>`${esc(g.subj)}, ${esc(g.days)} ${g.time}`).join(' · ')}</p>`:''})()}
-   <div class="row end"><button class="btn ghost" data-x>Bağla</button>${A.folBtn?A.folBtn(t.n):''}${S.role&&S.role!=='sagird'?'':`<button class="btn y" data-tpick="${i}">Bu müəllimi seç</button>`}</div>`,true)}
+   ${A.reviewsHTML?A.reviewsHTML(t.n):''}<div class="row end"><button class="btn ghost" data-x>Bağla</button>${A.folBtn?A.folBtn(t.n):''}${S.role&&S.role!=='sagird'?'':`<button class="btn y" data-tpick="${i}">Bu müəllimi seç</button>`}</div>`,true)}
 /* books and PDFs: electronic copies only; the file opens in the student's cabinet after the admin approves the payment */
 const bookPending=(n,id)=>A.reqs.some(r=>r.s===n&&r.bid===id&&r.st==='Gözləyir');
 function buyBook(id){const b=A.book(id);if(!b)return;
+  /* an admin opens every book and PDF without paying */
+  if(S.role==='admin'){const u=A.safeUrl(b.file);if(u){const a=document.createElement('a');a.href=u;a.download=b.n+'.pdf';a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else A.toast('Bu kitabın PDF faylı hələ yüklənməyib: «Kitablar və PDF» bölməsindən əlavə edin');return}
   if(S.role!=='sagird'){pending='sagird';S.tab.sagird='kitab';A.toast('Elektron kitab şəxsi kabinetinizə gəlir: daxil olun və ya qeydiyyatdan keçin');openLogin('sagird');return}
   if(A.owns(S.user,id)){S.tab.sagird='kitab';go('sagird');return}
   if(bookPending(S.user,id)){A.toast('Bu kitab üçün ödənişiniz adminin təsdiqini gözləyir');return}
@@ -1948,11 +2007,11 @@ function openPay(o){let k=1044+A.reqs.length+(Date.now()%7);while(A.reqs.some(r=
    <a class="btn wa" id="waBtn" href="${A.waLink(msg,WA)}" target="_blank" rel="noopener">WhatsApp-a çeki göndər · ${esc(WAS)}</a>
    <div class="row end"><button class="btn ghost" data-x>Sonra</button><button class="btn y" id="paySent">Çeki göndərdim</button></div>
    <p class="mini" style="margin:0">Saytda kart məlumatlarınız soruşulmur.</p>`);
-  let done=false;const add=()=>{if(done)return;done=true;A.reqs.unshift({ts:Date.now(),id,s:o.who,w:o.w,m:o.m,t:A.nowStr(),st:'Gözləyir',tid:o.tid,bid:o.bid,gid:o.gid,rep:o.rep,to:T?T.n:null,extra:'Çek WhatsApp-a göndərilib'+(T?' (müəllimə)':'')});A.logA(`${o.who}: ödəniş sorğusu ${id} (${o.w}, ${A.money(o.m)}) — çek ${T?'müəllim '+T.n+' nömrəsinə':'WhatsApp-a'} göndərildi`)};
+  let done=false;const add=()=>{if(done)return;done=true;A.reqs.unshift({ts:Date.now(),id,s:o.who,w:o.w,m:o.m,t:A.nowStr(),st:'Gözləyir',tid:o.tid,bid:o.bid,gid:o.gid,rep:o.rep,bill:o.bill,to:T?T.n:null,extra:'Çek WhatsApp-a göndərilib'+(T?' (müəllimə)':'')});A.logA(`${o.who}: ödəniş sorğusu ${id} (${o.w}, ${A.money(o.m)}) — çek ${T?'müəllim '+T.n+' nömrəsinə':'WhatsApp-a'} göndərildi`)};
   c.querySelector('#cpCard').onclick=()=>{const ok=()=>A.toast('Kart nömrəsi kopyalandı');try{navigator.clipboard.writeText(CARD).then(ok,()=>A.toast('Kart nömrəsi: '+cardFmt(CARD)))}catch(e){A.toast('Kart nömrəsi: '+cardFmt(CARD))}};
   c.querySelector('#waBtn').addEventListener('click',add);c.querySelector('#paySent').onclick=()=>{add();A.close();A.toast(`Sorğunuz ${T?'müəllimə':'adminə'} göndərildi. Təsdiqdən sonra aktivləşəcək.`);const v=cabOf(S.role);if(curH===v)R[v]()}}
 function testFlow(id){const t=A.test(id);if(!t)return;
-  if(!t.p){A.startTest(t);return}
+  if(!t.p||S.role==='admin'){A.startTest(t);return}
   if(S.role!=='sagird'){pending='sagird';A.toast('Ödənişli sınaq üçün şagird kimi daxil olun');openLogin('sagird');return}
   if(A.access(t,S.user)){A.startTest(t);return}
   if(A.pending(t,S.user)){A.toast('Ödənişiniz adminin təsdiqini gözləyir');return}
@@ -1978,10 +2037,10 @@ const AF2={
  sagirdler:()=>{const all=A.stus,inG=all.filter(s=>A.myGroups(s.n).length).length;return`<h2>Şagirdlər</h2>
   <div class="stats"><div class="stat"><b>${all.length}</b><span>qeydiyyatlı şagird</span></div><div class="stat"><b>${inG}</b><span>qrupda oxuyur</span></div><div class="stat"><b>${all.length-inG}</b><span>hələ qrupu yoxdur</span></div><div class="stat"><b>${kPend()}</b><span>kurs sorğusu gözləyir</span></div></div>
   <div class="card"><div class="fgrid" style="margin-bottom:12px"><label class="f">Ad ilə axtar<input id="stQ" placeholder="Məs.: Aysel"></label><label class="f">Fənn<select id="stF"><option value="">Bütün fənlər</option>${A.opts(SUBJ_ALL())}</select></label></div>
-  ${tbl(['Şagird','Telefon','Qrup','Müəllim','Fənn','Davamiyyət',''],all.map(s=>{const r=stuRow(s);return`<tr data-stn="${esc(s.n.toLowerCase())}" data-sts="${esc(r.sb.join('|'))}"><td><b>${esc(s.n)}</b><br><span class="mini">${esc(s.c||'')}</span></td><td class="nw">${esc(s.tel||'')}${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}</td><td>${r.gs.map(g=>esc(g.id)).join(', ')||tg('Qrupsuz','y')}</td><td>${r.ts.map(esc).join(', ')||'—'}</td><td>${r.sb.map(esc).join(', ')||'—'}</td><td>${r.gs.length?A.stuStats(s.n).att+'%':'—'}</td><td><button class="btn s" data-viewstu="${esc(s.n)}">Kabinet</button></td></tr>`}))}
+  ${tbl(['Şagird','Telefon','Qrup','Müəllim','Fənn','Davamiyyət',''],all.map(s=>{const r=stuRow(s);return`<tr data-stn="${esc(s.n.toLowerCase())}" data-sts="${esc(r.sb.join('|'))}"><td><b>${A.stuLink(s.n)}</b><br><span class="mini">${esc(s.c||'')}</span></td><td class="nw">${esc(s.tel||'')}${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}</td><td>${r.gs.map(g=>esc(g.id)).join(', ')||tg('Qrupsuz','y')}</td><td>${r.ts.map(esc).join(', ')||'—'}</td><td>${r.sb.map(esc).join(', ')||'—'}</td><td>${r.gs.length?A.stuStats(s.n).att+'%':'—'}</td><td><button class="btn s" data-viewstu="${esc(s.n)}">Kabinet</button></td></tr>`}))}
   <p class="mini" id="stCount" style="margin:10px 0 0">Göstərilir: ${all.length} şagird</p></div>`},
  kurs:()=>`<h2>Kurs sorğuları</h2><p class="lock">Şagird kursu və müəllimi seçib sorğu göndərir. Müəllim təsdiqləyəndə şagird onun dərs saatına uyğun qrupa əlavə olunur. Hamısı burada qeyd olunur.</p>
-  <div class="card">${tbl(['Kod','Şagird','Kurs','Fənn','Müəllim','Göndərilib','Status','Qrup'],A.creqs.map(r=>{const g=r.g&&A.grp(r.g);return`<tr><td class="code">${r.id}</td><td><b>${esc(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${esc(r.t)}</td><td class="nw">${esc(r.at)}</td><td>${stTag(r.st)}</td><td>${g?`${esc(g.id)} · ${esc(g.days)} ${g.time}`:'—'}</td></tr>`}))}</div>`,
+  <div class="card">${tbl(['Kod','Şagird','Kurs','Fənn','Müəllim','Göndərilib','Status','Qrup'],A.creqs.map(r=>{const g=r.g&&A.grp(r.g);return`<tr><td class="code">${r.id}</td><td><b>${A.stuLink(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${esc(r.t)}</td><td class="nw">${esc(r.at)}</td><td>${stTag(r.st)}</td><td>${g?`${esc(g.id)} · ${esc(g.days)} ${g.time}`:'—'}</td></tr>`}))}</div>`,
  kitab:()=>`<div class="row"><h2 style="margin:0">Kitablar və PDF</h2><button class="btn y" data-bnew>+ Yeni kitab / PDF</button></div><p class="mini">Yalnız elektron variant satılır. Üz qabığı şəklini yükləyin, qiyməti dəyişin və satılacaq PDF faylını əlavə edin: ödəniş təsdiqlənəndə şagird onu kabinetində yükləyir.</p>
   <div class="grid">${A.books.map(b=>`<form class="card bkform" data-bk="${b.id}" style="display:grid;gap:10px"><div class="row start" style="gap:12px;flex-wrap:nowrap"><img class="bimg" src="${A.coverSrc(b)}" alt=""><div style="display:grid;gap:6px"><label class="btn s">🖼 Üz qabığı<input type="file" accept="image/*" data-bkimg hidden></label>${b.img?'<button type="button" class="btn s ghost" data-bkimgdel>Şəkli sil</button>':''}<label class="btn s">📄 PDF fayl<input type="file" accept="application/pdf,.pdf" data-bkfile hidden></label><span class="mini">${b.file?'✓ Fayl yüklənib':'Fayl hələ yoxdur'}</span></div></div>
    <label class="f">Növ<select name="kind">${A.opts(['Kitab','PDF'],b.kind)}</select></label><label class="f">Ad<input name="n" required value="${esc(b.n)}"></label><label class="f">Müəllif<input name="a" value="${esc(b.a)}"></label>
@@ -2016,14 +2075,14 @@ const AF={
  umumi:()=>`<h1 class="sm">Xoş gəldiniz, ${esc(S.user)}</h1><div class="stats"><div class="stat"><b>${pend()}</b><span>təsdiq gözləyən ödəniş</span></div><div class="stat"><b>${newRegs()}</b><span>yeni qeydiyyat və müraciət</span></div><div class="stat"><b>${A.lessons.length}</b><span>bugünkü dərs</span></div><div class="stat"><b>${A.lessons.filter(l=>l.st==='Canlı').length}</b><span>canlı dərs</span></div></div>
   <div class="card"><h3>Bugünkü dərslər</h3><p class="mini">Admin istənilən dərsə daxil ola bilər.</p><ul class="sched">${A.lessons.map(l=>{const g=A.grp(l.g);return`<li><span class="t">${l.t}</span><div><b>${esc(g.id)} · ${esc(g.subj)}</b><br><span class="mini">${esc(g.t)}</span></div><div class="row">${stTag(l.st)}${l.st!=='Bitib'?`<button class="btn s ${l.st==='Canlı'?'r':''}" data-start="${esc(l.g)}">Dərsə daxil ol</button>`:''}</div></li>`}).join('')}</ul></div>`,
  tesdiq:()=>{const p=A.reqs.filter(r=>r.st==='Gözləyir');return`<h2>Ödəniş təsdiqi</h2><p class="lock">Şagird ödənişi edir və çeki WhatsApp-a göndərir. Çeki yoxlayıb burada təsdiqləyin: sınaq, kurs və ya kitab sifarişi avtomatik aktivləşir.</p>
-  <div class="card"><h3>Gözləyənlər</h3><ul class="wait">${p.map(r=>`<li><div><b>${esc(r.s)}</b> · <span class="code">${r.id}</span>${r.to?' '+tg('Müəllimə: '+r.to,'b'):''}<br>${esc(r.w)}${r.extra?`<br><span class="mini">${esc(r.extra)}</span>`:''}<br><span class="mini">${esc(r.t)}</span></div><div class="acts"><span class="m">${A.money(r.m)}</span><button class="btn s m" data-ap="${r.id}">Təsdiqlə</button><button class="btn s ghost" data-rj="${r.id}">Rədd et</button></div></li>`).join('')||'<li class="empty">Gözləyən ödəniş yoxdur.</li>'}</ul></div>
+  <div class="card"><h3>Gözləyənlər</h3><ul class="wait">${p.map(r=>`<li><div><b>${A.stuLink(r.s)}</b> · <span class="code">${r.id}</span>${r.to?' '+tg('Müəllimə: '+r.to,'b'):''}<br>${esc(r.w)}${r.extra?`<br><span class="mini">${esc(r.extra)}</span>`:''}<br><span class="mini">${esc(r.t)}</span></div><div class="acts"><span class="m">${A.money(r.m)}</span><button class="btn s m" data-ap="${r.id}">Təsdiqlə</button><button class="btn s ghost" data-rj="${r.id}">Rədd et</button></div></li>`).join('')||'<li class="empty">Gözləyən ödəniş yoxdur.</li>'}</ul></div>
   <div class="card"><h3>Tarixçə</h3>${tbl(['Kod','Şagird','Nə üçün','Vaxt','Məbləğ, ₼','Status'],A.reqs.filter(r=>r.st!=='Gözləyir').map(r=>`<tr><td class="code">${r.id}</td><td>${esc(r.s)}</td><td>${esc(r.w)}</td><td class="nw">${esc(r.t)}</td><td class="n">${A.money(r.m)}</td><td>${stTag(r.st)}</td></tr>`))}</div>`},
  qeyd:()=>`<h2>Qeydiyyatlar</h2><div class="card"><h3>Şagird qeydiyyatları</h3><p class="mini">Saytda qeydiyyatdan keçən hər kəs burada görünür. Şagirdi qrupa əlavə edin.</p>${tbl(['Ad','Telefon','Sinif','Fənn','Vaxt','Status',''],A.regs.map((r,i)=>`<tr><td><b>${esc(r.ad)}</b></td><td class="nw">${esc(r.tel)}${r.vn?`<br><span class="mini">${esc(A.vp(r))}</span>`:''}</td><td>${esc(r.sinif)}</td><td>${esc(r.fenn)}</td><td class="nw">${esc(r.t)}</td><td>${stTag(r.st)}</td><td>${r.st==='Yeni'?`<form class="inl" data-rega="${i}"><select aria-label="Qrup">${A.groups.map(g=>`<option>${esc(g.id)}</option>`).join('')}</select><button class="btn s">Qrupa əlavə et</button></form>`:''}</td></tr>`))}</div>
   <div class="card"><h3>Müəllim müraciətləri</h3><ul class="wait">${A.tapps.map((t,i)=>`<li><div class="stu" style="grid-template-columns:auto minmax(0,1fr)">${t.ph?`<img src="${t.ph}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`:uava(t.n)}<div><b>${esc(t.n)}</b> · ${esc(A.tF(t))} · ${esc(t.y)}<br><span class="mini">${esc(t.e)} · ${esc(t.tel)} · ${esc(t.t)}</span><br><span class="mini">${esc(t.b)}</span></div></div><div class="acts">${t.st==='Gözləyir'?`<button class="btn s m" data-tap="${i}">Təsdiqlə</button><button class="btn s ghost" data-tapr="${i}">Rədd et</button>`:stTag(t.st)}</div></li>`).join('')||'<li class="empty">Müraciət yoxdur.</li>'}</ul></div>`,
  giris:()=>`<h2>Girişlər</h2><p class="mini">Sayta daxil olan hər kəs. Şifrələr burada görünmür.</p><div class="card">${tbl(['Kim','Rol','Vaxt','Cihaz'],A.logins.map(l=>`<tr><td><b>${esc(l.w)}</b></td><td>${esc(l.r)}</td><td class="nw">${esc(l.t)}</td><td>${esc(l.d)}</td></tr>`))}</div>`,
  odenis:()=>{const s=A.pays.filter(p=>p.st==='Ödənilib').reduce((a,p)=>a+p.m,0);return`<h2>Aylıq ödənişlər</h2><div class="stats"><div class="stat"><b>${A.money(s)}</b><span>dekabrda daxil olub</span></div><div class="stat"><b>${A.pays.filter(p=>p.st==='Gecikir').length}</b><span>gecikən</span></div></div><div class="card">${tbl(['Şagird','Nə üçün','Tarix','Məbləğ, ₼','Status'],A.pays.map(p=>`<tr><td><b>${esc(p.s)}</b></td><td>${esc(p.w)}</td><td>${p.d}</td><td class="n">${A.money(p.m)}</td><td>${stTag(p.st)}</td></tr>`))}</div>`},
  yazi:()=>`<h2>Dərs yazıları</h2><div class="card">${recList(A.recs,null)}</div>`,
- muel:()=>`<div class="row"><h2 style="margin:0">Müəllimlər</h2><button class="btn y" data-tedit="new">+ Yeni müəllim</button></div><p class="mini">Müəllimin kartına klikləyin: hansı qruplara, neçə şagirdə və kimlərə dərs dediyi açılır. Şəkil və məlumatı «Redaktə et» ilə dəyişin.</p><div class="grid">${A.teachers.map((t,i)=>{const gs=A.groups.filter(g=>g.t===t.n),n=gs.reduce((s,g)=>s+g.s.length,0);return`<div class="card hov gcard" data-tinfo="${i}" role="button" tabindex="0"><div class="ava">${t.ph?`<img src="${t.ph}" alt="">`:esc(A.ini(t.n))}</div><h3>${esc(t.n)}</h3><p class="k">${esc(A.tF(t))} · ${esc(t.y)}</p><div class="row start" style="gap:6px;margin-bottom:10px">${tg(gs.length+' qrup','b')}${tg(n+' şagird','g')}</div><div class="row start"><button class="btn s y" data-tinfo="${i}">Şagirdlərinə bax</button><button class="btn s" data-tedit="${i}">Redaktə et</button></div></div>`}).join('')}</div>`,
+ muel:()=>`<div class="row"><h2 style="margin:0">Müəllimlər</h2><button class="btn y" data-tedit="new">+ Yeni müəllim</button></div><p class="mini">Müəllimin kartına klikləyin: hansı qruplara, neçə şagirdə və kimlərə dərs dediyi açılır. Şəkil və məlumatı «Redaktə et» ilə dəyişin.</p><div class="grid">${A.teachers.map((t,i)=>{const gs=A.groups.filter(g=>g.t===t.n),n=gs.reduce((s,g)=>s+g.s.length,0);return`<div class="card hov gcard" data-tinfo="${i}" role="button" tabindex="0"><div class="ava">${t.ph?`<img src="${t.ph}" alt="">`:esc(A.ini(t.n))}</div><h3>${esc(t.n)}</h3><p class="k">${esc(A.tF(t))} · ${esc(t.y)}</p><div class="row start" style="gap:6px;margin-bottom:10px">${tg(gs.length+' qrup','b')}${tg(n+' şagird','g')}</div><div class="row start"><button class="btn s y" data-tinfo="${i}">Şagirdlərinə bax</button><button class="btn s m" data-viewt="${esc(t.n)}">Kabinet</button><button class="btn s" data-tedit="${i}">Redaktə et</button></div></div>`}).join('')}</div>`,
  xeber:()=>`<h2>Xəbərlər və media</h2>
   <div class="card"><h3>Kitab təqdimatı videosu</h3><p class="mini">Ön səhifədəki «Kitabımın təqdimatı» bölməsində oynayır. MP4 faylını seçin.</p><div class="mprev">${A.bookVid?`<video controls playsinline src="${A.bookVid}"></video><button class="btn s ghost" data-bvdel>Videonu sil</button>`:'<span class="mini">Video hələ yüklənməyib.</span>'}</div><label class="btn y" style="justify-self:start">🎬 Video seç<input type="file" accept="video/*" id="bvIn" hidden></label></div>
   <div class="card"><h3>Yeni xəbər</h3><form id="nwF" class="fgrid"><label class="f full">Başlıq<input name="t" required></label><label class="f">Bölmə<select name="l"><option>Xəbər</option><option>Qeydiyyat</option><option>Pulsuz sınaq</option><option>Nəticələr</option><option>Nəşr</option><option>Məsləhət</option></select></label><label class="f">Simvol (şəkil yoxdursa)<input name="ic" value="✦" maxlength="3"></label>
@@ -2031,15 +2090,15 @@ const AF={
    <div class="row end full"><button class="btn y">Dərc et</button></div></form></div>
   <div class="card"><h3>Dərc olunmuş xəbərlər</h3><ul class="wait">${A.news.map(n=>`<li><div class="stu" style="grid-template-columns:96px minmax(0,1fr)"><div class="ncard" style="border-radius:10px;overflow:hidden"><div class="nm" style="font-size:22px">${n.vid?'<span>🎬</span>':`<img src="${n.img||A.art(n.id,n.ic||'✦')}" alt="">`}</div></div><div><b>${esc(n.t)}</b><br><span class="mini">${esc(n.d)} · ${esc(n.l)}${n.vid?' · video':n.img?' · şəkil':''}</span></div></div><div class="acts"><button class="btn s ghost" data-ndel="${n.id}">Sil</button></div></li>`).join('')}</ul>
   <p class="note">Prototipdə yüklənən fayllar yalnız bu brauzer pəncərəsində qalır. Sayt serverə qoyulanda fayllar serverdə saxlanılacaq və hamı görəcək.</p></div>`,
- qayda:()=>`<h2>Qaydalar və adminlər</h2><div class="two"><div class="card"><h3>Qaydalar</h3><ul class="steps"><li>Canlı dərsə yalnız həmin qrupun şagirdləri, qrupun müəllimi və adminlər daxil ola bilər.</li><li>Dərsə 20 dəqiqədən çox gecikən şagird avtomatik qayıb yazılır.</li><li>Hər dərs yazılır. Dərs bitəndə müəllimdən yalnız mövzu soruşulur, yazı qrupun bütün şagirdlərinin kabinetinə düşür.</li><li>Ödənişli sınaq, kurs və kitab: çek WhatsApp-a göndərilir, admin təsdiqləyəndə aktivləşir.</li></ul></div>
-  <div class="card"><h3>Rəhbərlik</h3><ul class="plist"><li><span>${uava('Türkan Əliyeva')} Türkan Əliyeva</span>${tg('Sayt qurucusu · admin · Riyaziyyat, İnformatika müəllimi','y')}</li><li><span>${uava('Əsma Abbasova')} Əsma Abbasova</span>${tg('Admin · Riyaziyyat, İnformatika müəllimi','y')}</li></ul></div></div>`};
+ qayda:()=>`<h2>Qaydalar və adminlər</h2><div class="two"><div class="card"><h3>Qaydalar</h3><ul class="steps"><li>Canlı dərsə yalnız həmin qrupun şagirdləri, qrupun müəllimi və adminlər daxil ola bilər.</li><li>Dərsə 20 dəqiqədən çox gecikən şagird avtomatik qayıb yazılır.</li><li>Dərsin yazısını müəllim istədiyi vaxt başladır və dayandırır, dərsin müddətini dəqiqə ilə özü yazır. Dərs bitəndə müəllimdən yalnız mövzu soruşulur, yazı qrupun bütün şagirdlərinin kabinetinə düşür.</li><li>Ödənişli sınaq, kurs və kitab: çek WhatsApp-a göndərilir, admin təsdiqləyəndə aktivləşir.</li></ul></div>
+  <div class="card"><h3>Rəhbərlik</h3><ul class="plist"><li><span>${uava('Türkan Əliyeva')} Türkan Əliyeva</span>${tg('Saytın qurucusu və rəhbəri · admin · Riyaziyyat, İnformatika müəllimi','y')}</li><li><span>${uava('Əsma Abbasova')} Əsma Abbasova</span>${tg('Saytın rəhbəri · admin · Riyaziyyat, İnformatika müəllimi','y')}</li></ul></div></div>`};
 Object.assign(AF,AF2);
 function teacherInfo(i){const t=A.teachers[i],gs=A.groups.filter(g=>g.t===t.n),n=gs.reduce((s,g)=>s+g.s.length,0),cr=A.creqs.filter(r=>r.t===t.n&&r.st==='Gözləyir');
   A.dlg(`<div class="row start" style="gap:14px;flex-wrap:nowrap"><div class="ava" style="width:72px;height:72px;aspect-ratio:1;margin:0;font-size:24px;flex:none;cursor:default">${t.ph?`<img src="${t.ph}" alt="">`:esc(A.ini(t.n))}</div><div><h3 style="font-size:22px">${esc(t.n)}</h3><p class="k" style="margin:4px 0 0">${esc(A.tF(t))} · ${esc(t.y)}</p></div></div>
    <div class="stats"><div class="stat"><b>${gs.length}</b><span>qrup</span></div><div class="stat"><b>${n}</b><span>şagird</span></div><div class="stat"><b>${cr.length}</b><span>gözləyən kurs sorğusu</span></div></div>
-   ${gs.map(g=>`<div class="infobox"><div class="row"><b>${esc(g.id)} · ${esc(g.subj)}</b><span class="mini">${esc(g.days)}, ${g.time} · ${g.s.length} şagird</span></div><div class="chips">${g.s.map(s=>`<span class="chip">${uava(s)}${esc(s)}</span>`).join('')||'<span class="mini">Qrupda şagird yoxdur</span>'}</div></div>`).join('')||'<p class="empty">Bu müəllimin hələ qrupu yoxdur.</p>'}
+   ${gs.map(g=>`<div class="infobox"><div class="row"><b>${esc(g.id)} · ${esc(g.subj)}</b><span class="mini">${esc(g.days)}, ${g.time} · ${g.s.length} şagird</span></div><div class="chips">${g.s.map(s=>`<span class="chip">${uava(s)}${A.stuLink(s)}</span>`).join('')||'<span class="mini">Qrupda şagird yoxdur</span>'}</div></div>`).join('')||'<p class="empty">Bu müəllimin hələ qrupu yoxdur.</p>'}
    ${cr.length?`<p class="mini" style="margin:0">Gözləyən sorğular: ${cr.map(r=>esc(r.s)+' ('+esc(r.course)+')').join(', ')}</p>`:''}
-   <div class="row end"><button class="btn" data-tedit="${i}">Redaktə et</button><button class="btn y" data-x>Bağla</button></div>`,true)}
+   <div class="row end"><button class="btn" data-tedit="${i}">Redaktə et</button><button class="btn m" data-viewt="${esc(t.n)}">Kabinetinə daxil ol</button><button class="btn y" data-x>Bağla</button></div>`,true)}
 R.admin=()=>{cab('admin','#aSide','#aMain',AT,AF);
   const bv=$('#bvIn');if(bv)bv.onchange=()=>A.readFile(bv.files[0],u=>{A.bookVid=u;A.toast('Video ön səhifəyə qoyuldu');R.admin()});
   const nf=$('#nwF');if(nf){let media=null,kind=null;$('#nwM').onchange=e=>{const f=e.target.files[0];if(!f)return;kind=/^video/.test(f.type)?'vid':'img';A.readFile(f,u=>{media=u;$('#nwPrev').innerHTML=kind==='vid'?`<video controls src="${u}"></video>`:`<img src="${u}" alt="">`})};
@@ -2058,35 +2117,38 @@ function recList(rs,who){if(!rs.length)return'<p class="empty">Hələ dərs yaz�
   return`<ul class="lsn">${rs.map(r=>{const a=who?A.att(r,who):null;return`<li class="${a&&!a.a?'miss':''}"><span class="d">${esc(r.d)}<small>${esc(r.wd)}</small></span><div class="tp"><b>${esc(r.t)}</b><div class="row">${tg(r.g)}${tg(r.m+' dəq')}${a?tg(a.t,a.c):''}${a&&!a.a?'<span class="mini">Yazını izləyib mövzunu öyrənin</span>':''}</div></div><button class="btn s y" data-izle="${r.id}">▶ İzlə</button></li>`}).join('')}</ul>`}
 
 /* teacher */
-const meT=()=>S.role==='muellim'?S.user:'Leyla Məmmədova';
+/* an admin can open any teacher's cabinet: S.viewT is the teacher shown */
+const meT=()=>{if(S.role==='muellim')return S.user;if(S.viewT&&A.teachers.some(t=>t.n===S.viewT))return S.viewT;const t=A.teachers.find(x=>!A.ADMINS.includes(x.n))||A.teachers[0];return t?t.n:''};
 const myG=()=>A.groups.filter(g=>g.t===meT());
 const myCreq=()=>A.creqs.filter(r=>r.t===meT());
 const MT=[['umumi','Ümumi baxış'],['sorgu','Şagird sorğuları',()=>myCreq().filter(r=>r.st==='Gözləyir').length],['qrup','Qruplarım'],['cedvel','Dərs cədvəli'],['yazi','Dərs yazıları'],['mat','Materiallar və kitablar'],['sinaq','Sınaqlarım'],['profil','Profil və şifrə']];
 const MF={
  sorgu:()=>{const P=myCreq().filter(r=>r.st==='Gözləyir'),H=myCreq().filter(r=>r.st!=='Gözləyir'),gs=myG();return`<h2>Şagird sorğuları</h2><p class="lock">Şagird sizi müəllim kimi seçib kursa qoşulmaq istəyir. Dərs saatı uyğun olan qrupu seçib təsdiqləyin: şagird həmin qrupa əlavə olunur və dərslərə qoşulur. Hər şey admin panelində qeyd olunur.</p>
-  <div class="card"><ul class="wait">${P.map(r=>{const s=A.stus.find(x=>x.n===r.s)||{};return`<li><div><b>${esc(r.s)}</b> · ${esc(s.c||'')} · <span class="nw">${esc(s.tel||'')}</span>${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}<br>${tg(r.course,'b')} ${tg(r.subj)}<br>${r.msg?`<span class="mini">«${esc(r.msg)}»</span><br>`:''}<span class="mini">${esc(r.at)}</span></div>
-   <div class="acts">${gs.length?`<select id="cg-${r.id}" aria-label="Qrup">${gs.map(g=>`<option value="${esc(g.id)}">${esc(g.id)} · ${esc(g.days)} ${g.time}</option>`).join('')}</select><button class="btn s m" data-capp="${r.id}">Təsdiqlə və qrupa əlavə et</button>`:'<span class="mini">Əvvəlcə «Qruplarım» bölməsində qrup yaradın</span>'}<button class="btn s ghost" data-crej="${r.id}">Rədd et</button></div></li>`}).join('')||'<li class="empty">Gözləyən sorğu yoxdur.</li>'}</ul></div>
-  <div class="card"><h3>Tarixçə</h3>${tbl(['Şagird','Kurs','Fənn','Status','Qrup'],H.map(r=>`<tr><td><b>${esc(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${stTag(r.st)}</td><td>${esc(r.g||'—')}</td></tr>`))}</div>`},
+  <div class="card"><ul class="wait">${P.map(r=>{const s=A.stus.find(x=>x.n===r.s)||{};return`<li><div><b>${A.stuLink(r.s)}</b> · ${esc(s.c||'')} · <span class="nw">${esc(s.tel||'')}</span>${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}<br>${tg(r.course,'b')} ${tg(r.subj)}<br>${r.msg?`<span class="mini">«${esc(r.msg)}»</span><br>`:''}<span class="mini">${esc(r.at)}</span></div>
+   <div class="acts"><select id="cg-${r.id}" aria-label="Qrup">${gs.map(g=>`<option value="${esc(g.id)}">${esc(g.id)} · ${esc(g.days)} ${g.time}</option>`).join('')}<option value="">Hələ qrupsuz (sonra əlavə edərəm)</option></select><button class="btn s m" data-capp="${r.id}">Qəbul et</button><button class="btn s" data-dmto="${esc(r.s)}">✉ Yaz</button><button class="btn s ghost" data-crej="${r.id}">Rədd et</button></div></li>`}).join('')||'<li class="empty">Gözləyən sorğu yoxdur.</li>'}</ul>
+   <p class="mini" style="margin:10px 0 0">Qəbul edəndə şagirdə avtomatik mesaj gedir və onunla «Mesajlar» bölməsində yazışa bilirsiniz.</p></div>
+  <div class="card"><h3>Tarixçə</h3>${tbl(['Şagird','Kurs','Fənn','Status','Qrup'],H.map(r=>`<tr><td><b>${A.stuLink(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${stTag(r.st)}</td><td>${esc(r.g||'—')}</td></tr>`))}</div>`},
  profil:()=>profHTML(),
  umumi:()=>{const gs=myG(),ls=A.lessons.filter(l=>gs.some(g=>g.id===l.g));return`<h1 class="sm">Salam, ${esc(meT())}</h1><div class="stats"><div class="stat"><b>${gs.length}</b><span>qrup</span></div><div class="stat"><b>${gs.reduce((s,g)=>s+g.s.length,0)}</b><span>şagird</span></div><div class="stat"><b>${ls.length}</b><span>bugünkü dərs</span></div><div class="stat"><b>${A.tests.filter(t=>t.by===meT()).length}</b><span>sınaq</span></div></div>
   <div class="card"><h3>Bu gün</h3><ul class="sched">${ls.map(l=>`<li><span class="t">${l.t}</span><div><b>${esc(l.g)}</b><br><span class="mini">${A.grp(l.g).s.length} şagird</span></div><div class="row">${stTag(l.st)}${l.st!=='Bitib'?`<button class="btn s ${l.st==='Canlı'?'r':'m'}" data-start="${esc(l.g)}">${l.st==='Canlı'?'Dərsə qayıt':'Dərsə başla'}</button>`:''}</div></li>`).join('')||'<li class="empty">Bu gün dərsiniz yoxdur.</li>'}</ul></div>`},
  qrup:()=>`<h2>Qruplarım</h2><p class="mini">Qrupun üzərinə klikləyin: şagirdlərin siyahısı və şəxsi kabinetləri açılır.</p><div class="grid">${myG().map(g=>`<div class="card hov gcard" data-group="${esc(g.id)}" role="link" tabindex="0"><div class="row"><h3>${esc(g.id)}</h3>${tg(g.subj)}</div><p class="k">${esc(g.days)} · ${g.time} · ${g.s.length} şagird</p><div class="row start" style="gap:4px">${g.s.slice(0,5).map(uava).join('')}</div><p class="go" style="margin:10px 0 0">Qrupu aç →</p></div>`).join('')}
-  <form class="card" id="ngF" style="display:grid;gap:10px"><h3>Yeni qrup yarat</h3><label class="f">Qrupun adı<input name="id" required placeholder="Məs.: 11-C"></label><label class="f">Fənn<select name="subj">${A.opts(A.SUBJ,(A.teachers.find(t=>t.n===meT())||{}).f)}</select></label><div class="fgrid"><label class="f">Günlər<input name="days" required placeholder="B.e., Çər"></label><label class="f">Saat<input name="time" type="time" required value="16:00"></label></div><button class="btn y">Yarat</button></form></div>`,
- cedvel:()=>`<h2>Dərs cədvəli</h2><div class="card">${tbl(['Qrup','Fənn','Günlər','Saat','Şagird'],myG().map(g=>`<tr><td><b>${esc(g.id)}</b></td><td>${esc(g.subj)}</td><td>${esc(g.days)}</td><td>${g.time}</td><td>${g.s.length}</td></tr>`))}</div>`,
- yazi:()=>`<h2>Dərs yazıları</h2><p class="mini">Hər dərs avtomatik yazılır və qrupun bütün şagirdlərinin kabinetinə düşür.</p><div class="card">${recList(A.recs.filter(r=>myG().some(g=>g.id===r.g)),null)}</div>`,
+  <form class="card" id="ngF" style="display:grid;gap:10px"><h3>Yeni qrup yarat</h3><label class="f">Qrupun adı<input name="id" required placeholder="Məs.: 11-C"></label><label class="f">Fənn<select name="subj">${A.opts(A.SUBJ,(A.teachers.find(t=>t.n===meT())||{}).f)}</select></label><div class="fgrid"><label class="f">Günlər<input name="days" required placeholder="B.e., Çər"></label><label class="f">Saat<input name="time" type="time" required value="16:00"></label></div><label class="f">Dərsin müddəti (dəqiqə)<input name="dur" type="number" min="5" max="300" step="1" required value="60" inputmode="numeric"></label><button class="btn y">Yarat</button></form></div>`,
+ cedvel:()=>`<h2>Dərs cədvəli</h2><p class="mini">Dərsin müddətini dəqiqə ilə yazın və «Saxla» basın. Dərs otağında da istənilən vaxt dəyişmək olar.</p><div class="card">${tbl(['Qrup','Fənn','Günlər','Saat','Müddət (dəq)','Şagird'],myG().map(g=>`<tr><td><b>${esc(g.id)}</b></td><td>${esc(g.subj)}</td><td>${esc(g.days)}</td><td>${g.time}</td><td><form class="inl gdurF" data-gdur="${esc(g.id)}"><input name="m" type="number" min="5" max="300" step="1" value="${+g.dur||60}" inputmode="numeric" aria-label="${esc(g.id)} dərsinin müddəti, dəqiqə" style="width:76px"><button class="btn s">Saxla</button></form></td><td>${g.s.length}</td></tr>`))}</div>`,
+ yazi:()=>`<h2>Dərs yazıları</h2><p class="mini">Dərs başlayanda yazı açıq olur. Dərs otağındakı «⏹ Yazını dayandır» və «⏺ Yazını başlat» düyməsi ilə istədiyiniz vaxt dayandırıb yenidən başlada bilərsiniz. Yalnız yazılan hissələr qrupun şagirdlərinin kabinetinə düşür.</p><div class="card">${recList(A.recs.filter(r=>myG().some(g=>g.id===r.g)),null)}</div>`,
  mat:()=>`<h2>Materiallar və kitablar</h2><form class="card fgrid" id="mtF"><h3 class="full">Yeni material yüklə</h3><label class="f full">Fayl (PDF, kitab, şəkil)<input type="file" name="f" required accept=".pdf,.doc,.docx,.epub,.ppt,.pptx,image/*"></label><label class="f">Kimə<select name="g"><option>Hamı</option>${myG().map(g=>`<option>${esc(g.id)}</option>`).join('')}</select></label><label class="sw" style="align-self:end"><input type="checkbox" name="open"> Hamıya açıq</label><div class="row end full"><button class="btn y">Yüklə</button></div></form>
   <div class="card">${tbl(['Fayl','Kimə','Tarix','Status',''],A.mats.map((m,i)=>`<tr><td><b>${esc(m.n)}</b></td><td>${esc(m.g)}</td><td>${m.d}</td><td>${m.open?tg('Açıq','g'):tg('Bağlı (yalnız qrup)')}</td><td class="nw"><button class="btn s" data-mtog="${i}">${m.open?'Bağla':'Aç'}</button> <button class="btn s ghost" data-mdel="${i}">Sil</button></td></tr>`))}</div>`,
  sinaq:()=>`<div class="row"><h2 style="margin:0">Sınaqlarım</h2><button class="btn y" data-newtest>+ Yeni sınaq hazırla</button></div><p class="mini">Sınaq ayrıca səhifədə hazırlanır: riyazi düsturlar, şəkil, dinləmə audiosu, 6 sual növü.</p>
   <div class="card">${tbl(['Ad','Sual','Qiymət','Status',''],A.tests.filter(t=>t.by===meT()).map(t=>`<tr><td><b>${esc(t.n)}</b></td><td>${A.qCount(t)}</td><td>${t.p?A.money(t.p):'Pulsuz'}</td><td>${t.pub?tg('Açıq','g'):tg('Bağlı')}</td><td class="nw"><button class="btn s" data-tedt="${t.id}">Redaktə</button> <button class="btn s ghost" data-tprev="${t.id}">Önizlə</button> <button class="btn s ghost" data-ttog="${t.id}">${t.pub?'Bağla':'Aç'}</button></td></tr>`))}</div>`};
-R.muellim=()=>{cab('muellim','#mSide','#mMain',MT,MF);bindPv(R.muellim);
-  const ng=$('#ngF');if(ng)ng.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(ng));if(A.grp(d.id.trim())){A.toast('Bu adla qrup var');return}A.groups.push({id:d.id.trim(),subj:d.subj,t:meT(),days:d.days,time:d.time,fee:60,s:[]});A.logA(`${meT()} yeni qrup yaratdı: ${d.id.trim()} (${d.subj}, ${d.days} ${d.time})`);A.toast('Qrup yaradıldı');R.muellim()};
+R.muellim=()=>{const top=S.role==='admin'?`<div class="banner row adminv"><span>Admin kimi müəllim kabinetinə baxırsınız:</span><select id="viewT" aria-label="Müəllim">${A.teachers.map(t=>`<option ${t.n===meT()?'selected':''}>${esc(t.n)}</option>`).join('')}</select><a class="btn s" href="#admin">← Admin paneli</a></div>`:'';cab('muellim','#mSide','#mMain',MT,MF,top);bindPv(R.muellim);
+  const ng=$('#ngF');if(ng)ng.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(ng));if(A.grp(d.id.trim())){A.toast('Bu adla qrup var');return}const dm=+d.dur;if(!Number.isInteger(dm)||dm<5||dm>300){A.toast('Dərsin müddətini dəqiqə ilə tam ədəd yazın: 5-dən 300-ə qədər');return}A.groups.push({id:d.id.trim(),subj:d.subj,t:meT(),days:d.days,time:d.time,dur:dm,fee:60,s:[]});A.logA(`${meT()} yeni qrup yaratdı: ${d.id.trim()} (${d.subj}, ${d.days} ${d.time})`);A.toast('Qrup yaradıldı');R.muellim()};
+  $$('#mMain [data-gdur]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const g=A.grp(f.dataset.gdur),v=+f.m.value;if(!g)return;if(!Number.isInteger(v)||v<5||v>300){A.toast('Müddəti dəqiqə ilə tam ədəd yazın: 5-dən 300-ə qədər');return}g.dur=v;A.logA(`${meT()} ${g.id} qrupunun dərs müddətini ${v} dəqiqə etdi`);A.toast(`${g.id}: dərs müddəti ${v} dəqiqə`);A.save()});
   const mf=$('#mtF');if(mf)mf.onsubmit=e=>{e.preventDefault();const f=mf.f.files[0];if(!f)return;if(f.size>15e6){A.toast('Fayl çox böyükdür (15 MB-dan az olmalıdır)');return}A.readFile(f,u=>{A.mats.unshift({n:f.name,g:mf.g.value,open:mf.open.checked,d:A.today(),url:u});A.toast('Material yükləndi: şagirdlər kabinetində görür');R.muellim()},true)}};
 
 /* group page */
 R.qrup=()=>{const g=A.grp(S.group)||myG()[0];if(!g){$('#qMain').innerHTML='<p class="empty">Qrup tapılmadı.</p>';return}S.group=g.id;
-  $('#qMain').innerHTML=`<div class="row"><div><a class="btn s ghost" href="#${cabOf(S.role)}">← ${S.role==='admin'?'Admin paneli':'Qruplarım'}</a><h1 class="sm" style="margin-top:12px">${esc(g.id)} · ${esc(g.subj)}</h1><p class="mini" style="margin:6px 0 0">Müəllim: ${esc(g.t)} · ${esc(g.days)}, ${g.time} · ${g.s.length} şagird · aylıq ${A.money(g.fee)}</p></div>
+  $('#qMain').innerHTML=`<div class="row"><div><a class="btn s ghost" href="#${cabOf(S.role)}">← ${S.role==='admin'?'Admin paneli':'Qruplarım'}</a><h1 class="sm" style="margin-top:12px">${esc(g.id)} · ${esc(g.subj)}</h1><p class="mini" style="margin:6px 0 0">Müəllim: ${esc(g.t)} · ${esc(g.days)}, ${g.time} · ${+g.dur||60} dəq · ${g.s.length} şagird · aylıq ${A.money(g.fee)}</p></div>
    <div class="row"><button class="btn y" data-pick>+ Qrupa şagird əlavə et</button><button class="btn m" data-start="${esc(g.id)}">Dərsə başla</button></div></div>
-   <div class="grid">${g.s.map((n,i)=>{const s=A.stus.find(x=>x.n===n)||{c:'',tel:''},st=A.stuStats(n);return stag(`<div class="card hov stu">${uava(n)}<div><h3>${esc(n)}</h3><p class="mini" style="margin:0">${esc(s.c)} · ${esc(s.tel)}</p></div><div class="acts" style="grid-column:1/-1">${tg('Davamiyyət '+st.att+'%',st.att>=80?'g':'y')}${tg('Son sınaq '+st.score+'%')}</div><div class="acts"><button class="btn s y" data-viewstu="${esc(n)}">Kabinetinə bax</button><button class="btn s ghost" data-unstu="${esc(n)}">Qrupdan çıxar</button></div></div>`,i)}).join('')||'<p class="empty">Qrupda hələ şagird yoxdur. «Qrupa şagird əlavə et» düyməsini basın.</p>'}</div>`};
+   <div class="grid">${g.s.map((n,i)=>{const s=A.stus.find(x=>x.n===n)||{c:'',tel:''},st=A.stuStats(n);return stag(`<div class="card hov stu">${uava(n)}<div><h3>${A.stuLink(n)}</h3><p class="mini" style="margin:0">${esc(s.c)} · ${esc(s.tel)}</p></div><div class="acts" style="grid-column:1/-1">${tg('Davamiyyət '+st.att+'%',st.att>=80?'g':'y')}${tg('Son sınaq '+st.score+'%')}</div><div class="acts"><button class="btn s y" data-viewstu="${esc(n)}">Kabinetinə bax</button><button class="btn s ghost" data-unstu="${esc(n)}">Qrupdan çıxar</button></div></div>`,i)}).join('')||'<p class="empty">Qrupda hələ şagird yoxdur. «Qrupa şagird əlavə et» düyməsini basın.</p>'}</div>`};
 function picker(){const g=A.grp(S.group),list=A.stus.filter(s=>!g.s.includes(s.n));
   const c=A.dlg(`<h3>${esc(g.id)} qrupuna şagird əlavə et</h3><input id="pkQ" placeholder="Ad ilə axtar…" aria-label="Şagird axtar"><ul class="pick" id="pkL">${list.map(s=>`<li><label><input type="checkbox" value="${esc(s.n)}">${uava(s.n)}<span><b>${esc(s.n)}</b><br><span class="mini">${esc(s.c)}${A.myGroups(s.n).length?' · '+A.myGroups(s.n).map(x=>x.id).join(', '):' · qrupu yoxdur'}</span></span></label></li>`).join('')||'<li class="empty">Bütün şagirdlər artıq bu qrupdadır.</li>'}</ul>
    <div class="row end"><button class="btn ghost" data-x>Ləğv et</button><button class="btn y" id="pkGo" disabled>Seçilənləri əlavə et</button></div>`);
@@ -2094,6 +2156,19 @@ function picker(){const g=A.grp(S.group),list=A.stus.filter(s=>!g.s.includes(s.n
   c.querySelector('#pkL').onchange=cnt;c.querySelector('#pkQ').oninput=e=>{const q=e.target.value.toLowerCase();$$('#pkL li',c).forEach(li=>li.hidden=!li.textContent.toLowerCase().includes(q))};
   c.querySelector('#pkGo').onclick=()=>{const ns=$$('#pkL input:checked',c).map(x=>x.value);g.s.push(...ns);A.regs.forEach(r=>{if(ns.includes(r.ad))r.st='Qrupa əlavə edilib'});A.logA(`${S.user} ${g.id} qrupuna əlavə etdi: ${ns.join(', ')}`);A.close();A.toast(`${ns.length} şagird ${g.id} qrupuna əlavə olundu`);R.qrup()}}
 
+/* a student's name opens their profile (only for signed-in users; names of non-students stay plain text) */
+A.stuLink=n=>S.role&&A.stus.some(x=>x.n===n)?`<button type="button" class="slnk" data-stu="${esc(n)}" title="Profilə bax">${esc(n)}</button>`:esc(n);
+function stuProfile(n){const s=A.stus.find(x=>x.n===n);if(!s||!S.role)return;const me=S.user,gs=A.myGroups(n);
+  const mineT=S.role==='muellim'&&(gs.some(g=>g.t===me)||A.creqs.some(q=>q.s===n&&q.t===me)),self=S.role==='sagird'&&me===n,mate=S.role==='sagird'&&gs.some(g=>g.s.includes(me));
+  const priv=S.role==='admin'||mineT||self,st=priv&&gs.length?A.stuStats(n):null,blk=A.blocked&&(A.blocked(me,n)||A.blocked(n,me));
+  const canMsg=me&&me!==n&&!blk&&(S.role==='admin'||mineT||mate);
+  A.dlg(`<div class="row start" style="gap:14px;flex-wrap:nowrap"><span class="spav">${uava(n)}</span><div style="min-width:0"><h3 style="font-size:22px;overflow-wrap:anywhere">${esc(n)}</h3><p class="k" style="margin:4px 0 0">${tg('Şagird','b')} ${s.c?tg(s.c):''}</p></div></div>
+   ${st?`<div class="stats"><div class="stat"><b>${gs.length}</b><span>qrup</span></div><div class="stat"><b>${st.att}%</b><span>davamiyyət</span></div><div class="stat"><b>${st.score}%</b><span>son sınaq</span></div></div>`:''}
+   <div class="infobox"><b>Qrupları</b><div class="chips" style="margin-top:6px">${gs.map(g=>`<span class="chip">${esc(g.id)} · ${esc(g.subj)} · ${esc(g.t)}</span>`).join('')||'<span class="mini">Hələ qrupu yoxdur</span>'}</div></div>
+   ${priv&&(s.tel||s.vn)?`<div class="infobox">${s.tel?`<p style="margin:0">Telefon: <span class="nw">${esc(s.tel)}</span></p>`:''}${s.vn?`<p class="mini" style="margin:6px 0 0">${esc(A.vp(s))}</p>`:''}</div>`:''}
+   ${blk?'<p class="mini" style="margin:0">Aranızda əngəl olduğu üçün mesaj yazmaq olmur.</p>':''}
+   <div class="row end">${canMsg?`<button class="btn m" data-dmto="${esc(n)}">✉ Mesaj yaz</button>`:''}${S.role==='admin'||mineT?`<button class="btn" data-viewstu="${esc(n)}">Kabinetinə bax</button>`:''}<button class="btn y" data-x>Bağla</button></div>`,true)}
+A.stuProfile=stuProfile;
 /* student */
 const who=()=>S.role==='sagird'?S.user:(S.viewStu||'Aysel Həsənova');
 const ST=[['umumi','Ümumi baxış'],['kurs','Kursa yazıl'],['ders','Dərslərim və yazılar'],['sinaq','Sınaqlar'],['kitab','Kitablarım'],['mat','Materiallar'],['odenis','Ödənişlər'],['netice','Nəticələrim'],['profil','Profil və şifrə']];
@@ -2115,15 +2190,15 @@ const SF={
  profil:()=>profHTML(),
  umumi:()=>{const n=who(),gs=A.myGroups(n),live=A.lessons.find(l=>l.st==='Canlı'&&gs.some(g=>g.id===l.g)),st=A.stuStats(n),pr=A.reqs.filter(r=>r.s===n&&r.st==='Gözləyir').length;
   return`<h1 class="sm">${S.role==='sagird'?'Salam, ':''}${esc(n)}</h1>${gs.length?'':'<p class="banner">Hələ qrupa əlavə olunmamısınız. Admin sizi qrupa əlavə edəndə dərslər və yazılar burada görünəcək. Bu arada pulsuz sınaqları həll edə bilərsiniz.</p>'}
-  ${live?`<div class="card" style="border-color:var(--red)"><div class="row"><div><p class="rec" style="margin:0 0 6px">Canlı dərs gedir</p><h3>${esc(live.g)} · ${esc(A.grp(live.g).subj)}</h3><p class="mini" style="margin:4px 0 0">Başlayıb: ${live.t} · ${esc(A.grp(live.g).t)}</p></div>${S.role==='sagird'?`<button class="btn r" data-join="${esc(live.g)}">Dərsə qoşul</button>`:''}</div></div>`:''}
+  ${live?`<div class="card" style="border-color:var(--red)"><div class="row"><div><p class="rec" style="margin:0 0 6px">Canlı dərs gedir</p><h3>${esc(live.g)} · ${esc(A.grp(live.g).subj)}</h3><p class="mini" style="margin:4px 0 0">Başlayıb: ${live.t} · ${esc(A.grp(live.g).t)}</p></div>${S.role==='sagird'||S.role==='admin'?`<button class="btn r" data-join="${esc(live.g)}">Dərsə qoşul</button>`:''}</div></div>`:''}
   <div class="stats"><div class="stat"><b>${st.att}%</b><span>davamiyyət</span></div><div class="stat"><b>${A.recs.filter(r=>gs.some(g=>g.id===r.g)).length}</b><span>dərs yazısı</span></div><div class="stat"><b>${gs.map(g=>g.id).join(', ')||'—'}</b><span>qrup</span></div><div class="stat"><b>${pr}</b><span>təsdiq gözləyən ödəniş</span></div></div>`},
  ders:()=>{const n=who(),rs=A.recs.filter(r=>A.myGroups(n).some(g=>g.id===r.g));return`<h2>Dərslərim və yazılar</h2><p class="mini">Bütün dərslərin yazısı burada qalır, gəlmədiyiniz dərslər də. 20 dəqiqədən çox gecikmə qayıb sayılır.</p><div class="card">${recList(rs,n)}</div>`},
- sinaq:()=>{const n=who();return`<h2>Sınaqlar</h2><div class="grid">${A.tests.filter(t=>t.pub).map(t=>{const ok=A.access(t,n),pe=A.pending(t,n);return`<div class="card hov"><div class="row start" style="margin-bottom:8px">${t.p?tg(A.money(t.p),'y'):tg('Pulsuz','g')}${t.p&&ok?tg('Açıqdır','g'):''}${pe?tg('Təsdiq gözləyir','y'):''}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq</p>${S.role!=='sagird'?'':pe?'<button class="btn s" disabled>Admin təsdiqləyəndə açılacaq</button>':`<button class="btn s ${ok?'m':'y'}" data-test="${t.id}">${ok?'Başla':'Ödə və aç'}</button>`}</div>`}).join('')}</div>`},
+ sinaq:()=>{const n=who();return`<h2>Sınaqlar</h2><div class="grid">${A.tests.filter(t=>t.pub).map(t=>{const ok=A.access(t,n),pe=A.pending(t,n);return`<div class="card hov"><div class="row start" style="margin-bottom:8px">${t.p?tg(A.money(t.p),'y'):tg('Pulsuz','g')}${t.p&&ok?tg('Açıqdır','g'):''}${pe?tg('Təsdiq gözləyir','y'):''}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq</p>${S.role==='admin'?`<button class="btn s m" data-test="${t.id}">Başla (admin)</button>`:S.role!=='sagird'?'':pe?'<button class="btn s" disabled>Admin təsdiqləyəndə açılacaq</button>':`<button class="btn s ${ok?'m':'y'}" data-test="${t.id}">${ok?'Başla':'Ödə və aç'}</button>`}</div>`}).join('')}</div>`},
  mat:()=>{const gs=A.myGroups(who()).map(g=>g.id),ms=A.mats.filter(m=>m.open||m.g==='Hamı'||gs.includes(m.g));return`<h2>Materiallar</h2><div class="card">${tbl(['Fayl','Kimə','Tarix',''],ms.map(m=>`<tr><td><b>📄 ${esc(m.n)}</b></td><td>${esc(m.g)}</td><td>${m.d}</td><td>${A.safeUrl(m.url)?`<a class="btn s" href="${A.safeUrl(m.url)}" download="${esc(m.n)}" target="_blank" rel="noopener">Aç</a>`:'<button class="btn s" data-demo-mat>Aç</button>'}</td></tr>`))}</div>`},
  odenis:()=>{const n=who(),gs=A.myGroups(n);return`<h2>Ödənişlər</h2><div class="grid">${gs.map(g=>`<div class="card"><h3>${esc(g.id)} · ${A.MON[new Date().getMonth()]}</h3><p class="mini" style="margin:0">Müəllim: ${esc(g.t)}</p><p class="k">Aylıq ödəniş</p><p style="font:800 28px 'Inter Tight',sans-serif;color:var(--acc);margin:0 0 10px">${A.money(g.fee)}</p>${S.role==='sagird'?`<button class="btn y" data-fee="${esc(g.id)}">Ödə (WhatsApp ilə çek)</button>`:''}</div>`).join('')}</div>
   <div class="card"><h3>Sorğularım</h3>${tbl(['Kod','Nə üçün','Vaxt','Məbləğ, ₼','Status'],A.reqs.filter(r=>r.s===n).map(r=>`<tr><td class="code">${r.id}</td><td>${esc(r.w)}</td><td class="nw">${esc(r.t)}</td><td class="n">${A.money(r.m)}</td><td>${stTag(r.st)}</td></tr>`))}</div>`},
  netice:()=>`<h2>Nəticələrim</h2><div class="card">${tbl(['Sınaq','Tarix','Bal','Faiz','Həll'],A.results.filter(r=>r.w===who()).map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${r.d}</td><td>${r.s} / ${r.of}</td><td>${r.of?Math.round(r.s*100/r.of):0}%</td><td class="nw">${r.st==='Yoxlanılır'?tg('Müəllim yoxlayır','y'):r.st==='Yoxlanıldı'?tg('Yoxlanıldı','g'):''}${r.sh&&r.sh.length?` <button class="btn s ghost" data-rview="${r.id}">Həllimə bax</button>`:''}</td></tr>`))}</div>`};
-R.sagird=()=>{const top=S.role!=='sagird'?`<p class="banner row"><span>Siz <b>${esc(who())}</b> adlı şagirdin kabinetinə ${S.role==='admin'?'admin':'müəllim'} kimi baxırsınız.</span><a class="btn s" href="#${S.role==='admin'?'admin':'qrup'}">← ${S.role==='admin'?'Admin paneli':'Qrupa qayıt'}</a></p>`:'';cab('sagird','#sSide','#sMain',ST,SF,top)};
+R.sagird=()=>{const top=S.role!=='sagird'?`<p class="banner row adminv"><span>Siz <b>${esc(who())}</b> adlı şagirdin kabinetinə ${S.role==='admin'?'admin':'müəllim'} kimi baxırsınız.</span>${S.role==='admin'?`<select id="viewS" aria-label="Şagird">${A.stus.map(s=>`<option ${s.n===who()?'selected':''}>${esc(s.n)}</option>`).join('')}</select>`:''}<a class="btn s" href="#${S.role==='admin'?'admin':'qrup'}">← ${S.role==='admin'?'Admin paneli':'Qrupa qayıt'}</a></p>`:'';cab('sagird','#sSide','#sMain',ST,SF,top)};
 
 /* ---------- live lesson room ---------- */
 let RM=null,rTimer=0,talkT=0;
@@ -2133,7 +2208,7 @@ const mid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LV=(k,d={})=>{if(RM)A.bus.emit('lesson',{k,g:RM.g,...d})};
 const isHost=()=>curH==='ders';
 const anyReal=()=>RM&&(RM.remote||RM.ppl.some(p=>p.real));
-function sendState(){if(!RM||!isHost())return;LV('state',{rm:{name:RM.name,start:RM.start,dur:RM.dur,spen:RM.spen,notes:RM.notes,chat:RM.chat.slice(-80),teacher:RM.teacher,ppl:RM.ppl.map(p=>({n:p.n,late:p.late,j:p.j,out:p.out,hand:p.hand,cam:p.cam,real:p.real}))},board:A.B.snapshot(),quiz:A.quizState?A.quizState():null})}
+function sendState(){if(!RM||!isHost())return;LV('state',{rm:{name:RM.name,start:RM.start,dur:RM.dur,spen:RM.spen,rec:RM.rec!==false,notes:RM.notes,chat:RM.chat.slice(-80),teacher:RM.teacher,ppl:RM.ppl.map(p=>({n:p.n,late:p.late,j:p.j,out:p.out,hand:p.hand,cam:p.cam,real:p.real}))},board:A.B.snapshot(),quiz:A.quizState?A.quizState():null})}
 A.bus.on('lesson',(m,from)=>{
   if(m.k==='open'&&curH==='ders-sagird'&&RM&&RM.g===m.g&&!RM.remote){LV('hello',{n:S.user});return}
   if(!RM||m.g!==RM.g)return;const host=isHost();
@@ -2142,7 +2217,7 @@ A.bus.on('lesson',(m,from)=>{
       if(p)Object.assign(p,{j:late,late,out:false,real:true,cam:false});else RM.ppl.push(p={n:m.n,late,j:late,cam:false,mic:false,hand:false,out:false,real:true,invited:true});
       sys(m.n+' dərsə qoşuldu');ppl();cams();sendState()}break;
    case 'bye':if(host){const p=RM.ppl.find(x=>x.n===m.n);if(p){p.real=false;sys(m.n+' dərsdən çıxdı');ppl()}}break;
-   case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);R.ders();A.toast('Müəllimin canlı dərsinə qoşuldunuz')}break;
+   case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,rec:r.rec!==false,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);R.ders();A.toast('Müəllimin canlı dərsinə qoşuldunuz')}break;
    case 'op':A.B.applyRemote(m.op);break;
    case 'chat':if(!RM.chat.some(x=>x.id&&x.id===m.m.id)){RM.chat.push(m.m);chat()}break;
    case 'rm':if(!host){Object.assign(RM,m.p);R.ders()}break;
@@ -2152,14 +2227,14 @@ A.bus.on('lesson',(m,from)=>{
    case 'end':if(!host){const el=A.lessons.find(x=>x.g===d.g);if(el)el.st='Bitib';RM=null;A.B.reset();go('sagird');A.info('Dərs bitdi','<p>Müəllim dərsi bitirdi. Dərsin yazısı «Dərslərim və yazılar» bölməsindədir.</p>')}break}});
 function startLesson(gid,student){const g=A.grp(gid);if(!g)return;S.group=gid;
   if(!RM||RM.g!==gid){A.B.reset();const ppl=g.s.map((n,i)=>{const h=A.hash(n+gid)%6,late=[0,0,2,6,25,null][h];return{n,late,j:late==null?null:late,cam:h%3!==2,mic:false,hand:false,out:false}});
-    RM={g:gid,name:g.id+' '+g.subj,start:Date.now(),dur:60,spen:false,chat:[{id:mid(),w:'Sistem',x:'Dərs başladı. Yazı avtomatik aparılır.',t:A.hm(new Date()),sys:1}],notes:[],ppl,teacher:g.t};
+    RM={g:gid,name:g.id+' '+g.subj,start:Date.now(),dur:+g.dur||60,spen:false,rec:true,segs:[[0,null]],chat:[{id:mid(),w:'Sistem',x:'Dərs başladı. Yazı aparılır: müəllim istədiyi vaxt dayandırıb yenidən başlada bilər.',t:A.hm(new Date()),ts:Date.now(),sys:1}],notes:[],ppl,teacher:g.t};
     if(!student){const l=A.lessons.find(x=>x.g===gid);if(l)l.st='Canlı';else A.lessons.push({t:A.hm(new Date()),g:gid,st:'Canlı'})}}
   go(student?'ders-sagird':'ders');
   if(student)LV('hello',{n:S.user});else LV('open')}
 R.ders=()=>{if(!RM){const g=S.role==='sagird'?A.myGroups(S.user)[0]:A.grp(S.group);if(!g){A.info('Dərs tapılmadı','<p>Qrupunuz yoxdur.</p>');go(cabOf(S.role));return}startLesson(g.id,curH==='ders-sagird');return}
   const stu=curH==='ders-sagird';
   if(stu&&S.role==='sagird'&&!A.grp(RM.g).s.includes(S.user)){A.info('Giriş yoxdur','<p>Bu dərsə yalnız qrupun şagirdləri, müəllimi və adminlər daxil ola bilər.</p>');go('sagird');return}
-  $('#rName').textContent=RM.name;$('#rDur').value=RM.dur;A.B.can=!stu||RM.spen;A.B.nav=!stu;
+  $('#rName').textContent=RM.name;$('#rDur').value=RM.dur;recUI();A.B.can=!stu||RM.spen;A.B.nav=!stu;
   A.B.onRec=op=>{if(!RM||!VIEW[curH]||VIEW[curH]!=='ders')return;if(curH==='ders-sagird'&&op.o==='go')return;LV('op',{op})};
   $('#liveSt').innerHTML=RM.remote||RM.ppl.some(p=>p.real)?'<span class="live-dot">Canlı əlaqə</span>':'';
   $('#bSpen').textContent='✍ Şagird qələmi: '+(RM.spen?'açıq':'bağlı');$('#bSpen').classList.toggle('on',RM.spen);$('#lockMsg').hidden=!stu||RM.spen;$('#tbar').hidden=stu&&!RM.spen;$('.bmid').classList.toggle('nt',stu&&!RM.spen);
@@ -2199,21 +2274,38 @@ $('#docIn').onchange=e=>{A.openDoc(e.target.files[0]);e.target.value=''};
 $('#bSpen').onclick=()=>{RM.spen=!RM.spen;sys(RM.spen?'Müəllim şagird qələmini açdı: şagirdlər lövhədə yaza bilər.':'Müəllim şagird qələmini bağladı.');LV('rm',{p:{spen:RM.spen}});R.ders()};
 $('#rRen').onclick=()=>{$('#renameForm').hidden=false;$('#rRen').hidden=true;$('#renIn').value=RM.name;$('#renIn').focus()};
 $('#renameForm').onsubmit=e=>{e.preventDefault();const v=$('#renIn').value.trim();if(v){RM.name=v;$('#rName').textContent=v;sys('Dərsin adı dəyişdi: '+v);LV('rm',{p:{name:v}})}$('#renameForm').hidden=true;$('#rRen').hidden=false};
-$('#rDur').onchange=e=>{RM.dur=+e.target.value;tickLeft();LV('rm',{p:{dur:RM.dur}});A.toast('Dərsin müddəti: '+RM.dur+' dəqiqə')};
-function sys(x){const m={id:mid(),w:'Sistem',x,t:A.hm(new Date()),sys:1};RM.chat.push(m);chat();if(isHost())LV('chat',{m})}
+/* lesson length: typed in by hand, whole minutes only */
+$('#durF').onsubmit=e=>{e.preventDefault();$('#rDur').blur()};
+$('#rDur').onchange=e=>{if(!RM)return;const v=+e.target.value;if(!Number.isInteger(v)||v<5||v>300){A.toast('Müddəti dəqiqə ilə tam ədəd yazın: 5-dən 300-ə qədər');e.target.value=RM.dur;return}
+  RM.dur=v;tickLeft();LV('rm',{p:{dur:RM.dur}});A.toast('Dərsin müddəti: '+RM.dur+' dəqiqə')};
+/* recording: the teacher starts and stops it whenever they like; only the recorded parts go into the saved lesson */
+const recT=()=>Date.now()-A.B.t0;
+function recUI(){if(!RM)return;const on=RM.rec!==false,st=$('#recSt'),b=$('#bRec');st.textContent=on?'Yazılır':'Yazı dayandırılıb';st.classList.toggle('off',!on);
+  b.textContent=on?'⏹ Yazını dayandır':'⏺ Yazını başlat';b.classList.toggle('on',!on)}
+$('#bRec').onclick=()=>{if(!RM||!isHost())return;RM.segs=RM.segs||[[0,null]];const t=recT(),last=RM.segs[RM.segs.length-1];
+  if(RM.rec!==false){if(last&&last[1]==null)last[1]=t;RM.rec=false;sys('Müəllim dərsin yazısını dayandırdı.')}
+  else{RM.segs.push([t,null]);RM.rec=true;sys('Müəllim dərsin yazısını başlatdı.')}
+  LV('rm',{p:{rec:RM.rec}});recUI()};
+/* squeeze out the paused parts: anything done during a pause shows at once where the recording resumes */
+function recCut(){const segs=(RM.segs||[[0,null]]).map(([a,b])=>[a,b==null?recT():b]).filter(([a,b])=>b>a);let total=0;segs.forEach(([a,b])=>total+=b-a);
+  const map=t=>{let c=0;for(const[a,b]of segs){if(t<a)return c;if(t<=b)return c+t-a;c+=b-a}return c};
+  const inRec=ts=>segs.some(([a,b])=>ts-A.B.t0>=a&&ts-A.B.t0<=b);
+  return{total,ops:A.B.ops.map(o=>({...o,t:map(o.t||0)})),chat:RM.chat.filter(m=>!m.ts||inRec(m.ts))}}
+function sys(x){const m={id:mid(),w:'Sistem',x,t:A.hm(new Date()),ts:Date.now(),sys:1};RM.chat.push(m);chat();if(isHost())LV('chat',{m})}
 function chat(){$('#chat').innerHTML=RM.chat.map(m=>m.sys?`<li style="background:transparent;border-style:dashed;max-width:100%" class="mini">${esc(m.x)}<time>${m.t}</time></li>`:`<li class="${m.w===meName()?'me':''} ${m.tch?'tch':''}"><b>${esc(m.w)}${m.tch?' · müəllim':''}<time>${m.t}</time></b>${esc(m.x)}</li>`).join('');const s=$('#chatScr');s.scrollTop=s.scrollHeight}
-$('#chatF').onsubmit=e=>{e.preventDefault();const x=$('#chatIn').value.trim();if(!x)return;const stu=curH==='ders-sagird',msg={id:mid(),w:meName(),x,t:A.hm(new Date()),tch:!stu};RM.chat.push(msg);$('#chatIn').value='';chat();LV('chat',{m:msg});
-  if(!anyReal()&&Math.random()<.7)setTimeout(()=>{if(!RM)return;const pr=RM.ppl.filter(p=>p.j!=null&&!p.out&&p.n!==S.user);const w=stu&&Math.random()<.5?RM.teacher:(pr[(Math.random()*pr.length)|0]||{}).n;if(!w)return;RM.chat.push({w,x:CANNED[(Math.random()*CANNED.length)|0],t:A.hm(new Date()),tch:w===RM.teacher});chat()},1500)};
+$('#chatF').onsubmit=e=>{e.preventDefault();const x=$('#chatIn').value.trim();if(!x)return;const stu=curH==='ders-sagird',msg={id:mid(),w:meName(),x,t:A.hm(new Date()),ts:Date.now(),tch:!stu};RM.chat.push(msg);$('#chatIn').value='';chat();LV('chat',{m:msg});
+  if(!anyReal()&&Math.random()<.7)setTimeout(()=>{if(!RM)return;const pr=RM.ppl.filter(p=>p.j!=null&&!p.out&&p.n!==S.user);const w=stu&&Math.random()<.5?RM.teacher:(pr[(Math.random()*pr.length)|0]||{}).n;if(!w)return;RM.chat.push({w,x:CANNED[(Math.random()*CANNED.length)|0],t:A.hm(new Date()),ts:Date.now(),tch:w===RM.teacher});chat()},1500)};
 function notes(){$('#notes').innerHTML=RM.notes.map((n,i)=>`<li class="${n.imp?'imp':''}"><time>${n.t}${n.imp?' · ★ vacib':''}</time>${esc(n.x)}${curH==='ders'?` <button class="tname mini" data-ndl="${i}">sil</button>`:''}</li>`).join('')||'<li style="border-color:var(--line)" class="mini">Hələ qeyd yoxdur.'+(curH==='ders'?' Vacib məlumatı aşağıdan əlavə edin: düstur, ev tapşırığı, tarix.':'')+'</li>'}
 $('#noteF').onsubmit=e=>{e.preventDefault();const x=$('#noteIn').value.trim();if(!x)return;RM.notes.push({x,imp:$('#noteImp').checked,t:A.hm(new Date())});$('#noteIn').value='';$('#noteImp').checked=false;notes();LV('notes',{notes:RM.notes});A.toast('Qeyd əlavə olundu: şagirdlər «Qeydlər» bölməsində görür')};
 function ppl(){const stu=curH==='ders-sagird',lt=p=>p.out?tg('Çıxarılıb'):p.j==null||(anyReal()&&!p.real&&!RM.remote)?tg('Gəlməyib','r'):p.late>20?tg(`Qayıb · ${p.late} dəq gecikib`,'r'):p.late>0?tg(`Gecikib ${p.late} dəq`,'y'):tg('Vaxtında','g');
   $('#plist').innerHTML=`<li><span>${esc(RM.teacher)}</span>${tg('Müəllim','y')}</li>`+RM.ppl.map((p,i)=>`<li><span>${p.hand?'✋ ':''}${esc(p.n)}${p.invited?' <span class="mini">(dəvətli)</span>':''}</span><span class="pr">${lt(p)}${!stu&&!p.out&&p.j!=null?`<button class="btn s ghost" data-pkick="${i}">Çıxar</button>`:''}</span></li>`).join('')+A.ADMINS.map(a=>`<li><span>${esc(a)}</span>${tg('Admin · daxil ola bilər')}</li>`).join('');
   const inv=A.stus.filter(s=>!RM.ppl.some(p=>p.n===s.n));$('#invSel').innerHTML=inv.map(s=>`<option>${esc(s.n)}</option>`).join('')||'<option value="">Hamı dəvətlidir</option>'}
 $('#invF').onsubmit=e=>{e.preventDefault();const n=$('#invSel').value;if(!n)return;RM.ppl.push({n,late:0,j:0,cam:true,mic:false,invited:true});sys(n+' dərsə dəvət olundu');ppl();cams()};
-$('#bEnd').onclick=()=>{const c=A.dlg(`<h3>Dərsi bitir</h3><form id="endF" style="display:grid;gap:12px"><label>Bu dərsin mövzusu<input id="endT" required placeholder="Məs.: Kvadrat tənliklər, 3-cü hissə"></label><p class="mini" style="margin:0">Yazı, lövhə, qeydlər və çat qrupun bütün şagirdlərinin kabinetinə düşəcək.</p><div class="row end"><button type="button" class="btn ghost" data-x>Davam et</button><button class="btn r">Bitir və yadda saxla</button></div></form>`);
-  c.querySelector('#endF').onsubmit=e=>{e.preventDefault();const d=new Date(),mins=Math.max(1,Math.round((Date.now()-RM.start)/60000));
-    A.recs.unshift({id:'r'+Date.now(),g:RM.g,d:A.today(),wd:A.WD[d.getDay()],t:c.querySelector('#endT').value.trim(),m:mins,aj:A.hm(new Date(RM.start)),ops:A.B.ops.slice(),dur:Math.max(3000,Date.now()-A.B.t0),notes:RM.notes.slice(),chat:RM.chat.slice(),live:1});
-    const l=A.lessons.find(x=>x.g===RM.g);if(l)l.st='Bitib';LV('end');stopMedia();RM=null;A.B.onRec=null;A.close();A.toast('Dərs yadda saxlanıldı: şagird kabinetlərində görünür');const v=cabOf(S.role);S.tab[v]='yazi';go(v)}};
+$('#bEnd').onclick=()=>{const cut0=recCut(),has=cut0.total>=1000;
+  const c=A.dlg(`<h3>Dərsi bitir</h3><form id="endF" style="display:grid;gap:12px"><label>Bu dərsin mövzusu<input id="endT" required placeholder="Məs.: Kvadrat tənliklər, 3-cü hissə"></label><p class="mini" style="margin:0">${has?`Yazılan hissə (${Math.max(1,Math.round(cut0.total/60000))} dəq), lövhə, qeydlər və çat qrupun bütün şagirdlərinin kabinetinə düşəcək. Yazı dayandırılan hissələr yazıya düşmür.`:'Bu dərsdə yazı aparılmayıb: dərs yazısı saxlanmayacaq. Yazmaq istəyirsinizsə, «Davam et» basıb «⏺ Yazını başlat» düyməsindən istifadə edin.'}</p><div class="row end"><button type="button" class="btn ghost" data-x>Davam et</button><button class="btn r">${has?'Bitir və yadda saxla':'Yazısız bitir'}</button></div></form>`);
+  c.querySelector('#endF').onsubmit=e=>{e.preventDefault();const d=new Date(),cut=recCut(),mins=Math.max(1,Math.round(cut.total/60000));
+    if(cut.total>=1000)A.recs.unshift({id:'r'+Date.now(),g:RM.g,d:A.today(),wd:A.WD[d.getDay()],t:c.querySelector('#endT').value.trim(),m:mins,aj:A.hm(new Date(RM.start)),ops:cut.ops,dur:Math.max(3000,cut.total),notes:RM.notes.slice(),chat:cut.chat,live:1});
+    const saved=cut.total>=1000,l=A.lessons.find(x=>x.g===RM.g);if(l)l.st='Bitib';LV('end');stopMedia();RM=null;A.B.onRec=null;A.close();A.toast(saved?'Dərs yadda saxlanıldı: şagird kabinetlərində görünür':'Dərs bitdi. Yazı aparılmadığı üçün dərs yazısı saxlanmadı.');const v=cabOf(S.role);S.tab[v]='yazi';go(v)}};
 $$('.stabs button').forEach(b=>b.onclick=()=>{$$('.stabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.side2 .sp').forEach(p=>p.classList.toggle('on',p.id==='sp-'+b.dataset.sp))});
 $('#emo').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||!RM)return;const em=b.dataset.e;flyEmo(em,S.user);LV('emo',{em,n:S.user});
   if(em==='✋'){const p=RM.ppl.find(x=>x.n===S.user);if(p){p.hand=!p.hand;ppl();cams()}if(isHost())sys(S.user+' əl qaldırdı ✋')}};
@@ -2243,6 +2335,7 @@ R['sinaq-hazirla']=()=>A.renderBuilder();
 
 /* ---------- one click handler for the whole page ---------- */
 document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
+  if(b=c('[data-stu]')){e.preventDefault();e.stopPropagation();stuProfile(b.dataset.stu);return}
   if(t.id==='mdl'||c('[data-x]')){A.close();return}
   if(b=c('[data-navt]')){const h=$('#hdr'),o=!h.classList.contains('open');h.classList.toggle('open',o);b.setAttribute('aria-expanded',o);return}
   if(c('#links a')){$('#hdr').classList.remove('open')}
@@ -2264,9 +2357,15 @@ document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
   if(b=c('[data-creq]')){const t2=A.teachers[+b.dataset.creq],course=A.COURSES[S.ck.c].n;
     const d=A.dlg(`<h3>Kurs sorğusu</h3><p><b>${esc(course)}</b> · ${esc(S.ck.s)}<br>Müəllim: <b>${esc(t2.n)}</b></p><label>Müəllimə qeyd (istəyə görə)<textarea id="crM" placeholder="Məs.: hansı günlər uyğundur, hazırlıq səviyyəniz"></textarea></label><div class="row end"><button class="btn ghost" data-x>Ləğv et</button><button class="btn y" id="crGo">Sorğu göndər</button></div>`);
     d.querySelector('#crGo').onclick=()=>{const r={ts:Date.now(),id:'K-'+(202+A.creqs.length),s:S.user,course,subj:S.ck.s,t:t2.n,msg:d.querySelector('#crM').value.trim(),at:A.nowStr(),st:'Gözləyir',g:null};A.creqs.unshift(r);A.logA(`${S.user} ${t2.n} müəllimə kurs sorğusu göndərdi (${course}, ${S.ck.s})`);A.close();A.toast('Sorğu müəllimə göndərildi. Təsdiqləyəndə qrupa əlavə olunacaqsınız.');R.sagird()};return}
-  if(b=c('[data-capp]')){const r=A.creqs.find(x=>x.id===b.dataset.capp),g=A.grp($('#cg-'+r.id).value);if(!g.s.includes(r.s))g.s.push(r.s);r.st='Təsdiqləndi';r.ats=Date.now();r.g=g.id;A.regs.forEach(x=>{if(x.ad===r.s)x.st='Qrupa əlavə edilib'});
-    A.logA(`${r.t} ${r.s}-in kurs sorğusunu təsdiqlədi: ${g.id} qrupuna əlavə olundu (${g.days}, ${g.time})`);A.toast(`${r.s} ${g.id} qrupuna əlavə olundu`);R.muellim();return}
-  if(b=c('[data-crej]')){const r=A.creqs.find(x=>x.id===b.dataset.crej);A.ask('Sorğu rədd edilsin?',`${esc(r.s)} · ${esc(r.course)}`,'Rədd et',()=>{r.st='Rədd edildi';A.logA(`${r.t} ${r.s}-in kurs sorğusunu rədd etdi`);R.muellim()},true);return}
+  if(b=c('[data-capp]')){const r=A.creqs.find(x=>x.id===b.dataset.capp);if(!r||r.st!=='Gözləyir')return;const sel=$('#cg-'+r.id),g=sel&&sel.value?A.grp(sel.value):null;
+    if(g&&!g.s.includes(r.s))g.s.push(r.s);r.st='Təsdiqləndi';r.ats=Date.now();r.g=g?g.id:null;if(g)A.regs.forEach(x=>{if(x.ad===r.s)x.st='Qrupa əlavə edilib'});
+    A.logA(`${r.t} ${r.s}-in kurs sorğusunu təsdiqlədi`+(g?`: ${g.id} qrupuna əlavə olundu (${g.days}, ${g.time})`:' (hələ qrupsuz)'));
+    /* the student gets a message from the teacher at once, and the chat is ready for both */
+    const msg=`Salam, ${r.s}! «${r.course}» kursu üzrə ${r.subj} sorğunuzu qəbul etdim.`+(g?` Siz ${g.id} qrupuna əlavə olundunuz: dərslər ${g.days}, saat ${g.time}, ${+g.dur||60} dəqiqə. Dərslər kabinetinizdə «Dərslərim və yazılar» bölməsində görünəcək.`:' Qrup və dərs saatını tezliklə buradan yazacağam.')+' Sualınız olsa, mənə burada yaza bilərsiniz.';
+    if(A.autoDm)A.autoDm(r.t,r.s,msg);
+    R.muellim();A.info('Sorğu qəbul edildi',`<p><b>${A.stuLink(r.s)}</b> ${g?esc(g.id)+' qrupuna əlavə olundu.':'qəbul edildi (hələ qrupsuz).'} Şagirdə avtomatik mesaj göndərildi.</p><div class="row end"><button class="btn m" data-dmto="${esc(r.s)}">✉ Söhbəti aç</button></div>`);return}
+  if(b=c('[data-crej]')){const r=A.creqs.find(x=>x.id===b.dataset.crej);A.ask('Sorğu rədd edilsin?',`${esc(r.s)} · ${esc(r.course)}`,'Rədd et',()=>{r.st='Rədd edildi';A.logA(`${r.t} ${r.s}-in kurs sorğusunu rədd etdi`);
+    if(A.autoDm)A.autoDm(r.t,r.s,`Salam, ${r.s}. Təəssüf ki, «${r.course}» kursu üzrə ${r.subj} sorğunuzu hazırda qəbul edə bilmirəm. Başqa müəllim seçə və ya mənə burada yaza bilərsiniz.`);R.muellim()},true);return}
   if(c('[data-forgot]')){forgotPw(S.role,S.user);return}
   if(c('[data-bnew]')){const b2={id:'b'+Date.now().toString(36),kind:'Kitab',n:'Yeni kitab',a:'',p:5,img:null,file:null,x:''};A.books.unshift(b2);A.logA('Admin yeni kitab/PDF əlavə etdi');R.admin();return}
   if(b=c('[data-bkdel]')){const id=b.closest('[data-bk]').dataset.bk,bk=A.book(id);A.ask('Silinsin?',`«${esc(bk.n)}» satışdan götürüləcək.`,'Sil',()=>{A.books=A.books.filter(x=>x.id!==id);A.logA(`Admin «${bk.n}» kitabını sildi`);R.admin()},true);return}
@@ -2284,6 +2383,7 @@ document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
   if(b=c('[data-fee]')){const g=A.grp(b.dataset.fee);openPay({w:`${g.id}, ${A.MON[new Date().getMonth()]} ayı`,m:g.fee,who:S.user,gid:g.id,to:g.t,what:'aylıq ödəniş qeydə alınır'});return}
   if(b=c('[data-ap]')){const r=A.reqs.find(x=>x.id===b.dataset.ap);if(!r)return;if(S.role!=='admin'&&r.to!==S.user)return;r.st='Təsdiqlənib';r.ats=Date.now();r.by=S.user;A.logA(`${S.user} ödənişi təsdiqlədi: ${r.id}, ${r.s}, ${r.w} (${A.money(r.m)})`);const p=A.pays.find(x=>x.s===r.s&&r.w.startsWith(x.w.split(',')[0]));if(p){p.st='Ödənilib';p.d=A.today()}
     if(r.rep){const rp=(A.reps||[]).find(x=>x.id===r.rep);if(rp){rp.st='Ödənildi';rp.pts=Date.now()}}
+    if(r.bill){const bl=(A.bills||[]).find(x=>x.id===r.bill);if(bl){bl.st='Ödənilib';bl.pts=Date.now()}}
     A.toast('Təsdiqləndi: '+r.s+' üçün aktivləşdi');R[cabOf(S.role)]();return}
   if(b=c('[data-rj]')){const r=A.reqs.find(x=>x.id===b.dataset.rj);if(!r||(S.role!=='admin'&&r.to!==S.user))return;A.ask('Ödəniş rədd edilsin?',`${esc(r.s)} · ${esc(r.w)}`,'Rədd et',()=>{r.st='Rədd edildi';A.logA(`${S.user} ödənişi rədd etdi: ${r.id}, ${r.s}`);R[cabOf(S.role)]()},true);return}
   if(b=c('[data-tap]')){const t2=A.tapps[+b.dataset.tap];t2.st='Təsdiqləndi';A.teachers.push({n:t2.n,f:t2.f,y:t2.y,e:t2.e,b:t2.b,a:'',ph:t2.ph});A.pw[A.pwKey('muellim',t2.n)]=t2.pwh;A.logA(`${S.user} ${t2.n} müəllim müraciətini təsdiqlədi (${t2.f})`);A.toast(t2.n+' müəllim kimi təsdiqləndi');R.admin();return}
@@ -2366,19 +2466,24 @@ function rooms(){const n=S.user,r=S.role,out=[];const add=(k,t,sub)=>out.push({k
   return out}
 const roomTitle=k=>k==='#staff'?'Müəllimlər otağı':k.slice(3)+' qrupu';
 function contacts(){const n=S.user,r=S.role,out=new Map();const add=(x,rl,sub)=>{if(x&&x!==n&&!out.has(x))out.set(x,{n:x,r:rl,sub:sub||''})};
-  if(r==='sagird'){A.myGroups(n).forEach(g=>add(g.t,'Müəllim',g.subj+' · '+g.id));A.creqs.filter(q=>q.s===n).forEach(q=>add(q.t,'Müəllim',q.subj));A.ADMINS.forEach(a=>add(a,'Admin','Akademiya rəhbərliyi'));
+  if(r==='sagird'){A.myGroups(n).forEach(g=>add(g.t,'Müəllim',g.subj+' · '+g.id));A.creqs.filter(q=>q.s===n).forEach(q=>add(q.t,'Müəllim',q.subj));A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));
     /* classmates: only students of the same group */
     A.myGroups(n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu · sinif yoldaşı')))}
-  else if(r==='muellim'){A.ADMINS.forEach(a=>add(a,'Admin','Akademiya rəhbərliyi'));A.groups.filter(g=>g.t===n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu')));A.creqs.filter(q=>q.t===n).forEach(q=>add(q.s,'Şagird',q.course));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)))}
+  else if(r==='muellim'){A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));A.groups.filter(g=>g.t===n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu')));A.creqs.filter(q=>q.t===n).forEach(q=>add(q.s,'Şagird',q.course));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)))}
   else if(r==='admin'){A.ADMINS.forEach(a=>add(a,'Admin','Admin'));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)));A.stus.forEach(s=>add(s.n,'Şagird',s.c))}
   for(const id in A.dms){const c=A.dms[id];if(c.room)continue;if(c.a===n)add(c.b,roleOf(c.b));else if(c.b===n)add(c.a,roleOf(c.a))}
   return[...out.values()]}
 const conv=(a,b,make)=>{const id=A.convId(a,b);if(!A.dms[id]&&make)A.dms[id]={a,b,m:[],r:{}};return A.dms[id]};
+/* a message the site writes for someone (e.g. the teacher's reply when a course request is accepted) */
+A.autoDm=(from,to,x)=>{if(!from||!to||from===to)return;const c=conv(from,to,true),ts=Date.now();c.m.push({id:ts.toString(36)+Math.random().toString(36).slice(2,6),w:from,x,ts,auto:1});c.r=c.r||{};c.r[from]=ts;A.save&&A.save()};
 const roomConv=(k,make)=>{const id='r'+A.hash('room:'+k).toString(36);if(!A.dms[id]&&make)A.dms[id]={room:k.slice(1),m:[],r:{}};return A.dms[id]};
 const getConv=(k,make)=>isRoom(k)?roomConv(k,make):conv(S.user,k,make);
 /* what this user sees: messages after the time they cleared the chat */
 const vis=(c,n)=>c?(c.m||[]).filter(m=>m.ts>((c.h||{})[n]||0)):[];
-const unreadIn=(c,n)=>vis(c,n).filter(m=>m.w!==n&&!m.del&&m.ts>((c.r||{})[n]||0)).length;
+/* blocking: a user can block another (never an admin); neither can then write to the other, and the blocker stops seeing their messages */
+A.blocked=(by,who)=>(A.blocks||[]).some(x=>x.by===by&&x.who===who);
+const blockedPair=(a,b)=>A.blocked(a,b)||A.blocked(b,a);
+const unreadIn=(c,n)=>vis(c,n).filter(m=>m.w!==n&&!m.del&&!A.blocked(n,m.w)&&m.ts>((c.r||{})[n]||0)).length;
 A.unread=n=>{let k=0;for(const id in A.dms){const c=A.dms[id];if(A.inConv(c,n))k+=unreadIn(c,n)}return k};
 A.visMsgs=vis;
 const lastIn=c=>{const v=vis(c,S.user);return v.length?v[v.length-1]:null};
@@ -2393,19 +2498,19 @@ function listHTML(q=''){const n=S.user;q=q.trim().toLowerCase();
 function bodyHTML(){const n=S.user,c=getConv(S.dm),room=isRoom(S.dm),ms=vis(c,n);if(!ms.length)return`<p class="empty">${room?'Qrup söhbətində hələ mesaj yoxdur. Hamıya salam yazın!':'Hələ mesaj yoxdur. İlk mesajı yazın: sual, dərs saatı, ev tapşırığı.'}</p>`;let day='';
   return ms.map(m=>{const d=new Date(m.ts).toDateString(),sep=d!==day?`<span class="day">${new Date(m.ts).toDateString()===new Date().toDateString()?'Bu gün':A.p2(new Date(m.ts).getDate())+'.'+A.p2(new Date(m.ts).getMonth()+1)}</span>`:'';day=d;
     const mine=m.w===n,canDel=!m.del&&(mine||(room&&isAdm(n)));
-    return sep+`<div class="m ${mine?'me':''} ${m.del?'del':''}">${room&&!mine?`<b class="mw">${esc(m.w)}</b>`:''}${m.del?'🚫 Bu mesaj silindi':esc(m.x)}<time>${A.hm(new Date(m.ts))}</time>${canDel?`<button type="button" class="msgdel" data-msgdel="${esc(m.id)}" title="Hamı üçün sil" aria-label="Mesajı hamı üçün sil">🗑</button>`:''}</div>`}).join('')}
+    return sep+`<div class="m ${mine?'me':''} ${m.del?'del':''}">${room&&!mine?`<b class="mw">${esc(m.w)}</b>`:''}${m.del?'🚫 Bu mesaj silindi':!mine&&A.blocked(n,m.w)?'<span class="mini">Əngəllədiyiniz istifadəçinin mesajı gizlədildi</span>':esc(m.x)}<time>${A.hm(new Date(m.ts))}</time>${canDel?`<button type="button" class="msgdel" data-msgdel="${esc(m.id)}" title="Hamı üçün sil" aria-label="Mesajı hamı üçün sil">🗑</button>`:''}</div>`}).join('')}
 const EMO='😀 😂 🙂 😊 😍 🤩 😎 🤔 😅 😢 😮 😴 👍 👎 👏 🙌 🙏 💪 👋 ✌️ 👌 ❤️ 💙 🔥 ⭐ 🎉 🎓 📚 📝 ✏️ 📐 🧮 💡 ✅ ❌ ❓ ⏰ 🏆 💯 🌸'.split(' ');
 function cvHead(){const k=S.dm,room=isRoom(k);let sub=room?'':roleOf(k);
   if(room){const c=roomConv(k);sub=k==='#staff'?`${A.teachers.length} müəllim və adminlər`:(()=>{const g=A.grp(k.slice(3));return g?`${g.s.length} şagird · müəllim ${g.t}`:''})()}
-  return`<div class="cvh"><button type="button" class="btn s ghost back" data-dmback aria-label="Siyahıya qayıt">←</button>${room?`<span class="uava rmv" aria-hidden="true">${k==='#staff'?'👩‍🏫':'👥'}</span>`:P.uava(k)}<div style="flex:1;min-width:0"><b>${esc(room?roomTitle(k):k)}</b><br><span class="mini">${esc(sub)}</span></div><button type="button" class="btn s ghost" data-dmclear title="Söhbəti yalnız özünüz üçün silin" aria-label="Söhbəti sil">🗑<span class="hsm"> Söhbəti sil</span></button></div>`}
+  return`<div class="cvh"><button type="button" class="btn s ghost back" data-dmback aria-label="Siyahıya qayıt">←</button>${room?`<span class="uava rmv" aria-hidden="true">${k==='#staff'?'👩‍🏫':'👥'}</span>`:P.uava(k)}<div style="flex:1;min-width:0"><b>${room?esc(roomTitle(k)):A.stuLink(k)}</b><br><span class="mini">${esc(sub)}</span></div>${!room&&!isAdm(k)&&!isAdm(S.user)?`<button type="button" class="btn s ghost ${A.blocked(S.user,k)?'on':''}" data-dmblock title="${A.blocked(S.user,k)?'Əngəli aç':'Bu istifadəçini əngəllə'}" aria-label="${A.blocked(S.user,k)?'Əngəli aç':'Əngəllə'}">${A.blocked(S.user,k)?'🔓':'🚫'}<span class="hsm"> ${A.blocked(S.user,k)?'Əngəli aç':'Əngəllə'}</span></button>`:''}<button type="button" class="btn s ghost" data-dmclear title="Söhbəti yalnız özünüz üçün silin" aria-label="Söhbəti sil">🗑<span class="hsm"> Söhbəti sil</span></button></div>`}
 function msgsHTML(){if(!S.role)return'';const own=S.role==='sagird'?A.app.who()===S.user:true;
   if(!own)return`<h2>Mesajlar</h2><p class="lock">Şəxsi mesajlar yalnız şagirdin özünə görünür. Şagirdə yazmaq üçün öz kabinetinizdəki «Mesajlar» bölməsindən istifadə edin.</p>`;
   return`<h2>Mesajlar</h2><p class="mini">${S.role==='sagird'?'Müəllimlərinizə, adminlərə və eyni qrupdakı sinif yoldaşlarınıza yazın; qrup söhbətində hamı ilə danışın.':S.role==='muellim'?'Şagirdlərinizə, adminlərə və digər müəllimlərə yazın. «Müəllimlər otağı» müəllimlər və adminlər üçün ümumi söhbətdir.':'İstənilən müəllim və şagirdə yazın. «Müəllimlər otağı»: bütün müəllimlərlə ümumi söhbət.'} Öz mesajınızı 🗑 ilə hamı üçün silə bilərsiniz.</p>
   <div class="msgs ${S.dm?'open':''}" id="msgs"><div class="cl"><input id="dmQ" placeholder="Ad ilə axtar…" aria-label="Kontakt axtar" autocomplete="off"><ul id="dmList">${listHTML()}</ul></div>
    <div class="cv" id="dmCv">${S.dm?`${cvHead()}
     <div class="cvb" id="dmBody" aria-live="polite">${bodyHTML()}</div>
-    <div class="emop" id="emoP" hidden>${EMO.map(e=>`<button type="button" data-emoi="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
-    <form id="dmF"><button type="button" class="btn s ghost emob" data-emo aria-label="Emoji əlavə et" aria-expanded="false">😊</button><textarea id="dmIn" placeholder="Mesaj yazın… (Enter: göndər, Shift+Enter: yeni sətir)" aria-label="Mesaj" maxlength="2000"></textarea><button class="btn y">Göndər</button></form>`
+    ${!isRoom(S.dm)&&blockedPair(S.user,S.dm)?`<p class="blkn">${A.blocked(S.user,S.dm)?'🚫 Siz bu istifadəçini əngəlləmisiniz. Yazışmaq üçün yuxarıdan «Əngəli aç» düyməsini basın.':'Bu istifadəçi ilə yazışmaq mümkün deyil.'}</p>`:`<div class="emop" id="emoP" hidden>${EMO.map(e=>`<button type="button" data-emoi="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
+    <form id="dmF"><button type="button" class="btn s ghost emob" data-emo aria-label="Emoji əlavə et" aria-expanded="false">😊</button><textarea id="dmIn" placeholder="Mesaj yazın… (Enter: göndər, Shift+Enter: yeni sətir)" aria-label="Mesaj" maxlength="2000"></textarea><button class="btn y">Göndər</button></form>`}`
    :'<p class="empty">Soldan kimə yazacağınızı seçin.</p>'}</div></div>`}
 function markRead(){if(!S.dm)return;const c=getConv(S.dm);if(c&&unreadIn(c,S.user)){c.r=c.r||{};c.r[S.user]=Date.now();A.save();badges()}}
 function scrollBody(){const b=$('#dmBody');if(b)b.scrollTop=b.scrollHeight}
@@ -2437,7 +2542,7 @@ document.addEventListener('click',e=>{
   const q=$('#dmQ')?$('#dmQ').value:'';reMsgs();if(q&&$('#dmQ')){$('#dmQ').value=q;$('#dmList').innerHTML=listHTML(q)}const i=$('#dmIn');if(i&&matchMedia('(pointer:fine)').matches)i.focus()});
 document.addEventListener('input',e=>{if(e.target.id==='dmQ')$('#dmList').innerHTML=listHTML(e.target.value)});
 document.addEventListener('keydown',e=>{if(e.target.id==='dmIn'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.target.form.requestSubmit?e.target.form.requestSubmit():e.target.form.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))}});
-document.addEventListener('submit',e=>{if(e.target.id!=='dmF')return;e.preventDefault();const i=$('#dmIn'),x=i.value.trim();if(!x||!S.dm)return;
+document.addEventListener('submit',e=>{if(e.target.id!=='dmF')return;e.preventDefault();const i=$('#dmIn'),x=i.value.trim();if(!x||!S.dm)return;if(!isRoom(S.dm)&&blockedPair(S.user,S.dm)){A.toast('Bu istifadəçi ilə yazışmaq mümkün deyil');return}
   const c=getConv(S.dm,true),m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),w:S.user,x,ts:Date.now()};c.m.push(m);c.r=c.r||{};c.r[S.user]=m.ts;
   i.value='';const p=$('#emoP');if(p)p.hidden=true;refreshMsgs();scrollBody();A.save();A.bus.emit('dm',{to:S.dm,from:S.user})});
 /* a message came from another tab or another person */
@@ -2445,6 +2550,26 @@ let seenTs=Date.now();
 A.onData(keys=>{if(!keys.includes('dms')||!S.user)return;refreshMsgs();badges();
   const n=S.user;let nw=null,nc=null;for(const id in A.dms){const c=A.dms[id];if(!A.inConv(c,n))continue;for(const m of vis(c,n))if(m.w!==n&&!m.del&&m.ts>seenTs&&(!nw||m.ts>nw.ts)){nw=m;nc=c}}
   if(nw){seenTs=nw.ts;const key=nc.room?'#'+nc.room:nw.w;if(!($('#msgs')&&S.dm===key))A.toast(`✉ ${nc.room?roomTitle('#'+nc.room)+' · ':''}${nw.w}: ${nw.x.slice(0,80)}`)}});
+
+/* block / unblock the person in the open chat */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-dmblock]'))return;const who=S.dm;if(!who||isRoom(who)||isAdm(who))return;A.blocks=A.blocks||[];
+  if(A.blocked(S.user,who)){A.blocks=A.blocks.filter(x=>!(x.by===S.user&&x.who===who));A.save();reMsgs();A.toast(`${who}: əngəl açıldı`);return}
+  A.ask('İstifadəçi əngəllənsin?',`<b>${esc(who)}</b> sizə yaza bilməyəcək, siz də ona yaza bilməyəcəksiniz. Qrup söhbətlərində onun mesajları sizə gizli görünəcək. İstədiyiniz vaxt əngəli aça bilərsiniz. Adminlər bundan xəbərdar olur.`,'Əngəllə',()=>{A.blocks.push({by:S.user,who,ts:Date.now()});A.logA(`${S.user} ${who} adlı istifadəçini əngəllədi`);A.save();A.close();reMsgs();A.toast(`${who} əngəlləndi`)},true)});
+
+/* ================= admin: every conversation, read-only, with moderation ================= */
+S.adc=null;
+const convName=c=>c.room?(c.room==='staff'?'Müəllimlər otağı':c.room.slice(2)+' qrupu'):`${c.a} ↔ ${c.b}`;
+function allChats(){const list=Object.entries(A.dms).filter(([,c])=>c.m&&c.m.length).sort((x,y)=>y[1].m[y[1].m.length-1].ts-x[1].m[x[1].m.length-1].ts),cur=S.adc&&A.dms[S.adc];
+  return`<h2>Bütün söhbətlər</h2><p class="lock">Admin saytdakı bütün şəxsi və qrup söhbətlərini görür: şagirdlərin təhlükəsizliyi və nəzarət üçün. Qaydaya zidd mesajı 🗑 ilə hamı üçün silə bilərsiniz. Burada yazmaq olmur: yazmaq üçün «Mesajlar» bölməsindən istifadə edin.</p>
+  <div class="msgs ${cur?'open':''}" id="adMsgs"><div class="cl"><input id="adQ" placeholder="Ad ilə axtar…" aria-label="Söhbət axtar" autocomplete="off"><ul id="adList">${list.map(([id,c])=>{const l=c.m[c.m.length-1];return`<li data-adn="${esc(convName(c).toLowerCase())}"><button type="button" data-adc="${esc(id)}" class="${S.adc===id?'on':''}"><span class="uava ${c.room?'rmv':''}" aria-hidden="true">${c.room?'👥':'✉'}</span><span><b>${esc(convName(c))}</b><small>${esc(l.del?'🚫 Mesaj silindi':l.w.split(' ')[0]+': '+l.x)}</small></span><span class="mini">${c.m.length}</span></button></li>`}).join('')||'<li class="mini" style="padding:12px">Hələ söhbət yoxdur.</li>'}</ul></div>
+   <div class="cv">${cur?`<div class="cvh"><button type="button" class="btn s ghost back" data-adc="" aria-label="Siyahıya qayıt">←</button><div><b>${esc(convName(cur))}</b><br><span class="mini">${cur.m.length} mesaj</span></div></div><div class="cvb" id="adBody">${cur.m.map(m=>`<div class="m ${m.del?'del':''}"><b class="mw">${esc(m.w)}</b>${m.del?'🚫 Bu mesaj silindi':esc(m.x)}<time>${fmtT(m.ts)}</time>${m.del?'':`<button type="button" class="msgdel" data-addel="${esc(m.id)}" aria-label="Mesajı hamı üçün sil">🗑</button>`}</div>`).join('')}</div>`:'<p class="empty">Soldan söhbət seçin.</p>'}</div></div>`}
+P.AT.splice(P.AT.findIndex(t=>t[0]==='mesaj')+1,0,['sohbet','Bütün söhbətlər']);P.AF.sohbet=allChats;
+document.addEventListener('click',e=>{if(S.role!=='admin')return;const b=e.target.closest('[data-adc],[data-addel]');if(!b)return;
+  if(b.dataset.adc!=null){S.adc=b.dataset.adc||null;P.R.admin();const bd=$('#adBody');if(bd)bd.scrollTop=bd.scrollHeight;return}
+  const c=A.dms[S.adc],m=c&&c.m.find(x=>x.id===b.dataset.addel);if(!m)return;
+  A.ask('Mesaj hamı üçün silinsin?',`${esc(m.w)}: «${esc(String(m.x).slice(0,120))}»`,'Hamı üçün sil',()=>{m.del=true;m.x='';m.dts=Date.now();m.dby=S.user;A.logA(`${S.user} ${convName(c)} söhbətində ${m.w} adlı istifadəçinin mesajını sildi`);A.save();A.close();P.R.admin();A.bus.emit('dm',{})},true)});
+document.addEventListener('input',e=>{if(e.target.id!=='adQ')return;const q=e.target.value.trim().toLowerCase();$$('#adList li[data-adn]').forEach(li=>li.hidden=!!q&&!li.dataset.adn.includes(q))});
+A.onData(ks=>{if(ks.includes('dms')&&S.role==='admin'&&S.tab.admin==='sohbet'&&$('#adMsgs'))P.R.admin()});
 
 /* «Mesaj yaz» buttons on the group page and in the admin's student list */
 const qrupR=P.R.qrup;P.R.qrup=()=>{qrupR();$$('#qMain [data-viewstu]').forEach(b=>{if(b.parentNode.querySelector('[data-dmto]'))return;const n=b.dataset.viewstu;b.insertAdjacentHTML('afterend',`<button class="btn s" data-dmto="${esc(n)}">✉ Yaz</button>`)})};
@@ -2806,7 +2931,7 @@ const POL=()=>`<div class="policy">
   <p><b>Hansı məlumatları saxlayırıq.</b> Ad və soyad, telefon, sinif, istəyə görə e-poçt; dərslərdə iştirak, sınaq nəticələri, ev tapşırıqları, mesajlar və ödəniş sorğuları.</p>
   <p><b>Nə üçün.</b> Dərsləri təşkil etmək, şagirdi qrupa əlavə etmək, nəticələri göstərmək, ödənişi təsdiqləmək və sizinlə əlaqə saxlamaq üçün.</p>
   <p><b>Kart məlumatı.</b> Saytda bank kartının məlumatları soruşulmur və saxlanılmır. Ödəniş karta köçürmə ilə edilir, çek WhatsApp-a göndərilir.</p>
-  <p><b>Kim görür.</b> Şagirdin məlumatlarını yalnız özü, müəllimi və akademiyanın adminləri görür. Məlumatlar üçüncü tərəflərə verilmir və satılmır. Şifrələr heç kimə görünmür.</p>
+  <p><b>Kim görür.</b> Şagirdin məlumatlarını yalnız özü, müəllimi və akademiyanın adminləri görür. Uşaqların təhlükəsizliyi üçün akademiyanın adminləri saytdakı mesajları görə və qaydaya zidd mesajı silə bilər. Məlumatlar üçüncü tərəflərə verilmir və satılmır. Şifrələr heç kimə görünmür.</p>
   <p><b>18 yaşdan kiçiklər.</b> Qeydiyyat valideynin razılığı ilə edilir.</p>
   <p><b>Silmək və dəyişmək.</b> Məlumatlarınızı dəyişmək və ya silmək üçün WhatsApp-a yazın: <a href="${A.waLink('Salam! Məlumatlarımın silinməsini / dəyişdirilməsini istəyirəm.')}" target="_blank" rel="noopener">${A.WA_SHOW}</a>.</p></div>`;
 /* inside an open form (registration) the policy opens under the checkbox, so the form is not lost */
@@ -2881,9 +3006,9 @@ A.payEditor=t=>isAdm(t.n)?'':`<form class="card" id="payF" style="display:grid;g
   <div class="row end">${t.card?'<button type="button" class="btn s ghost" data-paydel>Rekvizitləri sil</button>':''}<button class="btn y">Yadda saxla</button></div></form>`;
 const pendTo=me=>A.reqs.filter(r=>r.st==='Gözləyir'&&r.to===me);
 const satis=()=>{const me=P.meT(),t=A.teachers.find(x=>x.n===me)||{},pe=pendTo(me),mine=A.books.filter(b=>b.by===me&&!b.hidden),hist=A.reqs.filter(r=>!r.rep&&r.st!=='Gözləyir'&&(r.to===me||sellerOf(r)===me)).slice(0,60),c=calc(me,months()[0]);
-  return`<h2>Satışlarım</h2>${isAdm(me)?'<p class="lock">Siz akademiyanın rəhbərisiniz: ödənişlər akademiyanın kartına gəlir və admin panelində təsdiqlənir.</p>':t.card&&t.wa?`<p class="lock">Ödənişlər sizin kartınıza gəlir (${esc(String(t.card).replace(/\D/g,'').replace(/^(\d{4}).*(\d{4})$/,'$1 •••• •••• $2'))}). Çeki yoxlayıb burada təsdiqləyin: şagird üçün sınaq, PDF və ya aylıq ödəniş avtomatik açılır.</p>`:`<p class="banner">Ödəniş rekvizitləriniz yoxdur: ödənişlər akademiyanın kartına gedir və admin təsdiqləyir. Öz kartınızı «Profil və şifrə» bölməsində yazın.</p>`}
+  return`<h2>Satışlarım</h2>${isAdm(me)?'<p class="lock">Siz saytın rəhbərisiniz: ödənişlər akademiyanın kartına gəlir və admin panelində təsdiqlənir.</p>':t.card&&t.wa?`<p class="lock">Ödənişlər sizin kartınıza gəlir (${esc(String(t.card).replace(/\D/g,'').replace(/^(\d{4}).*(\d{4})$/,'$1 •••• •••• $2'))}). Çeki yoxlayıb burada təsdiqləyin: şagird üçün sınaq, PDF və ya aylıq ödəniş avtomatik açılır.</p>`:`<p class="banner">Ödəniş rekvizitləriniz yoxdur: ödənişlər akademiyanın kartına gedir və admin təsdiqləyir. Öz kartınızı «Profil və şifrə» bölməsində yazın.</p>`}
   <div class="stats"><div class="stat"><b>${pe.length}</b><span>təsdiq gözləyən</span></div><div class="stat"><b>${A.money(c.inc)}</b><span>bu ay daxil olub</span></div><div class="stat"><b>${A.money(c.com)}</b><span>kursun payı (bu ay)</span></div></div>
-  <div class="card"><h3>Təsdiq gözləyən ödənişlər</h3><ul class="wait">${pe.map(r=>`<li><div><b>${esc(r.s)}</b> · <span class="code">${esc(r.id)}</span><br>${esc(r.w)}<br><span class="mini">${esc(r.t)}</span></div><div class="acts"><span class="m">${A.money(r.m)}</span><button class="btn s m" data-ap="${esc(r.id)}">Təsdiqlə</button><button class="btn s ghost" data-rj="${esc(r.id)}">Rədd et</button></div></li>`).join('')||'<li class="empty">Gözləyən ödəniş yoxdur.</li>'}</ul></div>
+  <div class="card"><h3>Təsdiq gözləyən ödənişlər</h3><ul class="wait">${pe.map(r=>`<li><div><b>${A.stuLink(r.s)}</b> · <span class="code">${esc(r.id)}</span><br>${esc(r.w)}<br><span class="mini">${esc(r.t)}</span></div><div class="acts"><span class="m">${A.money(r.m)}</span><button class="btn s m" data-ap="${esc(r.id)}">Təsdiqlə</button><button class="btn s ghost" data-rj="${esc(r.id)}">Rədd et</button></div></li>`).join('')||'<li class="empty">Gözləyən ödəniş yoxdur.</li>'}</ul></div>
   <div class="two"><form class="card" id="sbF" style="display:grid;gap:10px"><h3>PDF satışa qoy</h3><label class="f">Adı<input name="n" required maxlength="120" placeholder="Məs.: Kvadrat tənliklər: 200 test"></label><div class="fgrid"><label class="f">Qiymət, ₼<input name="p" type="number" min="0.5" step="0.5" required value="5"></label><label class="f">Üz qabığı (istəyə görə)<input type="file" name="img" accept="image/*"></label></div>
     <label class="f">Qısa təsvir<textarea name="x" maxlength="400" style="min-height:70px"></textarea></label><label class="f">PDF fayl (8 MB-a qədər)<input type="file" name="f" accept="application/pdf,.pdf" required></label><button class="btn y">Satışa qoy</button></form>
    <div class="card"><h3>PDF-lərim</h3><ul class="wait">${mine.map(b=>`<li><div><b>${esc(b.n)}</b><br><span class="mini">${A.money(b.p)} · ${A.reqs.filter(r=>r.bid===b.id&&r.st==='Təsdiqlənib').length} satış</span></div><div class="acts"><button class="btn s ghost" data-sbdel="${esc(b.id)}">Sil</button></div></li>`).join('')||'<li class="empty">Hələ PDF yoxdur.</li>'}</ul></div></div>
@@ -2891,7 +3016,7 @@ const satis=()=>{const me=P.meT(),t=A.teachers.find(x=>x.n===me)||{},pe=pendTo(m
 let repM='';
 const hesabat=()=>{const me=P.meT(),ms=months();if(!ms.includes(repM))repM=ms[0];const c=calc(me,repM),rp=repOf(me,repM),d=new Date();
   const late=!isAdm(me)&&lateFor(me);
-  return`<h2>Aylıq hesabat</h2>${isAdm(me)?'<p class="lock">Siz akademiyanın rəhbərisiniz: sizdən komissiya tutulmur. Hesabat bölməsi müqayisə üçün göstərilir.</p>':`<p class="lock">Hər ayın sonunda hesabatı kursa göndərin. Kursun payı: dərs keçdiyiniz hər şagirddən ${A.COM.stu} ₼, hər ödənişli sınaq satışından ${A.COM.test} ₼, hər PDF satışından ${A.COM.pdf} ₼. Rəqəmlər saytdakı məlumatdan avtomatik hesablanır.</p>`}
+  return`<h2>Aylıq hesabat</h2>${isAdm(me)?'<p class="lock">Siz saytın rəhbərisiniz: sizdən komissiya tutulmur. Hesabat bölməsi müqayisə üçün göstərilir.</p>':`<p class="lock">Hər ayın sonunda hesabatı kursa göndərin. Kursun payı: dərs keçdiyiniz hər şagirddən ${A.COM.stu} ₼, hər ödənişli sınaq satışından ${A.COM.test} ₼, hər PDF satışından ${A.COM.pdf} ₼. Rəqəmlər saytdakı məlumatdan avtomatik hesablanır.</p>`}
   ${late?`<p class="banner err">Ötən ayın (${mLabel(ms[1])}) hesabatı göndərilməyib. Zəhmət olmasa göndərin.</p>`:''}${!isAdm(me)&&d.getDate()>=25&&!repOf(me,ms[0])?`<p class="banner">Ay bitir: ${mLabel(ms[0])} hesabatını göndərməyi unutmayın.</p>`:''}
   <div class="card"><div class="row"><label class="f" style="max-width:240px">Ay<select id="repM">${ms.map(k=>`<option value="${k}" ${k===repM?'selected':''}>${mLabel(k)}</option>`).join('')}</select></label><span>${repTag(rp)}</span></div>
    ${P.tbl(['Nə','Say','Hər biri, ₼','Cəmi, ₼'],[`<tr><td><b>Kurs şagirdləri</b><br><span class="mini">${c.stus.map(esc).join(', ')||'—'}</span></td><td>${c.stus.length}</td><td class="n">${A.COM.stu}</td><td class="n">${A.money(c.stus.length*A.COM.stu)}</td></tr>`,`<tr><td><b>Ödənişli sınaq satışı</b></td><td>${c.tests.length}</td><td class="n">${A.COM.test}</td><td class="n">${A.money(c.tests.length*A.COM.test)}</td></tr>`,`<tr><td><b>PDF satışı</b></td><td>${c.pdfs.length}</td><td class="n">${A.COM.pdf}</td><td class="n">${A.money(c.pdfs.length*A.COM.pdf)}</td></tr>`,`<tr class="tot"><td><b>Kursa ödəniləcək</b></td><td></td><td></td><td class="n"><b>${A.money(c.com)}</b></td></tr>`],'')}
@@ -2956,6 +3081,151 @@ document.addEventListener('submit',e=>{const f=e.target;
     if(rp)Object.assign(rp,o,{st:rp.st==='Ödənildi'?rp.st:'Göndərilib'});else{rp={id:'H-'+uid(),t:me,m:repM,st:'Göndərilib',...o};A.reps.unshift(rp)}
     A.logA(`${me} ${mLabel(repM)} hesabatını göndərdi: ${A.money(c.com)}`);A.save();A.toast('Hesabat kursa göndərildi');rer();return}
   if(f.id==='spF'){e.preventDefault();const s=A.stus.find(x=>x.n===S.user);if(!s)return;s.c=f.c.value;s.vn=f.vn.value.trim();s.vt=f.vt.value.trim();s.vr=f.vr.value;A.logA(`${s.n} məlumatlarını yenilədi`);A.save();A.toast('Məlumatlarınız yadda saxlandı');rer()}});
+
+/* ================= ratings: 1–5 stars and a review ================= */
+/* every signed-in student can rate any teacher; a review from the teacher's own student (in their group or accepted through a course request) is marked «Müəllimin şagirdi» */
+const isOwnStu=(s,t)=>A.myGroups(s).some(g=>g.t===t)||A.creqs.some(q=>q.s===s&&q.t===t&&q.g);
+const canRate=(s,t)=>!!s&&A.teachers.some(x=>x.n===t);
+const ratesOf=t=>(A.rates||[]).filter(r=>r.t===t&&!r.hid);
+A.rateOf=t=>{const rs=ratesOf(t);return{n:rs.length,avg:rs.length?rs.reduce((a,r)=>a+r.n,0)/rs.length:0}};
+const stars=(v,cls='')=>`<span class="stars ${cls}" aria-label="${v.toFixed(1)} / 5">${[1,2,3,4,5].map(i=>`<i class="${v>=i-.25?'f':v>=i-.75?'h':''}">★</i>`).join('')}</span>`;
+/* the rate button on teacher cards: students and visitors see it (a visitor is asked to sign in first) */
+const rateBtn=t=>{if(S.role&&S.role!=='sagird')return'';const mine=S.role==='sagird'&&(A.rates||[]).find(r=>r.s===S.user&&r.t===t&&!r.hid);return`<button type="button" class="tname mini rbtn" data-rate="${esc(t)}">${mine?'✎ Rəyimi dəyiş':'★ Qiymətləndir'}</button>`};
+A.rateBadge=t=>{const r=A.rateOf(t);return`<p class="rbadge">${r.n?`<button type="button" class="tname rshow" data-revs="${esc(t)}" aria-label="${esc(t)}: rəylərə bax">${stars(r.avg)} <b>${r.avg.toFixed(1).replace('.',',')}</b> <span class="mini">(${r.n} rəy)</span></button>`:'<span class="mini">☆ Hələ rəy yoxdur</span>'} ${rateBtn(t)}</p>`};
+const revItem=(r,mod)=>`<li class="rev"><div class="row"><span>${P.uava(r.s)} <b>${A.stuLink(r.s)}</b>${isOwnStu(r.s,r.t)?' <span class="tag g">✓ Müəllimin şagirdi</span>':''}</span>${stars(r.n)}</div>${r.x?`<p>${esc(r.x)}</p>`:''}<div class="row"><span class="mini">${ago(r.ts)}${r.ets?' · düzəliş edilib':''}</span>${mod?`<button type="button" class="btn s ghost" data-revdel="${esc(r.id)}">Sil</button>`:''}</div></li>`;
+A.reviewsHTML=t=>{const r=A.rateOf(t),rs=ratesOf(t).sort((a,b)=>b.ts-a.ts),me=S.role==='sagird'?S.user:null,mine=me&&rs.find(x=>x.s===me);
+  return`<div class="revs"><div class="row"><h3 style="margin:0">Şagird rəyləri</h3>${r.n?`<span>${stars(r.avg,'lg')} <b>${r.avg.toFixed(1).replace('.',',')}</b> / 5 · ${r.n} rəy</span>`:''}</div>
+   ${me||!S.role?`<button type="button" class="btn s y" style="justify-self:start" data-rate="${esc(t)}">${mine?'✎ Rəyimi dəyiş':'★ Qiymətləndir və rəy yaz'}</button>${me?'':'<p class="mini" style="margin:0">Qiymətləndirmək üçün şagird kimi daxil olun və ya qeydiyyatdan keçin.</p>'}`:''}
+   <ul class="revl">${rs.slice(0,20).map(x=>revItem(x,S.role==='admin')).join('')||'<li class="mini">Hələ rəy yazılmayıb.</li>'}</ul></div>`};
+function rateDlg(t){const me=S.user;
+  /* a visitor signs in as a student first; the rating window opens again right after the sign-in */
+  if(!S.role){A._rateAfter=t;S.tab.sagird='umumi';P.setPending('sagird');A.close();A.toast('Müəllimi qiymətləndirmək üçün şagird kimi daxil olun və ya qeydiyyatdan keçin');P.openLogin('sagird');return}
+  if(S.role!=='sagird'){A.toast('Müəllimləri şagirdlər qiymətləndirir. Admin rəyləri «Rəylər» bölməsində idarə edir');return}
+  if(!canRate(me,t))return;A._rateAfter=null;const old=A.rates.find(r=>r.s===me&&r.t===t);let v=old?old.n:0;
+  const c=A.dlg(`<h3>${esc(t)}: qiymətləndirin</h3><p class="mini" style="margin:0">Ulduzu seçin (1: zəif, 5: əla) və istəsəniz rəy yazın. Rəyiniz adınızla müəllimin səhifəsində görünəcək.</p>
+   <form id="rtF" style="display:grid;gap:12px"><div class="rpick" role="radiogroup" aria-label="Ulduz">${[1,2,3,4,5].map(i=>`<button type="button" role="radio" data-rv="${i}" aria-label="${i} ulduz" aria-checked="${i===v}">★</button>`).join('')}<span id="rtL" class="mini"></span></div>
+   <label class="f">Rəy (istəyə görə)<textarea name="x" maxlength="800" placeholder="Məs.: Mövzunu çox aydın izah edir, suallara səbirlə cavab verir.">${esc(old?old.x||'':'')}</textarea></label>
+   <div class="row end">${old?'<button type="button" class="btn ghost" data-rtdel>Rəyi sil</button>':''}<button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Göndər</button></div></form>`);
+  const L=['','Zəif','Orta','Yaxşı','Çox yaxşı','Əla'],paint=()=>{$$('[data-rv]',c).forEach(b=>{b.classList.toggle('on',+b.dataset.rv<=v);b.setAttribute('aria-checked',+b.dataset.rv===v)});c.querySelector('#rtL').textContent=v?L[v]:''};paint();
+  c.querySelector('.rpick').onclick=e=>{const b=e.target.closest('[data-rv]');if(b){v=+b.dataset.rv;paint()}};
+  const del=c.querySelector('[data-rtdel]');if(del)del.onclick=()=>{A.rates=A.rates.filter(r=>r!==old);A.save();A.close();A.toast('Rəyiniz silindi');redrawT()};
+  c.querySelector('#rtF').onsubmit=e=>{e.preventDefault();if(!v){A.toast('Ulduz sayını seçin');return}const x=e.target.x.value.trim();
+    if(old)Object.assign(old,{n:v,x,ets:Date.now()});else A.rates.push({id:'r'+uid(),s:me,t,n:v,x,ts:Date.now()});
+    A.logA(`${me} ${t} müəllimi ${v} ulduzla qiymətləndirdi`);A.save();A.close();A.toast('Təşəkkürlər! Rəyiniz yadda saxlandı');redrawT()}}
+const redrawT=()=>{const v=P.curH;if(v==='home')P.teachList();else if(v==='fennp'||v==='sagird'||v==='muellim'||v==='admin')P.R[v]()};
+/* student overview: rate my teachers */
+/* my teachers first, then every other teacher: any student can rate any teacher */
+const sU=P.SF.umumi;P.SF.umumi=()=>{const n=P.who(),own=[...new Set([...A.myGroups(n).map(g=>g.t),...A.creqs.filter(q=>q.s===n&&q.g).map(q=>q.t)])].filter(t=>A.teachers.some(x=>x.n===t));
+  const ts=[...own,...A.teachers.map(x=>x.n).filter(t=>!own.includes(t))];
+  if(S.role==='sagird'&&A._rateAfter){const t=A._rateAfter;setTimeout(()=>{if(A._rateAfter===t)rateDlg(t)},60)}
+  return sU()+`<div class="card"><h3>Müəllimləri qiymətləndir</h3><p class="mini" style="margin:0 0 6px">1-dən 5-ə qədər ulduz verin və istəsəniz rəy yazın. Rəyiniz müəllimin səhifəsində adınızla görünür.</p><ul class="plist">${ts.map(t=>{const m=A.rates.find(r=>r.s===n&&r.t===t&&!r.hid),tt=A.teachers.find(x=>x.n===t);return`<li><span>${P.uava(t)} ${esc(t)} <span class="mini">${esc(tt?A.tF(tt):'')}${own.includes(t)?' · müəllimim':''}</span></span><span class="row" style="gap:8px">${m?stars(m.n):''}${S.role==='sagird'?`<button class="btn s ${m?'ghost':'y'}" data-rate="${esc(t)}">${m?'Dəyiş':'★ Qiymətləndir'}</button>`:''}</span></li>`}).join('')}</ul></div>`};
+/* teacher: own rating and reviews in «Paylaşımlar» */
+const pY=P.MF.paylas;P.MF.paylas=()=>{const me=P.meT(),r=A.rateOf(me);return pY().replace('</div>\n  <p class="mini">',`<div class="stat"><b>${r.n?r.avg.toFixed(1).replace('.',','):'—'}</b><span>orta qiymət (${r.n} rəy)</span></div></div>\n  <p class="mini">`)+`<div class="card">${A.reviewsHTML(me)}</div>`};
+/* admin: all reviews with moderation */
+const reyler=()=>{const rs=[...(A.rates||[])].filter(r=>!r.hid).sort((a,b)=>b.ts-a.ts);return`<h2>Müəllim rəyləri</h2><p class="lock">Şagirdlərin müəllimlərə verdiyi ulduzlar və rəylər. Təhqiredici və ya saxta rəyi silin.</p>
+  <div class="grid">${A.teachers.map(t=>{const r=A.rateOf(t.n);return`<div class="card"><b>${esc(t.n)}</b><p class="mini" style="margin:4px 0">${esc(A.tF(t))}</p>${r.n?`${stars(r.avg)} <b>${r.avg.toFixed(1).replace('.',',')}</b> <span class="mini">(${r.n})</span>`:'<span class="mini">Rəy yoxdur</span>'}</div>`}).join('')}</div>
+  <div class="card"><ul class="revl">${rs.map(r=>revItem(r,true).replace('<li class="rev">',`<li class="rev"><span class="mini">Müəllim: <b>${esc(r.t)}</b></span>`)).join('')||'<li class="empty">Hələ rəy yoxdur.</li>'}</ul></div>`};
+at(P.AT,'hesab',['reyler','Rəylər']);P.AF.reyler=reyler;
+
+/* ================= admin: one place to reach every part of the site ================= */
+const hub=()=>{const T=A.teachers,G=A.groups,live=A.lessons.filter(l=>l.st==='Canlı');
+  const pub=[['home','Ana səhifə'],['teach','Müəllimlər'],['fenn','Fənlər'],['kurs','Kurslar'],['tests','Sınaqlar'],['books','Nəşrlər'],['news','Xəbərlər'],['faq','Suallar']];
+  return`<h2>Hər yerə giriş</h2><p class="lock">Admin saytın bütün bölmələrinə daxil ola bilər: istənilən müəllimin və şagirdin kabineti, bütün qruplar, canlı dərslər, dərs yazıları, sınaqlar və ön səhifə. Kabinetə admin kimi baxanda orada dəyişiklik də edə bilərsiniz.</p>
+  ${live.length?`<div class="card" style="border-color:var(--red)"><h3>Canlı dərslər</h3><ul class="wait">${live.map(l=>{const g=A.grp(l.g)||{};return`<li><div><b>${esc(l.g)}</b> · ${esc(g.subj||'')}<br><span class="mini">${esc(g.t||'')} · ${esc(l.t)}</span></div><div class="acts"><button class="btn s r" data-start="${esc(l.g)}">Müəllim kimi daxil ol</button><button class="btn s" data-join="${esc(l.g)}">Şagird ekranı</button></div></li>`}).join('')}</ul></div>`:''}
+  <div class="two">
+   <div class="card"><h3>👩‍🏫 Müəllim kabineti</h3><p class="mini">Müəllimin bütün bölmələri: qruplar, sorğular, sınaqlar, satışlar, hesabat, paylaşımlar.</p><ul class="plist">${T.map(t=>`<li><span>${P.uava(t.n)} ${esc(t.n)} <span class="mini">${esc(A.tF(t))}</span></span><button class="btn s m" data-viewt="${esc(t.n)}">Kabinetə gir</button></li>`).join('')}</ul></div>
+   <div class="card"><h3>🎒 Şagird kabineti</h3><p class="mini">Şagirdin dərsləri, yazıları, sınaqları, kitabları, ödənişləri və nəticələri.</p><label class="f">Şagird<select id="hubS">${A.stus.map(s=>`<option>${esc(s.n)}</option>`).join('')}</select></label><div class="row end" style="margin-top:10px"><button class="btn s y" data-hubstu>Kabinetə gir</button></div>
+    <h3 style="margin-top:18px">📝 Sınaqlar</h3><p class="mini">Hər sınağı ödənişsiz aça, önizləyə və redaktə edə bilərsiniz.</p><div class="row start"><button class="btn s y" data-newtest>+ Yeni sınaq hazırla</button></div>
+    <ul class="plist" style="margin-top:8px">${A.tests.map(t=>`<li><span><b>${esc(t.n)}</b> <span class="mini">${esc(t.by||'')}${t.p?' · '+A.money(t.p):' · pulsuz'}</span></span><span class="row" style="gap:6px"><button class="btn s ghost" data-tprev="${esc(t.id)}">Önizlə</button><button class="btn s" data-tedt="${esc(t.id)}">Redaktə</button></span></li>`).join('')}</ul></div>
+  </div>
+  <div class="card"><h3>👥 Qruplar və canlı dərs</h3>${P.tbl(['Qrup','Fənn','Müəllim','Vaxt','Şagird',''],G.map(g=>`<tr><td><b>${esc(g.id)}</b></td><td>${esc(g.subj)}</td><td>${esc(g.t)}</td><td class="nw">${esc(g.days)}, ${esc(g.time)}</td><td>${g.s.length}</td><td class="nw"><button class="btn s" data-group="${esc(g.id)}">Qrupu aç</button> <button class="btn s m" data-start="${esc(g.id)}">Dərsə gir</button></td></tr>`))}</div>
+  <div class="card"><h3>🌐 Saytın ön səhifəsi</h3><div class="row start">${pub.map(([h,l])=>`<a class="btn s ghost" href="#${h}">${l}</a>`).join('')}</div></div>`};
+at(P.AT,'umumi',['hub','Hər yerə giriş']);P.AF.hub=hub;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hubstu],[data-hubgo]');if(!b||S.role!=='admin')return;e.stopPropagation();
+  if(b.dataset.hubstu!=null){const s=$('#hubS');if(!s)return;S.viewStu=s.value;S.tab.sagird='umumi';P.go('sagird');return}
+  if(b.dataset.hubgo!=null){A.close();S.tab.admin='hub';if(P.curH==='admin')P.R.admin();else P.go('admin')}},true);
+/* the header: an admin reaches «Hər yerə giriş» from any page */
+const hdrHub=()=>{const a=$('#acts');if(!a||S.role!=='admin'||a.querySelector('[data-hubgo]'))return;const u=a.querySelector('.user');if(u)u.insertAdjacentHTML('beforebegin','<button type="button" class="btn s y" data-hubgo title="Saytın bütün bölmələri">🔑 <span>Hər yer</span></button>')};
+new MutationObserver(hdrHub).observe($('#acts'),{childList:true});hdrHub();
+const prevN=A.moreNotifs;A.moreNotifs=(add,r,n,out)=>{prevN(add,r,n,out);if(r==='muellim')ratesOf(P.meT()).forEach(x=>add(x.ets||x.ts,'★',`${x.s} sizi ${x.n} ulduzla qiymətləndirdi${x.x?': '+x.x.slice(0,50):''}`,'muellim','paylas'))};
+
+/* ================= admin: open any teacher's or student's cabinet ================= */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rate],[data-revs],[data-revdel],[data-viewt]');if(!b)return;const d=b.dataset;
+  if(d.rate!=null){e.preventDefault();e.stopPropagation();rateDlg(d.rate);return}
+  if(d.revs!=null){e.preventDefault();e.stopPropagation();A.dlg(`<h3>${esc(d.revs)}</h3>${A.reviewsHTML(d.revs)}<div class="row end"><button class="btn y" data-x>Bağla</button></div>`,true);return}
+  if(d.revdel!=null){if(S.role!=='admin')return;e.stopPropagation();const r=A.rates.find(x=>x.id===d.revdel);if(!r)return;A.ask('Rəy silinsin?',`${esc(r.s)} → ${esc(r.t)}: ${r.n} ulduz`,'Sil',()=>{r.hid=true;r.hby=S.user;A.logA(`${S.user} ${r.s} adlı şagirdin ${r.t} haqqında rəyini sildi`);A.save();A.close();redrawT()},true);return}
+  if(d.viewt!=null&&S.role==='admin'){e.stopPropagation();A.close();S.viewT=d.viewt;S.tab.muellim='umumi';if(location.hash==='#muellim')P.R.muellim();else P.go('muellim')}},true);
+document.addEventListener('change',e=>{if(S.role!=='admin')return;if(e.target.id==='viewT'){S.viewT=e.target.value;P.R.muellim()}else if(e.target.id==='viewS'){S.viewStu=e.target.value;P.R.sagird()}});
+
+/* ================= admin: block an account (the person cannot log in) ================= */
+A.isBanned=n=>!isAdm(n)&&(A.bans||[]).some(b=>b.n===n);
+const blok=()=>{const all=[...A.teachers.filter(t=>!isAdm(t.n)).map(t=>({n:t.n,r:'Müəllim'})),...A.stus.map(s=>({n:s.n,r:'Şagird'}))].filter(x=>!A.isBanned(x.n)),pb=(A.blocks||[]).slice().sort((a,b)=>b.ts-a.ts);
+  return`<h2>Bloklananlar</h2><p class="lock">Bloklanan hesab sayta daxil ola bilmir; açıq olan səhifəsi dərhal bağlanır. Məlumatları silinmir: bloku istədiyiniz vaxt aça bilərsiniz.</p>
+  <form class="card fgrid" id="banF"><label class="f">İstifadəçi<select name="n" required>${all.map(x=>`<option value="${esc(x.n)}">${esc(x.n)} · ${x.r}</option>`).join('')}</select></label><label class="f">Səbəb<input name="why" maxlength="200" placeholder="Məs.: təhqiredici mesajlar"></label><div class="row end full"><button class="btn r">Hesabı blokla</button></div></form>
+  <div class="card"><h3>Bloklanmış hesablar</h3><ul class="wait">${(A.bans||[]).map(b=>`<li><div><b>${esc(b.n)}</b> · ${esc(b.role||'')}<br><span class="mini">${esc(b.why||'Səbəb yazılmayıb')} · ${ago(b.ts)} · ${esc(b.by)}</span></div><div class="acts"><button class="btn s" data-unban="${esc(b.n)}">Bloku aç</button></div></li>`).join('')||'<li class="empty">Bloklanmış hesab yoxdur.</li>'}</ul></div>
+  <div class="card"><h3>İstifadəçilərin bir-birini əngəlləməsi</h3><p class="mini">Şagird və müəllimlər mesajlarda bir-birini əngəlləyə bilir. Burada kim kimi əngəllədiyi görünür.</p><ul class="wait">${pb.map(x=>`<li><div><b>${esc(x.by)}</b> → ${esc(x.who)}<br><span class="mini">${ago(x.ts)}</span></div></li>`).join('')||'<li class="empty">Əngəlləmə yoxdur.</li>'}</ul></div>`};
+at(P.AT,'reyler',['blok','Bloklananlar',()=>(A.bans||[]).length||'']);P.AF.blok=blok;
+document.addEventListener('submit',e=>{if(e.target.id!=='banF'||S.role!=='admin')return;e.preventDefault();const f=e.target,n=f.n.value;if(!n||A.isBanned(n))return;
+  A.ask('Hesab bloklansın?',`<b>${esc(n)}</b> sayta daxil ola bilməyəcək.`,'Blokla',()=>{A.bans.push({n,role:A.teachers.some(t=>t.n===n)?'Müəllim':'Şagird',why:f.why.value.trim(),ts:Date.now(),by:S.user});A.logA(`${S.user} ${n} hesabını blokladı`);A.save();A.close();rer()},true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-unban]');if(!b||S.role!=='admin')return;A.bans=A.bans.filter(x=>x.n!==b.dataset.unban);A.logA(`${S.user} ${b.dataset.unban} hesabının blokunu açdı`);A.save();rer()});
+/* a blocked person who is signed in is signed out */
+const kick=()=>{if(S.role&&S.role!=='admin'&&A.isBanned(S.user)){const n=S.user;S.role=null;S.user=null;A.save();P.go('home');A.info('Hesab bloklanıb',`<p>${esc(n)} hesabı admin tərəfindən bloklanıb. Ətraflı məlumat üçün WhatsApp-a yazın: <a href="${A.waLink('Salam! Hesabım bloklanıb: '+n)}" target="_blank" rel="noopener">${A.WA_SHOW}</a>.</p>`)}};
+A.onData(ks=>{if(ks.includes('bans'))kick()});
+
+/* ================= teacher plans: Free and Pro, billed monthly from the teacher's first sign-in ================= */
+A.PLANS=[{n:'Free',max:7,p:0,x:'7 şagirdə qədər'},{n:'Pro 15',max:15,p:15,x:'8–15 şagird'},{n:'Pro 50',max:50,p:21,x:'16–50 şagird'},{n:'Pro 100',max:100,p:30,x:'51–100 şagird'}];
+const planFor=k=>A.PLANS.find(x=>k<=x.max)||{n:'Pro 100+',max:1e9,p:30,x:'100-dən çox şagird'};
+const stuCnt=tn=>new Set(A.groups.filter(g=>g.t===tn).flatMap(g=>g.s)).size;
+const addM=(ts,k)=>{const d=new Date(ts);d.setMonth(d.getMonth()+k);return+d};
+const dstr=ts=>{const d=new Date(ts);return A.p2(d.getDate())+'.'+A.p2(d.getMonth()+1)+'.'+d.getFullYear()};
+const GRACE=7*864e5;
+const tObj=tn=>A.teachers.find(t=>t.n===tn);
+/* make sure every month since the first sign-in has a bill; the open month follows the student count */
+function ensureBills(tn){const t=tObj(tn);if(!t||isAdm(tn)||!t.since)return false;A.bills=A.bills||[];let ch=false,k=0;const now=Date.now();
+  while(addM(t.since,k)<=now&&k<240){const id=tn+'|'+k,from=addM(t.since,k),to=addM(t.since,k+1),open=now<to;let b=A.bills.find(x=>x.id===id);const cnt=stuCnt(tn);
+    if(!b){const pl=t.planFree?{n:'Güzəşt',p:0}:planFor(cnt);b={id,t:tn,k,from,to,stu:cnt,plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz',ts:now};A.bills.push(b);ch=true}
+    else if(open&&b.st!=='Ödənilib'){const c2=Math.max(b.stu,cnt),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(c2);if(c2!==b.stu||pl.p!==b.p){Object.assign(b,{stu:c2,plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz'});ch=true}}
+    k++}
+  if(ch)A.save();return ch}
+const billsOf=tn=>(A.bills||[]).filter(b=>b.t===tn).sort((a,b)=>b.k-a.k);
+const unpaid=tn=>billsOf(tn).filter(b=>b.st==='Gözləyir');
+const overdue=tn=>unpaid(tn).filter(b=>Date.now()>b.from+GRACE);
+A.planBlocked=tn=>!isAdm(tn)&&overdue(tn).length>0;
+const planCards=(cur)=>`<div class="plans">${A.PLANS.map(p=>`<div class="card plan ${p.p?'pro':'free'} ${cur&&cur===p.n?'cur':''}">${cur&&cur===p.n?'<span class="chosen-l">Sizin tarifiniz</span>':''}<span class="pn">${p.p?'PRO':'FREE'}</span><h3>${p.x}</h3><p class="pp">${p.p?`<b>${p.p} ₼</b> / ay`:'<b>Pulsuz</b>'}</p><ul class="steps"><li>Canlı dərs, lövhə, dərs yazıları</li><li>Sınaq və quiz hazırlamaq</li><li>Mesajlar, ev tapşırıqları</li>${p.p?'<li>Şagird sayı artdıqca tarif özü dəyişir</li>':'<li>Başlamaq üçün ideal</li>'}</ul></div>`).join('')}</div>`;
+const billTag=b=>tg(b.st==='Gözləyir'&&Date.now()>b.from+GRACE?'Gecikir':b.st,{'Ödənilib':'g','Pulsuz':'g','Gözləyir':'y','Gecikir':'r'}[b.st==='Gözləyir'&&Date.now()>b.from+GRACE?'Gecikir':b.st]||'');
+const tarif=()=>{const me=P.meT(),t=tObj(me)||{};if(isAdm(me))return`<h2>Tarif və ödəniş</h2><p class="lock">Siz saytın rəhbərisiniz: tarif ödənişi sizə aid deyil.</p>${planCards()}`;
+  ensureBills(me);const cnt=stuCnt(me),pl=t.planFree?{n:'Güzəşt',p:0,max:1e9}:planFor(cnt),nx=A.PLANS.find(x=>x.max>=cnt&&x.p>pl.p)||null,cur=billsOf(me)[0],od=overdue(me),pend=A.reqs.filter(r=>r.bill&&r.st==='Gözləyir'&&r.s===me).map(r=>r.bill);
+  return`<h2>Tarif və ödəniş</h2>${od.length?`<p class="banner err">Ödəniş gecikir: ${od.length} ay. Ödəniş edilənə qədər yeni şagird əlavə etmək, qrup, sınaq və PDF yaratmaq dayandırılıb. Mövcud dərslər davam edir.</p>`:''}
+  <div class="stats"><div class="stat"><b>${cnt}</b><span>şagirdiniz</span></div><div class="stat"><b>${esc(pl.n)}</b><span>indiki tarif</span></div><div class="stat"><b>${pl.p?pl.p+' ₼':'0 ₼'}</b><span>aylıq</span></div><div class="stat"><b>${t.since?dstr(t.since):'—'}</b><span>ilk giriş günü</span></div></div>
+  ${t.planFree?'<p class="lock">Admin sizə güzəşt edib: tarif ödənişi alınmır.</p>':`<p class="lock">Tarif şagird sayınıza görə avtomatik seçilir və hər ay ilk giriş etdiyiniz gündə (${t.since?new Date(t.since).getDate():'—'}-i) yeni ödəniş yaranır. 7 şagirdə qədər pulsuzdur. Ödənişə 7 gün vaxt verilir.${pl.max<1e9&&pl.p===0?` Yenə ${pl.max-cnt+1} şagird əlavə etsəniz, Pro tarifə keçəcəksiniz.`:''}</p>`}
+  ${cur?`<div class="card billc"><div class="row"><h3 style="margin:0">Bu ay: ${dstr(cur.from)} – ${dstr(cur.to-864e5)}</h3>${billTag(cur)}</div><p style="margin:8px 0">${esc(cur.plan)} · ${cur.stu} şagird · <b style="font:800 24px 'Inter Tight',sans-serif;color:var(--acc)">${A.money(cur.p)}</b></p>${cur.st==='Gözləyir'?(pend.includes(cur.id)?tg('Ödənişiniz adminin təsdiqini gözləyir','y'):`<button class="btn y" data-billpay="${esc(cur.id)}">Ödə: ${A.money(cur.p)}</button> <span class="mini">Son gün: ${dstr(cur.from+GRACE)}</span>`):''}</div>`:''}
+  ${planCards(pl.n)}
+  <div class="card"><h3>Ödəniş tarixçəsi</h3>${P.tbl(['Dövr','Şagird','Tarif','Məbləğ, ₼','Status',''],billsOf(me).map(b=>`<tr><td class="nw">${dstr(b.from)} – ${dstr(b.to-864e5)}</td><td>${b.stu}</td><td>${esc(b.plan)}</td><td class="n">${A.money(b.p)}</td><td>${billTag(b)}</td><td>${b.st==='Gözləyir'&&b!==cur&&!pend.includes(b.id)?`<button class="btn s y" data-billpay="${esc(b.id)}">Ödə</button>`:''}</td></tr>`))}</div>`};
+at(P.MT,'hesabat',['tarif','Tarif və ödəniş',()=>{const me=P.meT();return isAdm(me)?'':unpaid(me).length||''}]);P.MF.tarif=tarif;
+/* the teacher's first sign-in starts the plan; the overview shows the plan and any unpaid month */
+const mR=P.R.muellim;P.R.muellim=()=>{if(S.role==='muellim'){const t=tObj(S.user);if(t&&!isAdm(t.n)&&!t.since){t.since=Date.now();A.logA(`${t.n}: tarif dövrü başladı (ilk giriş)`);A.save()}ensureBills(S.user)}else ensureBills(P.meT());mR()};
+const mU2=P.MF.umumi;P.MF.umumi=()=>{const me=P.meT();if(isAdm(me))return mU2();const t=tObj(me)||{},cnt=stuCnt(me),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(cnt),u=unpaid(me);
+  return mU2().replace('</div>\n  <div class="card"><h3>Bu gün',`</div><div class="card planbar"><div class="row"><span><span class="pn ${pl.p?'pro':'free'}">${pl.p?'PRO':'FREE'}</span> <b>${esc(pl.n)}</b> · ${cnt} şagird · ${pl.p?pl.p+' ₼ / ay':'pulsuz'}</span><button class="btn s ${u.length?'y':''}" data-tab="tarif" data-v="muellim">${u.length?`Ödə: ${A.money(u.reduce((a,b)=>a+b.p,0))}`:'Tarifə bax'}</button></div>${A.planBlocked(me)?'<p class="mini" style="margin:8px 0 0;color:var(--coral)">Ödəniş gecikdiyi üçün yeni şagird, qrup, sınaq və PDF əlavə etmək dayandırılıb.</p>':''}</div>\n  <div class="card"><h3>Bu gün`)};
+/* restrictions while a payment is late */
+const stopIfLate=e=>{if(S.role!=='muellim'||!A.planBlocked(S.user))return false;e.preventDefault();e.stopPropagation();A.info('Ödəniş gecikir',`<p>Tarif ödənişi vaxtında edilmədiyi üçün yeni şagird əlavə etmək, qrup, sınaq və PDF yaratmaq dayandırılıb. Mövcud dərslər davam edir.</p><div class="row end"><button class="btn y" data-tab="tarif" data-v="muellim" data-x>Ödənişə keç</button></div>`);return true};
+document.addEventListener('click',e=>{if(e.target.closest('[data-pick],[data-capp],[data-newtest]'))stopIfLate(e)},true);
+document.addEventListener('submit',e=>{if(['ngF','sbF'].includes(e.target.getAttribute('id')))stopIfLate(e)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-billpay]');if(!b)return;const bl=(A.bills||[]).find(x=>x.id===b.dataset.billpay);if(!bl)return;
+  P.openPay({w:`Tarif ${bl.plan}: ${dstr(bl.from)} – ${dstr(bl.to-864e5)} (${bl.stu} şagird)`,m:bl.p,who:bl.t,bill:bl.id,what:'tarif ödənişiniz «Ödənilib» olur'})});
+/* admin: every teacher's plan */
+const tarifA=()=>{const ts=A.teachers.filter(t=>!isAdm(t.n));ts.forEach(t=>ensureBills(t.n));const all=(A.bills||[]),paid=all.filter(b=>b.st==='Ödənilib').reduce((a,b)=>a+b.p,0),due=all.filter(b=>b.st==='Gözləyir').reduce((a,b)=>a+b.p,0);
+  return`<h2>Müəllim tarifləri</h2><p class="lock">Tarif müəllimin şagird sayına görə avtomatik hesablanır: 7-ə qədər pulsuz, 8–15 şagird 15 ₼, 16–50 şagird 21 ₼, 51–100 şagird 30 ₼ (aylıq). Dövr müəllimin ilk giriş günündən başlayır. 7 gün ərzində ödənilməsə, müəllim yeni şagird, qrup, sınaq və PDF əlavə edə bilmir.</p>
+  <div class="stats"><div class="stat"><b>${A.money(paid)}</b><span>ödənilib</span></div><div class="stat"><b>${A.money(due)}</b><span>gözlənilir</span></div><div class="stat"><b>${ts.filter(t=>A.planBlocked(t.n)).length}</b><span>gecikən müəllim</span></div></div>
+  <div class="card">${P.tbl(['Müəllim','Şagird','Tarif','Bu ay','Status',''],ts.map(t=>{const cnt=stuCnt(t.n),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(cnt),b=billsOf(t.n)[0];
+    return`<tr><td><b>${esc(t.n)}</b><br><span class="mini">${t.since?'İlk giriş: '+dstr(t.since):'Hələ daxil olmayıb'}</span></td><td>${cnt}</td><td>${esc(pl.n)}</td><td class="n">${b?A.money(b.p):'—'}</td><td>${b?billTag(b):tg('Başlamayıb')}${unpaid(t.n).length?`<br><span class="mini">Borc: ${A.money(unpaid(t.n).reduce((x,y)=>x+y.p,0))} (${unpaid(t.n).length} ay)</span>`:''}</td><td class="nw">${unpaid(t.n).length?`<button class="btn s m" data-billok="${esc(unpaid(t.n)[0].id)}">Ödənildi</button> `:''}<button class="btn s ghost" data-planfree="${esc(t.n)}">${t.planFree?'Güzəşti ləğv et':'Güzəşt et'}</button></td></tr>`}))}</div>`};
+at(P.AT,'hesab',['tarif','Müəllim tarifləri',()=>(A.teachers||[]).filter(t=>A.planBlocked(t.n)).length||'']);P.AF.tarif=tarifA;
+document.addEventListener('click',e=>{if(S.role!=='admin')return;const b=e.target.closest('[data-billok],[data-planfree]');if(!b)return;
+  if(b.dataset.billok){const bl=A.bills.find(x=>x.id===b.dataset.billok);if(bl){bl.st='Ödənilib';bl.pts=Date.now();A.logA(`${S.user}: ${bl.t} tarif ödənişi qəbul edildi (${A.money(bl.p)})`)}}
+  else{const t=tObj(b.dataset.planfree);if(t){t.planFree=!t.planFree;(A.bills||[]).filter(x=>x.t===t.n&&x.st==='Gözləyir').forEach(x=>{if(t.planFree){x.st='Pulsuz';x.plan='Güzəşt';x.p=0}});A.logA(`${S.user}: ${t.n} üçün güzəşt ${t.planFree?'edildi':'ləğv edildi'}`);if(!t.planFree)ensureBills(t.n)}}
+  A.save();rer()});
+const prevN2=A.moreNotifs;A.moreNotifs=(add,r,n,out)=>{prevN2(add,r,n,out);if(r==='muellim')unpaid(P.meT()).forEach(b=>add(b.from,'💳',`Tarif ödənişi: ${b.plan}, ${A.money(b.p)} · son gün ${dstr(b.from+GRACE)}`,'muellim','tarif'))};
+/* the public page: plans for teachers */
+{const el=$('#planList');if(el)el.innerHTML=planCards()}kick();
 
 /* redraw what is on screen with the new sections and buttons */
 A.onData(ks=>{if(ks.some(k=>k==='fol'||k==='posts'||k==='reps')){const v=P.curH;if(v==='home')P.teachList();else if(v==='fennp')P.R.fennp()}});
