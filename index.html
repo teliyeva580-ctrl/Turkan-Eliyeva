@@ -10,6 +10,12 @@
 <meta property="og:description" content="Canlı dərslər, onlayn sınaqlar, buraxılış və blok hazırlığı.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%231c3a30%27/%3E%3Ctext x=%2732%27 y=%2741%27 font-family=%27Arial%27 font-weight=%27800%27 font-size=%2720%27 fill=%27%23f6b93b%27 text-anchor=%27middle%27%3EOSA%3C/text%3E%3C/svg%3E">
 <title>Onlayn Sınaq Akademiyası</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OSA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
@@ -1028,6 +1034,28 @@ tr.tot td{border-top:2px solid var(--acc)}
 /* tool canvases inside the lesson board are not the board's own drawing layers */
 .boardwrap .tkcv canvas,.boardwrap.c-pen .tkcv canvas{position:static;inset:auto;cursor:default}
 .boardwrap .tkcv #tkCv{cursor:grab}
+/* a checkbox in a label never shrinks away; long labels in the tools wrap */
+label.sw input[type=checkbox],label.sw input[type=radio]{flex:none}
+.tkw label.sw{white-space:normal;line-height:1.35}
+/* header: the user's name and role never push over the page links */
+.hdr .user .nm{max-width:190px}.hdr .user .nm b,.hdr .user .nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:1050px){.hdr{grid-template-columns:auto minmax(max-content,1fr) minmax(0,auto)}.hdr .acts{min-width:0}}
+
+/* tools in the lesson: beside the board, the buttons in the header, the way in from the cabinet */
+.qzov.tkov.side{inset:12px 12px 12px auto;width:min(52%,600px);border-left:2px solid var(--acc)}
+.tkov .qh .tkhb{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.tkov.side .tkw .fgrid.tk3,.tkov.side .tkw .fgrid.tk4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tkov.side .hgrid{grid-template-columns:minmax(0,1fr)}
+.tbar .tkb{font-size:18px;line-height:1}
+.tbar .tkb.on{background:var(--acc);color:#1b1505}
+#bToolsS.on{background:var(--acc);color:#1b1505}
+.tkgo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+@media(max-width:760px){.qzov.tkov.side{inset:auto 0 0 0;width:auto}}
+.tkov.side .qh>.mini{display:none}.tkov.side .qh .tkhb{margin-left:0;width:100%}.tkov.side .qh .tkhb .btn{min-height:32px;padding:4px 9px;font-size:13px}
+/* «install as an app» bar */
+.instb{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;max-width:620px;margin:0 auto;background:var(--panel2);border:1px solid var(--acc);border-radius:14px;padding:10px 12px;box-shadow:0 18px 40px -12px #000;animation:up .35s ease both}
+.instb[hidden]{display:none}.instb span{flex:1 1 220px;font-size:14px;font-weight:600}
+@media(display-mode:standalone){.hdr{padding-top:env(safe-area-inset-top)}}
 
 </style>
 </head>
@@ -1158,6 +1186,7 @@ tr.tot td{border-top:2px solid var(--acc)}
       <button class="btn s t-only" id="bTools">🧰 Fənn alətləri</button>
       <button class="btn s t-only" id="bSpen">✍ Şagird qələmi: bağlı</button>
       <button class="btn s r t-only" id="bEnd">Dərsi bitir</button>
+      <button class="btn s s-only" id="bToolsS">🧰 Fənn alətləri</button>
       <a class="btn s r s-only" href="#sagird">Dərsdən çıx</a>
     </div>
     <div class="bmid">
@@ -1649,7 +1678,7 @@ const COL=['#f3f0e6','#f6b93b','#3fd0a0','#ff7a59','#6cc3ff','#ff8ad8','#b9f227'
 const SZ=[2,4,7,12];
 const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 A.renderTbar=()=>{const tb=A.$('#tbar');if(!tb)return;
-  tb.innerHTML=`<p class="tl">Alətlər</p><div class="tg">${TL.map(t=>`<button class="tb ${t[0]==='text'?'txt':''} ${B.tool===t[0]?'on':''}" data-tool="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${t[0]==='text'?'T':ic(t[2])}</button>`).join('')}</div>
+  tb.innerHTML=`<p class="tl">Fənn</p><div class="tg"><button class="tb tkb ${A.$('#tkOv')?'on':''}" data-opentools title="Fənn alətləri: lövhənin yanında açılır" aria-label="Fənn alətləri">🧰</button></div><p class="tl">Alətlər</p><div class="tg">${TL.map(t=>`<button class="tb ${t[0]==='text'?'txt':''} ${B.tool===t[0]?'on':''}" data-tool="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${t[0]==='text'?'T':ic(t[2])}</button>`).join('')}</div>
   <p class="tl">Fiqurlar</p><div class="tg">${SH.map(s=>`<button class="tb ${B.tool==='shape'&&B.shape===s[0]?'on':''}" data-shape="${s[0]}" title="${s[1]}" aria-label="${s[1]}">${ic(s[2])}</button>`).join('')}</div>
   <p class="tl">Rəng</p><div class="tg">${COL.map(c=>`<button class="sw-c ${B.c===c?'on':''}" data-col="${c}" style="background:${c}" aria-label="Rəng ${c}"></button>`).join('')}</div>
   <p class="tl">Qalınlıq</p><div class="tg">${SZ.map(w=>`<button class="tb ${B.w===w?'on':''}" data-w="${w}" aria-label="Qalınlıq ${w}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="${1+w*.7}" fill="currentColor" stroke="none"/></svg></button>`).join('')}</div>
@@ -1777,6 +1806,8 @@ function loadPdf(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
     s1.onload=()=>{const s2=document.createElement('script');s2.src=base+'pdf.min.js';s2.onload=()=>{const L=window.pdfjsLib;if(!L)return no(new Error('pdf.js'));L.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok(L)};s2.onerror=()=>no(new Error('net'));document.head.append(s2)};
     s1.onerror=()=>no(new Error('net'));document.head.append(s1)}).catch(e=>{pdfP=null;throw e}))}
 const imgObj=(src,nw,nh,frac)=>{const s=Math.min(W*frac/nw,H*frac/nh),w=nw*s,h=nh*s;return{id:uid(),k:'img',src,x:(W-w)/2,y:(H-h)/2,w,h}};
+/* an image made by the page itself (the subject tools) goes onto the board like an opened picture */
+A.putImage=(src,nw,nh,frac=.7,left)=>{const o=imgObj(src,nw,nh,frac);if(left)o.x=30;B.put(o);B.tool='sel';B.sel=o.id;A.renderTbar();A.paint();return o};
 A.openDoc=async f=>{if(!f)return;
   if(/^image\//.test(f.type)){A.readFile(f,u=>{const i=new Image();i.onload=()=>{const o=imgObj(u,i.naturalWidth,i.naturalHeight,.7);B.put(o);B.tool='sel';B.sel=o.id;A.renderTbar();A.paint();
       A.toast('Şəkil lövhədədir: sürüşdürün, mavi küncdən böyüdün, qırmızı ✕ ilə silin.')};i.src=u});return}
@@ -4049,7 +4080,9 @@ const voices=lang=>{if(!hasTTS)return[];const p=lang.slice(0,2).toLowerCase(),al
 function fillVoices(){const s=$('#tkVo');if(!s)return;const lang=s.dataset.lang,vs=voices(lang),keep=s.value;
   s.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name.replace(/^Microsoft /,''))} · ${esc(v.lang)}</option>`).join(''):'<option value="">Bu dil üçün səs tapılmadı</option>';
   if(keep&&vs.some(v=>v.voiceURI===keep))s.value=keep;
-  const w=$('#tkVw2');if(w)w.hidden=!!vs.length}
+  const w=$('#tkVw2');if(w)w.hidden=!!vs.length;
+  const have=[...new Set(speechSynthesis.getVoices().map(v=>(v.lang||'').slice(0,2).toLowerCase()).filter(Boolean))].map(c=>({en:'ingilis',ru:'rus',ar:'ərəb',fr:'fransız',de:'alman',tr:'türk',az:'azərbaycan',es:'ispan',it:'italyan',zh:'çin',ja:'yapon',ko:'koreya',pt:'portuqal',fa:'fars'})[c]||c);
+  set('tkVhave',have.length?`Bu cihazda olan səslər: <b>${esc(have.join(', '))}</b>.`:'Bu cihazda heç bir səs tapılmadı.')}
 let sayQ=[],sayT=0;
 function say(text,lang,opt={}){if(!hasTTS){A.toast('Bu brauzer mətni səsləndirə bilmir');return}text=String(text||'').trim();if(!text)return;
   speechSynthesis.cancel();clearTimeout(sayT);
@@ -4062,7 +4095,7 @@ function say(text,lang,opt={}){if(!hasTTS){A.toast('Bu brauzer mətni səsləndi
   const next=()=>{const p=sayQ.shift();if(!p){if(st)st.textContent='';return}const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:lang;if(v)u.voice=v;u.rate=rate;u.pitch=pitch;u.onend=next;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')A.toast('Səsləndirmə alınmadı: '+e.error);if(st)st.textContent=''};if(st)st.textContent='🔊 oxunur…';speechSynthesis.speak(u)};
   /* Chrome drops a speak() that comes right after cancel() */
   sayT=setTimeout(next,80)}
-const VHELP=`<div id="tkVw2" class="lock" hidden><b>Bu dil üçün səs cihazınızda yoxdur.</b> Əlavə etmək üçün:<br>· <b>Windows:</b> Parametrlər → Vaxt və dil → Nitq → «Səs əlavə et» → dili seçin, sonra brauzeri yenidən açın.<br>· <b>Android:</b> Parametrlər → Dil → Mətndən nitqə → Google → dili yükləyin.<br>· <b>iPhone:</b> Parametrlər → Əlçatımlılıq → Danışıq məzmunu → Səslər.<br>· <b>Microsoft Edge</b> brauzerində ərəb və digər dillərin səsləri əlavə yükləmədən var.</div>`;
+const VHELP=`<div id="tkVw2" class="lock" hidden><b>Bu dil üçün səs cihazınızda yoxdur.</b> Sayt səsi brauzerdən və kompüterin özündən alır, ona görə səs cihaza əlavə olunmalıdır. <span id="tkVhave"></span><br>Əlavə etmək üçün:<br>· <b>Windows:</b> Parametrlər → Vaxt və dil → Nitq → «Səs əlavə et» → dili seçin, sonra brauzeri yenidən açın.<br>· <b>Android:</b> Parametrlər → Dil → Mətndən nitqə → Google → dili yükləyin.<br>· <b>iPhone:</b> Parametrlər → Əlçatımlılıq → Danışıq məzmunu → Səslər.<br>· <b>Microsoft Edge</b> brauzerində ərəb və digər dillərin səsləri əlavə yükləmədən var.</div>`;
 const LANG={'İngilis dili':'en-US','Rus dili':'ru-RU','Fransız dili':'fr-FR','Alman dili':'de-DE','Ərəb dili':'ar-SA'};
 const ttsTool=subj=>{const lang=LANG[subj]||'en-US',rtl=subj==='Ərəb dili';
   return`<label class="f">Mətn<textarea id="tkTx" style="min-height:90px" dir="${rtl?'rtl':'auto'}" lang="${lang.slice(0,2)}">${esc((SAMPLE[subj]||'').split('\n').map(l=>l.split(' - ')[0]).join(rtl?' ، ':', '))}</textarea></label>
@@ -4146,7 +4179,7 @@ document.addEventListener('change',e=>{const id=e.target.id;if(!$('#tk'))return;
   if(id==='tkUc'){const c=UNITS[e.target.value];const w=$('#tkUfW');if(w)w.innerHTML=sel('tkUf','Vahid',Object.keys(c.u),c.b);ucalc();return}
   if(ON[id]&&(e.target.type==='checkbox'||e.target.tagName==='SELECT'||e.target.type==='time'))ON[id](e)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tks],[data-tkt],[data-el],[data-tkadd],[data-tkins],[data-tksay],[data-tkstop],[data-tkpause],[data-tkfc],[data-gex],[data-gz],[data-qplot],[data-eqex],[data-azw],[data-pjgo],[data-tm],[data-rp]');if(!b||!b.closest('#v-muellim,#v-sagird,.view,#tkOv'))return;const d=b.dataset;
-  if(d.tks!=null){cur=d.tks;fc={i:0,flip:false,list:[]};if(b.closest('#tkOv')){TS.s=cur;drawOv()}else redraw();return}
+  if(d.tks!=null){cur=d.tks;fc={i:0,flip:false,list:[]};if(b.closest('#tkOv')){if(host())TS.s=cur;else PS=cur;drawOv()}else redraw();return}
   if(d.tkt!=null){TI[cur]=+d.tkt;if(b.closest('#tkOv'))drawOv();else redraw();return}
   if(d.el){elSel=+d.el;$$('.ptg .el').forEach(x=>x.classList.toggle('on',+x.dataset.el===elSel));set('tkEl',elInfo(elSel));return}
   if(d.tkadd){const t=TOOLS['Kimya']().findIndex(x=>x[0]==='mol');TI['Kimya']=t;const add=d.tkadd;if(b.closest('#tkOv'))drawOv();else redraw();const f=$('#tkMf');if(f){f.value=add;f.dispatchEvent(new Event('input',{bubbles:true}));f.focus()}return}
@@ -4175,47 +4208,99 @@ if(hasTTS){speechSynthesis.getVoices();speechSynthesis.addEventListener?speechSy
 /* ======================= in the live lesson ======================= */
 /* The teacher opens the tools over the board with «🧰 Fənn alətləri» and picks the subject.
    Every change (typed values, chosen element, card turned) goes to the students' screens. */
-let TS={on:false,s:null},tsKey='',stuHide=false,sendT=0,lastSt=null;
+let TS={on:false,s:null},tsKey='',stuHide=false,sendT=0,lastSt=null,priv=false,PS=null;
+let side=(()=>{try{return localStorage.getItem('tkSide')==='1'}catch(e){return false}})();
 const inLesson=()=>P.curH==='ders'||P.curH==='ders-sagird';
 const host=()=>P.curH==='ders';
+/* a student either follows what the teacher shows or uses the tools alone (only on his own screen) */
+const follow=()=>!host()&&TS.on&&!stuHide;
+const ovOn=()=>host()?TS.on:(follow()||priv);
 const roomKey=()=>{const R=P.RM;return R?R.g+'|'+R.start:''};
 const lessonSubj=()=>{const R=P.RM;if(!R)return[];const g=A.groups.find(x=>x.id===R.g),t=A.teachers.find(x=>x.n===R.teacher)||{};return[...new Set([g&&g.subj,t.f,t.f2].filter(s=>s&&TOOLS[s]))]};
 function vals(){const o={};$$('#tkOv #tk input[id],#tkOv #tk select[id],#tkOv #tk textarea[id]').forEach(e=>{o[e.id]=e.type==='checkbox'?e.checked:String(e.value).slice(0,4000)});return o}
-A.toolState=()=>TS.on?{on:true,s:TS.s,v:$('#tkOv')?vals():(lastSt&&lastSt.v)||{},pf:pfI,el:elSel,ti:tIdx(TS.s),fc:{i:fc.i,flip:fc.flip}}:{on:false};
+A.toolState=()=>TS.on?{on:true,s:TS.s,v:$('#tkOv')&&host()?vals():(lastSt&&lastSt.v)||{},pf:pfI,el:elSel,ti:tIdx(TS.s),fc:{i:fc.i,flip:fc.flip}}:{on:false};
 function push(){if(!host())return;clearTimeout(sendT);sendT=setTimeout(()=>{lastSt=A.toolState();P.LV('tool',{t:lastSt})},120)}
+const btnOn=v=>['#bTools','#bToolsS','#tbar [data-opentools]'].forEach(s=>{const b=$(s);if(b)b.classList.toggle('on',v)});
 function drawOv(st){const bw=$('#bw');if(!bw||!inLesson())return;let ov=$('#tkOv');
-  if(!TS.on||(!host()&&stuHide)){if(ov)ov.remove();$('#bTools')&&$('#bTools').classList.remove('on');return}
+  if(!ovOn()){if(ov)ov.remove();btnOn(false);return}
   $$('#tk').forEach(x=>{if(!x.closest('#tkOv'))x.remove()});
-  const mine=lessonSubj(),rest=A.SUBJ.filter(s=>!mine.includes(s));cur=TS.s&&TOOLS[TS.s]?TS.s:(mine[0]||'Riyaziyyat');TS.s=cur;
-  if(st&&st.pf!=null&&PF[+st.pf])pfI=+st.pf;if(st&&st.ti!=null)TI[cur]=+st.ti;
-  if(!ov){ov=document.createElement('div');ov.id='tkOv';ov.className='qzov tkov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Fənn alətləri');bw.append(ov)}
+  const shared=host()||follow(),mine=lessonSubj(),rest=A.SUBJ.filter(s=>!mine.includes(s)&&TOOLS[s]);
+  if(shared){cur=TS.s&&TOOLS[TS.s]?TS.s:(mine[0]||'Riyaziyyat');TS.s=cur;if(st&&st.pf!=null&&PF[+st.pf])pfI=+st.pf;if(st&&st.ti!=null)TI[cur]=+st.ti}
+  else{cur=PS&&TOOLS[PS]?PS:(mine[0]||'Riyaziyyat');PS=cur;st=null}
+  const pick=host()||!shared;
+  if(!ov){ov=document.createElement('div');ov.id='tkOv';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Fənn alətləri');bw.append(ov)}
+  ov.className='qzov tkov'+(side?' side':'');
   const y=ov.scrollTop;
-  ov.innerHTML=`<div class="qh"><b>🧰 ${esc(A.SUBJ_IC[cur]||'')} ${esc(cur)}</b><span class="mini">${host()?'Şagirdlər canlı görür':'Müəllim göstərir'}</span><button type="button" class="btn s ghost" data-tkclose>${host()?'✕ Bağla (hamı üçün)':'✕ Gizlət'}</button></div>
-   <div class="tkovb">${host()?chips(mine,rest):''}${tabsH(cur,host())}${toolBody(cur)}</div><div></div>`;
+  ov.innerHTML=`<div class="qh"><b>🧰 ${esc(A.SUBJ_IC[cur]||'')} ${esc(cur)}</b><span class="mini">${host()?'Şagirdlər canlı görür':shared?'Müəllim göstərir':'Öz alətləriniz: yalnız siz görürsünüz'}</span>
+    <span class="tkhb">${host()?'<button type="button" class="btn s" data-tkpin title="Alətin nəticəsini lövhəyə şəkil kimi qoy">📌 Lövhəyə qoy</button>':''}<button type="button" class="btn s ghost" data-tkside title="${side?'Lövhənin üstündə tam aç':'Lövhənin yanında aç: lövhə görünsün'}">${side?'▣ Tam ekran':'◧ Yanda'}</button><button type="button" class="btn s ghost" data-tkclose>${host()?'✕ Bağla (hamı üçün)':'✕ Bağla'}</button></span></div>
+   <div class="tkovb">${pick?chips(mine,rest):''}${tabsH(cur,pick)}${toolBody(cur)}</div><div></div>`;
   if(st&&st.v){const v=st.v;
     if(v.tkUc&&UNITS[v.tkUc]){const u=$('#tkUc');if(u)u.value=v.tkUc;const w=$('#tkUfW');if(w)w.innerHTML=sel('tkUf','Vahid',Object.keys(UNITS[v.tkUc].u),UNITS[v.tkUc].b)}
     for(const id in v){const e=document.getElementById(id);if(!e||!e.closest('#tkOv'))continue;if(e.type==='checkbox')e.checked=!!v[id];else e.value=v[id]}
-    if(v.tkFx&&$('#tkFx'))$('#tkFx').dataset.touched=1;
     elSel=+st.el||null;if(st.fc){fc.i=+st.fc.i||0;fc.flip=!!st.fc.flip}
     const q=String(v.tkIq||'').trim().toLowerCase();if(q)$$('#tkIt tbody tr').forEach(tr=>tr.hidden=!tr.dataset.q.includes(q))}
-  runAll(!!(st&&st.fc));ov.scrollTop=y;$('#bTools')&&$('#bTools').classList.add('on')}
-A.toolRecv=t=>{if(!t)return;tsKey=roomKey();const was=TS.s,wasOn=TS.on;TS={on:!!t.on,s:t.s||null};if(t.s!==was||!wasOn)stuHide=false;lastSt=t;drawOv(t)};
-A.bus.on('lesson',m=>{const R=P.RM;if(!R||m.g!==R.g)return;if(m.k==='tool'&&!host())A.toolRecv(m.t);if(m.k==='tsay'&&!host()&&!stuHide&&TS.on){if(m.stop){if(hasTTS)speechSynthesis.cancel()}else say(m.x,m.l,{r:m.r,p:m.p})}});
+  runAll(!!(st&&st.fc));ov.scrollTop=y;btnOn(true)}
+A.toolRecv=t=>{if(!t)return;tsKey=roomKey();const was=TS.s,wasOn=TS.on;TS={on:!!t.on,s:t.s||null};if(t.on&&(t.s!==was||!wasOn))stuHide=false;lastSt=t;
+  /* a student working alone is not interrupted by every change the teacher makes while he has hidden the teacher's tools */
+  if(follow()||(wasOn&&!t.on)||!$('#tkOv'))drawOv(t)};
+A.bus.on('lesson',m=>{const R=P.RM;if(!R||m.g!==R.g)return;if(m.k==='tool'&&!host())A.toolRecv(m.t);if(m.k==='tsay'&&follow()){if(m.stop){if(hasTTS)speechSynthesis.cancel()}else say(m.x,m.l,{r:m.r,p:m.p})}});
 /* the lesson page is drawn again (pen, rename…) or a new lesson starts */
 {const dR=P.R.ders;P.R.ders=(...a)=>{const r=dR(...a);if(!inLesson())return r;const k=roomKey();
-  if(k!==tsKey){tsKey=k;TS={on:false,s:null};stuHide=false;lastSt=null;const o=$('#tkOv');if(o)o.remove()}
-  if(TS.on&&!$('#tkOv'))drawOv(lastSt);return r}}
-document.addEventListener('click',e=>{const b=e.target.closest('#bTools,[data-tkclose]');if(!b)return;
-  if(b.id==='bTools'){if(!host())return;TS.on=!TS.on;if(TS.on&&!TS.s)TS.s=lessonSubj()[0]||'Riyaziyyat';drawOv(TS.on?lastSt&&lastSt.s===TS.s?lastSt:null:null);push();
-    if(TS.on)P.sys&&P.sys('Müəllim fənn alətlərini ekrana gətirdi: '+TS.s);return}
-  if(host()){TS.on=false;drawOv();push()}else{stuHide=true;drawOv()}});
+  if(k!==tsKey){tsKey=k;TS={on:false,s:null};stuHide=false;priv=false;lastSt=null;const o=$('#tkOv');if(o)o.remove()}
+  if(ovOn()&&!$('#tkOv'))drawOv(follow()||host()?lastSt:null);else btnOn(ovOn());return r}}
+/* open: the top bar button, the button in the board's left panel (beside the board) */
+function openTools(beside){if(beside!=null&&beside!==side){side=beside;try{localStorage.setItem('tkSide',side?'1':'0')}catch(e){}}
+  if(host()){if(!TS.on){TS.on=true;if(!TS.s)TS.s=lessonSubj()[0]||'Riyaziyyat';drawOv(lastSt&&lastSt.s===TS.s?lastSt:null);push();P.sys&&P.sys('Müəllim fənn alətlərini ekrana gətirdi: '+TS.s)}else drawOv(lastSt)}
+  else{if(TS.on){stuHide=false;drawOv(lastSt)}else{priv=true;drawOv()}}}
+function closeTools(){if(host()){TS.on=false;drawOv();push()}else{if(follow())stuHide=true;priv=false;drawOv()}}
+document.addEventListener('click',e=>{const b=e.target.closest('#bTools,#bToolsS,[data-opentools],[data-tkclose],[data-tkside],[data-tkpin]');if(!b||!inLesson())return;
+  if(b.id==='bTools'||b.id==='bToolsS'){if(ovOn())closeTools();else openTools();return}
+  if(b.dataset.opentools!=null){if(ovOn()&&side)closeTools();else openTools(true);return}
+  if(b.dataset.tkside!=null){side=!side;try{localStorage.setItem('tkSide',side?'1':'0')}catch(e){}drawOv(host()||follow()?(host()?A.toolState():lastSt):null);return}
+  if(b.dataset.tkpin!=null){pinTool();return}
+  closeTools()});
+/* «📌 Lövhəyə qoy»: the tool's picture and results become an image on the board, the class can write over it */
+function pinTool(){if(!A.putImage){A.toast('Lövhə hazır deyil');return}const tk=$('#tkOv #tk');if(!tk)return;
+  const W=1200,pad=36,cv=tk.querySelector('canvas'),lines=[];
+  const title=`${A.SUBJ_IC[cur]||''} ${cur} · ${(tlist(cur)[tIdx(cur)]||[])[2]||''}`;
+  const ins=[...tk.querySelectorAll('input[type=text],input:not([type]),textarea,select')].filter(e=>e.offsetParent&&!e.closest('.tko')).map(e=>{const l=e.closest('label');const t=l?(l.childNodes[0]&&l.childNodes[0].textContent||'').trim():(e.getAttribute('aria-label')||'');const v=e.tagName==='SELECT'?(e.selectedOptions[0]||{}).textContent:e.value;return v&&String(v).trim()?(t?t+': ':'')+String(v).replace(/\n+/g,' · '):''}).filter(Boolean);
+  if(ins.length&&tk.dataset.tool!=='pt')lines.push(...ins.slice(0,6),'');
+  tk.querySelectorAll('.tko,#tkEl').forEach(o=>{if(o.closest('.tkcv'))return;String(o.innerText||'').split('\n').map(s=>s.replace(/\t+/g,'   ').trim()).filter(Boolean).forEach(s=>lines.push(s))});
+  const g0=document.createElement('canvas').getContext('2d');g0.font='26px Inter,sans-serif';
+  const wrap=[];lines.slice(0,40).forEach(s=>{if(!s){wrap.push('');return}let cur2='';for(const w of s.split(' ')){const t=cur2?cur2+' '+w:w;if(g0.measureText(t).width>W-2*pad&&cur2){wrap.push(cur2);cur2=w}else cur2=t}wrap.push(cur2)});
+  const ch=cv?Math.round(cv.height/cv.width*(W-2*pad)):0,H=pad+50+(ch?ch+24:0)+wrap.length*36+pad;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#0f1a15';g.fillRect(0,0,W,H);g.strokeStyle='#f6b93b';g.lineWidth=3;g.strokeRect(1.5,1.5,W-3,H-3);
+  g.fillStyle='#f6b93b';g.font='700 32px "Inter Tight",Inter,sans-serif';g.fillText(title,pad,pad+30);let y=pad+60;
+  if(cv){g.drawImage(cv,pad,y,W-2*pad,ch);y+=ch+24}
+  g.font='26px Inter,sans-serif';g.fillStyle='#f3f0e6';wrap.forEach(s=>{g.fillText(s,pad,y+24);y+=36});
+  A.putImage(c.toDataURL('image/jpeg',.9),W,H,side?.46:.8,side);
+  if(side===false){side=true;try{localStorage.setItem('tkSide','1')}catch(e){}drawOv(A.toolState())}
+  A.toast('Lövhəyə qoyuldu: şəkli sürüşdürün, küncündən böyüdün, üstündən qələmlə yazın.')}
 /* the teacher's changes go out after the tool has redrawn itself */
 /* capture: the button is still in the page here; push() reads the state after the tool redraws */
 ['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(host()&&e.target.closest('#tkOv'))push()},true));
 document.addEventListener('click',e=>{if(host()&&e.target.closest('#tkOv [data-tks],#tkOv [data-tkt],#tkOv [data-el],#tkOv [data-tkfc],#tkOv [data-tkins],#tkOv [data-tkadd]'))push()},true);
+
+/* the cabinet: a way to the tools from the lesson pages */
+['cedvel','yazi'].forEach(k=>{const f=P.MF[k];if(f)P.MF[k]=(...a)=>`<div class="tkgo"><span class="mini">Dərsi izah etmək üçün qrafik, dövri cədvəl, düstur həll edən, səsləndirmə və s.</span><button type="button" class="btn s y" data-goalet>🧰 Fənn alətləri</button></div>`+f(...a)});
+{const sk=P.ST.find(t=>t[0]==='ders');if(sk&&P.SF[sk[0]]){const f=P.SF[sk[0]];P.SF[sk[0]]=(...a)=>`<div class="tkgo"><span class="mini">Dərsdə keçilənləri təkrarlamaq üçün fənn alətləri.</span><button type="button" class="btn s y" data-goalet>🧰 Fənn alətləri</button></div>`+f(...a)}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-goalet]'))return;const v=P.curH;if(v!=='muellim'&&v!=='sagird')return;S.tab[v]='alet';P.R[v]();scrollTo({top:0,behavior:'smooth'})});
 {const v=P.curH;if(v==='muellim'||v==='sagird')P.R[v]()}
 })();
 
+</script>
+<div class="instb" id="instB" hidden><span>📲 Saytı telefona, planşetə və ya kompüterə tətbiq kimi quraşdırın</span><button type="button" class="btn s y" id="instGo">Quraşdır</button><button type="button" class="btn s ghost" id="instNo" aria-label="Bağla">✕</button></div>
+<script>
+/* the installable app: works where the site is served from its own address (GitHub Pages and similar) */
+{const box=document.getElementById('instB'),seen=()=>{try{return localStorage.getItem('instNo')==='1'}catch(e){return false}};let ev=null;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+ if('serviceWorker' in navigator&&/^https:$|^http:$/.test(location.protocol)&&!/claude|anthropic/.test(location.hostname))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!seen())box.hidden=false});
+ if(ios&&!standalone&&!seen()&&!/claude|anthropic/.test(location.hostname)){box.querySelector('span').textContent='📲 Tətbiq kimi quraşdırmaq üçün: Paylaş düyməsi (□↑) → «Ana ekrana əlavə et»';box.querySelector('#instGo').hidden=true;setTimeout(()=>{box.hidden=false},3000)}
+ document.getElementById('instGo').onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;box.hidden=true};
+ document.getElementById('instNo').onclick=()=>{box.hidden=true;try{localStorage.setItem('instNo','1')}catch(e){}};
+ addEventListener('appinstalled',()=>{box.hidden=true})}
 </script>
 </body>
 </html>
