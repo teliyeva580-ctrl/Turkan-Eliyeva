@@ -41,7 +41,7 @@ input[type=checkbox],input[type=radio]{min-height:0;width:20px;height:20px;accen
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 ::selection{background:rgba(246,185,59,0.45)}
 .wrap{max-width:1360px;margin:0 auto}
-.band{padding:clamp(44px,6vw,92px) max(4vw,16px)}
+.band{padding:clamp(30px,4.4vw,68px) max(4vw,16px)}
 .alt{background:linear-gradient(180deg,var(--bg2),var(--bg))}
 .note{font-size:13px;color:var(--mut)}
 .mini{font-size:13px;color:var(--mut)}
@@ -73,10 +73,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .card:hover::before{opacity:1}
 .hov:hover{transform:translateY(-6px);box-shadow:0 22px 40px -18px rgba(246,185,59,0.55);border-color:#998336}
 .card .k{font-size:14px;color:var(--mut);margin:4px 0 10px}
-.rv{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .45s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
 /* ---------- header ---------- */
-.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;min-height:var(--hh);padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:rgba(11,19,16,0.82);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
+.hdr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;min-height:64px;padding:10px max(4vw,16px);border-bottom:1px solid var(--line);background:rgba(11,19,16,0.82);backdrop-filter:blur(10px);position:sticky;top:0;z-index:20}
 .logo{display:flex;gap:10px;align-items:center;text-decoration:none}
 .logo i{flex:none;width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--board),#2c5a4a);display:grid;place-items:center;color:var(--acc);font:800 13px "Inter Tight",sans-serif;font-style:normal;box-shadow:0 0 0 1px #3a6655 inset,0 6px 18px -6px var(--mint)}
 .logo span{font:800 clamp(16px,1.8vw,21px)/1.1 "Inter Tight",sans-serif}
@@ -205,7 +205,7 @@ label.sw{display:inline-flex;gap:8px;align-items:center;cursor:pointer;white-spa
 .wait{list-style:none;margin:0;padding:0}
 .wait li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .wait .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.wait .m{font:800 22px "Inter Tight",sans-serif;white-space:nowrap;color:var(--acc)}
+.wait .m:not(.btn){font:800 22px "Inter Tight",sans-serif;white-space:nowrap;color:var(--acc)}
 .empty{color:var(--mut);padding:14px 0;margin:0}
 .code{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--acc)}
 .fgrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -232,20 +232,23 @@ label.f{display:grid;gap:5px;font-size:14px;font-weight:600}
 /* home: teachers in one row that turns with ‹ › */
 .trow{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
 .tlist{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:6px 2px 14px;scrollbar-width:thin;overscroll-behavior-x:contain}
-.tlist>.card{flex:0 0 clamp(230px,calc((100% - 48px)/4),300px);scroll-snap-align:start;margin:0}
+.tlist>*{flex:0 0 clamp(230px,calc((100% - 48px)/4),300px);scroll-snap-align:start;margin:0;min-width:0}
+.tlist.sm>*{flex-basis:clamp(170px,calc((100% - 80px)/6),220px)}
+.tlist.wd>*{flex-basis:clamp(280px,calc((100% - 32px)/3),420px)}
 .tlist>.empty-c{flex:1 1 100%}
 .tarr{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--acc);color:#1a1300;font:800 30px/1 'Inter Tight',sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 4px;box-shadow:0 8px 22px rgba(0,0,0,.35);transition:transform .15s,opacity .15s}
 .tarr:hover:not(:disabled){transform:scale(1.08)}
 .tarr:disabled{opacity:.28;cursor:default}
 .tarr[hidden]{display:none}
 /* the subject filter above the teachers is one row too, so the whole band stays compact */
-#teachF{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
-#teachF::-webkit-scrollbar{display:none}
-#teachF .fchip{flex:none}
-@media (max-width:1100px){.tlist>.card{flex-basis:clamp(230px,calc((100% - 32px)/3),300px)}}
-@media (max-width:760px){.tlist>.card{flex-basis:calc((100% - 16px)/2)}}
-@media (max-width:560px){.trow{grid-template-columns:minmax(0,1fr);gap:0}.tlist>.card{flex-basis:82%}
- .tarr{position:absolute;top:110px;z-index:2;width:42px;height:42px;font-size:26px}.tarr.l{left:-6px}.tarr.r{right:-6px}}
+#teachF,#testF{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+#teachF::-webkit-scrollbar,#testF::-webkit-scrollbar{display:none}
+#teachF .fchip,#testF .fchip{flex:none}
+@media (max-width:1100px){.tlist>*{flex-basis:clamp(230px,calc((100% - 32px)/3),300px)}.tlist.sm>*{flex-basis:calc((100% - 48px)/4)}.tlist.wd>*{flex-basis:calc((100% - 16px)/2)}}
+@media (max-width:760px){.tlist>*{flex-basis:calc((100% - 16px)/2)}.tlist.sm>*{flex-basis:calc((100% - 32px)/3)}.tlist.wd>*{flex-basis:85%}}
+@media (max-width:560px){.tlist>*{flex-basis:82%}.tlist.sm>*{flex-basis:44%}.tlist.wd>*{flex-basis:88%}
+ .trow{grid-template-columns:1fr auto auto;grid-template-areas:"list list list" ". l r";gap:6px 10px}.tlist{grid-area:list;padding-bottom:6px}
+ .tarr{width:42px;height:42px;font-size:26px}.tarr.l{grid-area:l}.tarr.r{grid-area:r}}
 .ugl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ugl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
 .ugl li b{overflow-wrap:anywhere}
@@ -875,6 +878,83 @@ tr.tot td{border-top:2px solid var(--acc)}
 .two>*,.grid>*{min-width:0}.plist .tag{white-space:normal;text-align:left}
 .hero{overflow:hidden}.hero-in{position:relative;z-index:1}@media (max-width:700px){.floaters span{font-size:20px!important;opacity:.12}}
 
+/* plans: on narrow screens one row that slides, not five cards on top of each other */
+@media (max-width:760px){.plans{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}.plans>.plan{flex:0 0 78%;scroll-snap-align:start}}
+.trow{margin-top:6px}
+.tlist>.empty,.tlist>.empty-c{flex:1 1 100%}
+
+/* ===== Fənn alətləri ===== */
+.tkrow{margin:4px 0 14px}
+.tlist.chipl{gap:8px;scroll-snap-type:none;padding:4px 2px 6px;scrollbar-width:none}.tlist.chipl::-webkit-scrollbar{display:none}
+.tlist.chipl>.fchip{flex:0 0 auto;white-space:nowrap}
+.tkw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;margin-top:14px;align-items:start}
+.tkw>.tkc{margin:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.tkw>.tkc:has(.ptab),.tkw>.tkc:has(.tkcv){grid-column:1/-1}
+.tkc h3{margin:0;font-size:18px}
+.tkc h4{font-size:15px}
+.fgrid.tk3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fgrid.tk4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tko:empty{display:none}
+.tko p{margin:4px 0}
+.tkres{font-size:18px}
+.tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tkv{display:grid;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.tkv b{font-size:17px;overflow-wrap:anywhere}
+.tkv.on{border-color:var(--acc)}
+.tkv.sm{display:inline-flex;gap:6px;align-items:center;padding:4px 10px}
+.tkt{border-collapse:collapse;width:100%;font-size:14px}
+.tkt th,.tkt td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tkt .nw{white-space:nowrap}
+.tkt td.t1{color:#3fd0a0}.tkt td.t0{color:var(--mut)}
+.tkt.pun td,.tkt.pun th{text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:15px}
+.tkcv{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tkcv canvas{display:block}
+.tkl{display:inline-block;border-left:4px solid var(--c);padding:2px 8px;margin:2px 4px 2px 0;font-weight:600}
+.tkops{gap:6px}
+.tkops .btn{min-width:40px}
+.mono{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.ptab{overflow-x:auto;padding-bottom:6px}
+.ptg{display:grid;grid-template-columns:repeat(18,minmax(32px,1fr));grid-template-rows:repeat(7,auto) 10px repeat(2,auto);gap:3px;min-width:620px}
+.el{border:1px solid transparent;border-radius:6px;padding:2px 0 3px;font:700 13px/1.1 Inter,sans-serif;color:#10140f;cursor:pointer;display:grid;justify-items:center;min-height:36px;transition:transform .12s}
+.el small{font-size:9px;font-weight:600;opacity:.75}
+.el:hover,.el.on{transform:scale(1.15);position:relative;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.el.on{outline:2px solid #fff}
+.el.nm{border-color:#10140f;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.bs{background:#ff9f7a}.bp{background:#f6d365}.bd{background:#8fd3fe}.bf{background:#b8e6a0}
+.elgap{font-size:10px;color:var(--mut);display:grid;place-items:center}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle}
+.elinfo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--panel2);border-radius:12px;padding:12px}
+.elinfo>div{flex:1 1 220px}
+.elbig{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;align-content:center;font:800 26px/1 'Inter Tight',sans-serif;color:#10140f}
+.elbig small{font-size:11px}
+.tline{position:relative;display:grid;gap:10px;padding-left:22px;border-left:3px solid var(--acc);margin:6px 0 6px 8px}
+.tli{position:relative;display:grid;gap:2px}
+.tli::before{content:'';position:absolute;left:-30px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:3px solid var(--panel)}
+.tli b{color:var(--acc)}
+.fcw{display:grid;gap:10px}
+.fcard{min-height:150px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,var(--panel2),var(--panel));color:var(--ink);font:700 clamp(22px,4vw,32px)/1.2 'Inter Tight',sans-serif;cursor:pointer;display:grid;place-items:center;padding:16px;text-align:center;transition:transform .3s}
+.fcard .fb{display:none;color:var(--acc)}
+.fcard.fl .ff{display:none}.fcard.fl .fb{display:block}
+.fcard:active{transform:scale(.98)}
+@media (max-width:760px){.fgrid.tk3,.fgrid.tk4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.fgrid.tk3{grid-template-columns:1fr}}
+/* fənn alətləri in the live lesson: over the board, under a running quiz */
+.qzov.tkov{z-index:7;grid-template-rows:auto minmax(0,1fr) auto;background:rgba(6,14,11,.97)}
+.tkov .tkw{margin-top:8px}
+.tkov .tkrow{margin:0}
+.tkov .tkc{background:var(--panel)}
+#bTools.on{background:var(--acc);color:#1a1300;border-color:var(--acc)}
+/* teacher: student request cards */
+.wait li.rq{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:16px;margin:0 0 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg2)}
+.wait li.rq:last-child{margin-bottom:0}
+.wait li.rq>div:first-child{min-width:0;line-height:1.6;overflow-wrap:break-word;word-break:normal}
+.wait li.rq .rqn{font-size:17px;margin-right:4px}
+.wait li.rq .tag{margin:4px 4px 0 0}
+.wait li.rq .acts{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;width:100%}
+.wait li.rq .acts select{width:100%;min-width:0}
+.wait li.rq .acts .btn{white-space:nowrap}
+@media(max-width:560px){.wait li.rq .acts{grid-template-columns:repeat(3,minmax(0,1fr))}.wait li.rq .acts select{grid-column:1/-1}.wait li.rq .acts .btn{white-space:nowrap;padding:6px 8px}}
+
 </style>
 </head>
 <body>
@@ -1001,6 +1081,7 @@ tr.tot td{border-top:2px solid var(--acc)}
       <button class="btn s t-only" id="bShare">🖥 Ekranı paylaş</button>
       <label class="btn s t-only" id="bDoc">📄 PDF / şəkil aç<input type="file" id="docIn" accept="application/pdf,.pdf,image/*" hidden></label>
       <button class="btn s t-only" id="bQuiz">🧩 Quiz</button>
+      <button class="btn s t-only" id="bTools">🧰 Fənn alətləri</button>
       <button class="btn s t-only" id="bSpen">✍ Şagird qələmi: bağlı</button>
       <button class="btn s r t-only" id="bEnd">Dərsi bitir</button>
       <a class="btn s r s-only" href="#sagird">Dərsdən çıx</a>
@@ -1956,9 +2037,18 @@ const noTeach=s=>`<div class="card empty-c"><span class="sic" aria-hidden="true"
 function teachList(){const subs=A.SUBJ,ts=A.teachers.filter(t=>!tSubj||A.tHas(t,tSubj));
   $('#teachF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tSubj?'on':''}" data-tsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
   /* one row that turns with the ‹ › arrows (or a swipe); cards are shown at once, without the scroll-in effect */
-  const el=$('#teachList');el.innerHTML=ts.map((t,k)=>tCard(t,k).replace('class="rv ','class="')).join('')||noTeach(tSubj);el.scrollLeft=0;tArrows()}
-function tArrows(){const el=$('#teachList');if(!el)return;const max=el.scrollWidth-el.clientWidth-2;$$('[data-tscroll]').forEach(b=>{const d=+b.dataset.tscroll;b.disabled=d<0?el.scrollLeft<=2:el.scrollLeft>=max;b.hidden=max<=0})}
-{const el=$('#teachList');if(el){el.addEventListener('scroll',()=>tArrows(),{passive:true});addEventListener('resize',tArrows)}}
+  const el=$('#teachList');el.innerHTML=ts.map((t,k)=>tCard(t,k)).join('')||noTeach(tSubj);el.scrollLeft=0}
+/* ---------- rows that turn with ‹ › instead of long stacked lists ---------- */
+function rowArrows(el){const w=el.closest('.trow');if(!w)return;const max=el.scrollWidth-el.clientWidth-2;w.querySelectorAll(':scope>[data-tscroll]').forEach(b=>{const d=+b.dataset.tscroll;b.disabled=d<0?el.scrollLeft<=2:el.scrollLeft>=max;b.hidden=max<=0})}
+/* cards in a row are shown at once: the scroll-in effect would leave them blank */
+function rowFix(el){[...el.children].forEach(c=>{c.classList.remove('rv');c.style.removeProperty('--d')});requestAnimationFrame(()=>rowArrows(el))}
+function rowify(id,size){const el=$('#'+id);if(!el)return;if(!el.dataset.row){el.dataset.row=1;let w=el.closest('.trow');
+    if(!w){w=document.createElement('div');w.className='trow';el.before(w);w.insertAdjacentHTML('beforeend','<button type="button" class="tarr l" data-tscroll="-1" aria-label="Əvvəlkilər">‹</button>');w.append(el);w.insertAdjacentHTML('beforeend','<button type="button" class="tarr r" data-tscroll="1" aria-label="Növbətilər">›</button>')}
+    el.classList.remove('grid','subjg');el.classList.add('tlist');if(size)el.classList.add(size);
+    el.addEventListener('scroll',()=>rowArrows(el),{passive:true});new MutationObserver(()=>rowFix(el)).observe(el,{childList:true})}
+  rowFix(el)}
+[['teachList'],['subjList','sm'],['courseList'],['achList','sm'],['testList'],['bookList','wd'],['newsList']].forEach(([id,s])=>rowify(id,s));
+addEventListener('resize',()=>$$('.tlist').forEach(rowArrows));
 /* ---------- a subject's page ---------- */
 let fpS='',fpTo='';
 R.fennp=()=>{const s=fpS||A.SUBJ[0],i=A.SUBJ.indexOf(s),ts=A.teachers.filter(t=>A.tHas(t,s)),xs=A.tests.filter(t=>t.pub&&t.subj===s),gs=A.groups.filter(g=>g.subj===s);tSubj=s;
@@ -2210,7 +2300,7 @@ const myCreq=()=>A.creqs.filter(r=>r.t===meT());
 const MT=[['umumi','Ümumi baxış'],['sorgu','Şagird sorğuları',()=>myCreq().filter(r=>r.st==='Gözləyir').length],['qrup','Qruplarım'],['cedvel','Dərs cədvəli'],['yazi','Dərs yazıları'],['mat','Materiallar və kitablar'],['sinaq','Sınaqlarım'],['profil','Profil və şifrə']];
 const MF={
  sorgu:()=>{const P=myCreq().filter(r=>r.st==='Gözləyir'),H=myCreq().filter(r=>r.st!=='Gözləyir'),gs=myG();return`<h2>Şagird sorğuları</h2><p class="lock">Şagird sizi müəllim kimi seçib kursa qoşulmaq istəyir. Dərs saatı uyğun olan qrupu seçib təsdiqləyin: şagird həmin qrupa əlavə olunur və dərslərə qoşulur. Hər şey admin panelində qeyd olunur.</p>
-  <div class="card"><ul class="wait">${P.map(r=>{const s=A.stus.find(x=>x.n===r.s)||{};return`<li><div><b>${A.stuLink(r.s)}</b> · ${esc(s.c||'')}${A.seesPriv(r.s)?` · <span class="nw">${esc(s.tel||'')}</span>${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}`:''}<br>${tg(r.course,'b')} ${tg(r.subj)}<br>${r.msg?`<span class="mini">«${esc(r.msg)}»</span><br>`:''}<span class="mini">${esc(r.at)}</span></div>
+  <div class="card"><ul class="wait">${P.map(r=>{const s=A.stus.find(x=>x.n===r.s)||{};return`<li class="rq"><div><b class="rqn">${A.stuLink(r.s)}</b> <span class="mini">${esc(s.c||'')}</span>${A.seesPriv(r.s)?` · <span class="nw">${esc(s.tel||'')}</span>${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}`:''}<br>${tg(r.course,'b')} ${tg(r.subj)}<br>${r.msg?`<span class="mini">«${esc(r.msg)}»</span><br>`:''}<span class="mini">${esc(r.at)}</span></div>
    <div class="acts"><select id="cg-${r.id}" aria-label="Qrup">${gs.map(g=>`<option value="${esc(g.id)}">${esc(g.id)} · ${esc(g.days)} ${g.time}</option>`).join('')}<option value="">Hələ qrupsuz (sonra əlavə edərəm)</option></select><button class="btn s m" data-capp="${r.id}">Qəbul et</button><button class="btn s" data-dmto="${esc(r.s)}">✉ Yaz</button><button class="btn s ghost" data-crej="${r.id}">Rədd et</button></div></li>`}).join('')||'<li class="empty">Gözləyən sorğu yoxdur.</li>'}</ul>
    <p class="mini" style="margin:10px 0 0">Qəbul edəndə şagirdə avtomatik mesaj gedir və onunla «Mesajlar» bölməsində yazışa bilirsiniz.</p></div>
   <div class="card"><h3>Tarixçə</h3>${tbl(['Şagird','Kurs','Fənn','Status','Qrup'],H.map(r=>`<tr><td><b>${A.stuLink(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${stTag(r.st)}</td><td>${esc(r.g||'—')}</td></tr>`))}</div>`},
@@ -2298,7 +2388,7 @@ const mid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const LV=(k,d={})=>{if(RM)A.bus.emit('lesson',{k,g:RM.g,...d})};
 const isHost=()=>curH==='ders';
 const anyReal=()=>RM&&(RM.remote||RM.ppl.some(p=>p.real));
-function sendState(){if(!RM||!isHost())return;LV('state',{rm:{name:RM.name,start:RM.start,dur:RM.dur,spen:RM.spen,rec:RM.rec!==false,notes:RM.notes,chat:RM.chat.slice(-80),teacher:RM.teacher,ppl:RM.ppl.map(p=>({n:p.n,late:p.late,j:p.j,out:p.out,hand:p.hand,cam:p.cam,real:p.real}))},board:A.B.snapshot(),quiz:A.quizState?A.quizState():null})}
+function sendState(){if(!RM||!isHost())return;LV('state',{rm:{name:RM.name,start:RM.start,dur:RM.dur,spen:RM.spen,rec:RM.rec!==false,notes:RM.notes,chat:RM.chat.slice(-80),teacher:RM.teacher,ppl:RM.ppl.map(p=>({n:p.n,late:p.late,j:p.j,out:p.out,hand:p.hand,cam:p.cam,real:p.real}))},board:A.B.snapshot(),quiz:A.quizState?A.quizState():null,tool:A.toolState?A.toolState():null})}
 A.bus.on('lesson',(m,from)=>{
   if(m.k==='open'&&curH==='ders-sagird'&&RM&&RM.g===m.g&&!RM.remote){LV('hello',{n:S.user});return}
   if(!RM||m.g!==RM.g)return;const host=isHost();
@@ -2307,7 +2397,7 @@ A.bus.on('lesson',(m,from)=>{
       if(p)Object.assign(p,{j:late,late,out:false,real:true,cam:false});else RM.ppl.push(p={n:m.n,late,j:late,cam:false,mic:false,hand:false,out:false,real:true,invited:true});
       sys(m.n+' dərsə qoşuldu');ppl();cams();sendState()}break;
    case 'bye':if(host){const p=RM.ppl.find(x=>x.n===m.n);if(p){p.real=false;sys(m.n+' dərsdən çıxdı');ppl()}}break;
-   case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,rec:r.rec!==false,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);R.ders();A.toast('Müəllimin canlı dərsinə qoşuldunuz')}break;
+   case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,rec:r.rec!==false,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);if(A.toolRecv)A.toolRecv(m.tool);R.ders();A.toast('Müəllimin canlı dərsinə qoşuldunuz')}break;
    case 'op':A.B.applyRemote(m.op);break;
    case 'chat':if(!RM.chat.some(x=>x.id&&x.id===m.m.id)){RM.chat.push(m.m);chat()}break;
    case 'rm':if(!host){Object.assign(RM,m.p);R.ders()}break;
@@ -2435,7 +2525,7 @@ document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
   if(c('[data-logout]')){if(RM&&curH==='ders-sagird')LV('bye',{n:S.user});S.role=null;S.user=null;S.viewStu=null;RM=null;A.B.onRec=null;A.toast('Çıxış edildi');go('home');return}
   if(b=c('[data-teach]')){teacherCard(+b.dataset.teach);return}
   if(b=c('[data-tsubj]')){tSubj=b.dataset.tsubj;teachList();reveal();return}
-  if(b=c('[data-tscroll]')){/* turn by as many whole cards as fit on the screen */const el=$('#teachList'),card=el.querySelector('.card'),w=card?card.getBoundingClientRect().width+16:el.clientWidth;el.scrollBy({left:+b.dataset.tscroll*Math.max(1,Math.floor((el.clientWidth+16)/w))*w,behavior:'smooth'});return}
+  if(b=c('[data-tscroll]')){/* turn by as many whole cards as fit on the screen */const el=b.parentElement.querySelector(':scope>.tlist');if(!el)return;const card=el.querySelector('.card'),w=card?card.getBoundingClientRect().width+16:el.clientWidth;el.scrollBy({left:+b.dataset.tscroll*Math.max(1,Math.floor((el.clientWidth+16)/w))*w,behavior:'smooth'});return}
   if(b=c('[data-xsubj]')){tsSubj=b.dataset.xsubj;testList();reveal();return}
   if(b=c('[data-subjt],[data-subjx]')){A.close();const s=b.dataset.subjt||b.dataset.subjx;fpTo=b.dataset.subjx?'x':'t';go('fenn-'+A.SUBJ.indexOf(s));return}
   if(b=c('[data-fp]')){go('fenn-'+b.dataset.fp);return}
@@ -2523,7 +2613,10 @@ if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: r
   addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||(e.target.closest&&e.target.closest('.boardwrap')))return;const s=document.createElement('span');s.className='ripple';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.append(s);setTimeout(()=>s.remove(),650)})}
 
 /* the header wraps to two rows on phones: keep sticky offsets in step with its real height */
-new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('#hdr').offsetHeight+'px')).observe($('#hdr'));
+/* --hh = the header's closed height: the open menu must not push the page or stay big after it closes */
+new ResizeObserver(()=>{const h=$('#hdr');if(!h.classList.contains('open'))document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')}).observe($('#hdr'));
+/* the menu closes when the page scrolls or a click lands outside it */
+{let y0=0,t0=0;new MutationObserver(()=>{y0=scrollY;t0=Date.now()}).observe($('#hdr'),{attributes:true,attributeFilter:['class']});addEventListener('scroll',()=>{const h=$('#hdr');if(!h.classList.contains('open')||Date.now()-t0<600){y0=scrollY;return}if(Math.abs(scrollY-y0)>80)h.classList.remove('open')},{passive:true});document.addEventListener('click',e=>{const h=$('#hdr');if(h.classList.contains('open')&&e.target.isConnected&&!e.composedPath().includes(h))h.classList.remove('open')})}
 /* pieces the messages and quiz code (live.js) works with */
 A.app={R,go,cab,tbl,openPay,openLogin,teachList,subjList,setPending:h=>{pending=h},uava,stTag,ROLE,AT,AF,MT,MF,ST,SF,who,meT,myG,cabOf,get curH(){return curH},get RM(){return RM},LV,sys,isHost,anyReal,sendState,ppl:()=>ppl(),chat:()=>chat()};
 /* data changed in another tab or on the server: redraw the open page unless the person is typing or a dialog is open */
@@ -3369,6 +3462,359 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ugshare],[
 /* redraw what is on screen with the new sections and buttons */
 A.onData(ks=>{if(ks.some(k=>k==='fol'||k==='posts'||k==='reps')){const v=P.curH;if(v==='home')P.teachList();else if(v==='fennp')P.R.fennp()}});
 {const v=P.curH;if(v==='admin'||v==='sagird'||v==='muellim'||v==='fennp')P.R[v]();else if(v==='home')P.teachList()}
+})();
+
+</script>
+<script>
+/* tools.js: «Fənn alətləri», the tools each subject's teacher needs most, in the teacher's and the student's cabinet.
+   Everything runs in the browser; nothing is sent anywhere. */
+(()=>{'use strict';
+const A=window.A,{$,$$,esc}=A,S=A.S,P=A.app;
+const num=v=>parseFloat(String(v==null?'':v).trim().replace(/\s/g,'').replace(',','.'));
+/* Azerbaijani ordinal suffix: 1-ci, 3-cü, 6-cı, 9-cu */
+const ord=n=>{n=Math.abs(Math.trunc(n));const t=n%10?n%10:n%100?n%100:100;const s={1:'ci',2:'ci',3:'cü',4:'cü',5:'ci',6:'cı',7:'ci',8:'ci',9:'cu',10:'cu',20:'ci',30:'cu',40:'cı',50:'ci',60:'cı',70:'ci',80:'ci',90:'cı',100:'cü'}[t]||'cü';return n+'-'+s};
+const fmt=(n,d=6)=>Number.isFinite(n)?String(+n.toPrecision(d)).replace('.',','):'—';
+const card=(t,body,ic='')=>`<div class="card tkc"><h3>${ic?`<span aria-hidden="true">${ic}</span> `:''}${t}</h3>${body}</div>`;
+const inp=(id,lab,val='',ph='',type='text',extra='')=>`<label class="f">${lab}<input id="${id}" type="${type}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" ${extra}></label>`;
+const sel=(id,lab,opts,val)=>`<label class="f">${lab}<select id="${id}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const out=id=>`<div class="tko" id="${id}" aria-live="polite"></div>`;
+const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+
+/* ======================= Riyaziyyat ======================= */
+const FN={sin:'Math.sin',cos:'Math.cos',tg:'Math.tan',tan:'Math.tan',ctg:'1/Math.tan',cot:'1/Math.tan',sqrt:'Math.sqrt',abs:'Math.abs',ln:'Math.log',lg:'Math.log10',log:'Math.log10',exp:'Math.exp',arcsin:'Math.asin',arccos:'Math.acos',arctg:'Math.atan',pi:'Math.PI','π':'Math.PI',e:'Math.E',x:'x'};
+/* only numbers, x, + − × ÷ ^ ( ) and the names above: anything else is refused */
+function compile(src){let s=String(src).toLowerCase().replace(/\s+/g,'').replace(/,/g,'.').replace(/√/g,'sqrt').replace(/[·×]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-').replace(/²/g,'^2').replace(/³/g,'^3').replace(/^y=|^f\(x\)=/,'');
+  if(!s)throw new Error('empty');
+  s=s.replace(/(\d)([a-zπ(])/g,'$1*$2').replace(/\)([\da-zπ(])/g,')*$1').replace(/x([\d(])/g,'x*$1').replace(/(π)([\da-z(])/g,'$1*$2');
+  const tk=s.match(/[a-zπ]+|\d*\.?\d+|[-+*/^()]/g);if(!tk||tk.join('')!==s)throw new Error('bad');
+  let o='',prev='';for(const t of tk){let v;
+    if(/^[a-zπ]+$/.test(t)){if(!(t in FN))throw new Error('name');v=FN[t]}
+    else if(t==='^')v='**';
+    else if(t==='-'&&(prev===''||/[-+*/^(]/.test(prev)))v='-1*';
+    else v=t;
+    o+=v;prev=t}
+  const f=new Function('x','return '+o);f(1);return f}
+const COLS=['#f6b93b','#3fd0a0','#6cc3ff','#ff7a59','#c58cff'];
+function plot(){const c=$('#tkCv');if(!c)return;const box=c.parentElement,W=Math.max(260,box.clientWidth),H=Math.round(Math.min(380,W*.7));const dpr=devicePixelRatio||1;c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';
+  const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  let x0=num(val('tkX0')),x1=num(val('tkX1'));if(!(x1>x0)){x0=-10;x1=10}
+  const fs=[],errs=[];val('tkFx').split(';').map(s=>s.trim()).filter(Boolean).slice(0,5).forEach(s=>{try{fs.push({s,f:compile(s)})}catch(e){errs.push(s)}});
+  const pts=fs.map(F=>{const a=[];for(let i=0;i<=W;i++){const x=x0+(x1-x0)*i/W;let y;try{y=F.f(x)}catch(e){y=NaN}a.push(Number.isFinite(y)?y:NaN)}return a});
+  const all=pts.flat().filter(Number.isFinite).sort((a,b)=>a-b);let y0=num(val('tkY0')),y1=num(val('tkY1'));
+  if(!(y1>y0)){if(all.length){y0=all[Math.floor(all.length*.03)];y1=all[Math.floor(all.length*.97)];const pad=(y1-y0)*.12||1;y0-=pad;y1+=pad;if(y0>0)y0=-pad;if(y1<0)y1=pad}else{y0=-10;y1=10}}
+  const X=x=>(x-x0)/(x1-x0)*W,Y=y=>H-(y-y0)/(y1-y0)*H;
+  const step=r=>{const raw=r/8,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+  g.lineWidth=1;g.font='11px Inter,sans-serif';g.fillStyle='rgba(243,240,230,.55)';
+  const sx=step(x1-x0),sy=step(y1-y0);g.strokeStyle='rgba(255,255,255,.07)';
+  for(let v=Math.ceil(x0/sx)*sx;v<=x1;v+=sx){g.beginPath();g.moveTo(X(v),0);g.lineTo(X(v),H);g.stroke();if(Math.abs(v)>sx/2)g.fillText(fmt(v,4),X(v)+2,Math.min(H-3,Math.max(11,Y(0)+12)))}
+  for(let v=Math.ceil(y0/sy)*sy;v<=y1;v+=sy){g.beginPath();g.moveTo(0,Y(v));g.lineTo(W,Y(v));g.stroke();if(Math.abs(v)>sy/2)g.fillText(fmt(v,4),Math.min(W-30,Math.max(2,X(0)+4)),Y(v)-2)}
+  g.strokeStyle='rgba(243,240,230,.6)';g.lineWidth=1.4;g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.moveTo(X(0),0);g.lineTo(X(0),H);g.stroke();
+  pts.forEach((a,k)=>{g.strokeStyle=COLS[k%5];g.lineWidth=2.4;g.beginPath();let pen=false;a.forEach((y,i)=>{if(!Number.isFinite(y)||Math.abs(Y(y))>H*4){pen=false;return}const py=Y(y);if(pen&&Math.abs(py-Y(a[i-1]))>H){pen=false}if(!pen){g.moveTo(i,py);pen=true}else g.lineTo(i,py)});g.stroke()});
+  set('tkFo',(fs.map((F,k)=>`<span class="tkl" style="--c:${COLS[k%5]}">y = ${esc(F.s)}</span>`).join(' '))+(errs.length?`<p class="mini" style="color:var(--coral);margin:6px 0 0">Başa düşülmədi: ${errs.map(esc).join('; ')}. Nümunə: x^2-3x+2, sin(x), sqrt(x), 2^x, ln(x)</p>`:''))}
+function quad(){const a=num(val('tkQa')),b=num(val('tkQb')),c=num(val('tkQc'));if(![a,b,c].every(Number.isFinite)){set('tkQo','<p class="mini">a, b, c əmsallarını yazın.</p>');return}
+  if(a===0){set('tkQo',b?`<p>Xətti tənlik: x = ${fmt(-c/b)}</p>`:'<p>a və b sıfırdır: tənlik deyil.</p>');return}
+  const D=b*b-4*a*c,xv=-b/(2*a),yv=a*xv*xv+b*xv+c;
+  set('tkQo',`<p>D = b² − 4ac = ${b<0?`(${fmt(b)})`:fmt(b)}² − 4·${a<0?`(${fmt(a)})`:fmt(a)}·${c<0?`(${fmt(c)})`:fmt(c)} = <b>${fmt(D)}</b></p>${D>0?`<p>x₁ = (−b + √D) / 2a = <b>${fmt((-b+Math.sqrt(D))/(2*a))}</b>, x₂ = (−b − √D) / 2a = <b>${fmt((-b-Math.sqrt(D))/(2*a))}</b></p>`:D===0?`<p>Bir kök: x = −b / 2a = <b>${fmt(xv)}</b></p>`:`<p>D &lt; 0: həqiqi kök yoxdur. Kompleks köklər: ${fmt(xv)} ± ${fmt(Math.sqrt(-D)/(2*Math.abs(a)))}i</p>`}<p class="mini">Parabolanın təpəsi: (${fmt(xv)}; ${fmt(yv)}) · Vyet: x₁ + x₂ = ${fmt(-b/a)}, x₁·x₂ = ${fmt(c/a)}</p>`);
+}
+const mathTools=()=>card('Funksiyanın qrafiki',`${inp('tkFx','Funksiya(lar): bir neçəsini ; ilə ayırın','x^2-3x+2; 2sin(x)','x^2-3x+2; sin(x); sqrt(x)')}<div class="fgrid tk4">${inp('tkX0','x min','-3')}${inp('tkX1','x max','6')}${inp('tkY0','y min (boş: avtomatik)','')}${inp('tkY1','y max','')}</div>
+  <div class="tkcv"><canvas id="tkCv" aria-label="Funksiyanın qrafiki"></canvas></div>${out('tkFo')}<p class="mini" style="margin:0">Yazmaq olar: + − * / ^, sin cos tg ctg, sqrt, abs, ln, lg, exp, pi. Nümunə: 2x^3-x, 1/x, abs(x-2), 2^x.</p>`,'📈')
+ +card('Kvadrat tənlik: ax² + bx + c = 0',`<div class="fgrid tk3">${inp('tkQa','a','1')}${inp('tkQb','b','-3')}${inp('tkQc','c','2')}</div>${out('tkQo')}`,'✖');
+
+/* ======================= İnformatika ======================= */
+const DIG='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function toBig(s,b){s=String(s).trim().toUpperCase().replace(/\s/g,'');if(!s)return null;let neg=false;if(s[0]==='-'){neg=true;s=s.slice(1)}if(!s)return null;let v=0n;for(const ch of s){const d=DIG.indexOf(ch);if(d<0||d>=b)return null;v=v*BigInt(b)+BigInt(d)}return neg?-v:v}
+const fromBig=(v,b)=>{const neg=v<0n;if(neg)v=-v;if(v===0n)return'0';let s='';const B=BigInt(b);while(v>0n){s=DIG[Number(v%B)]+s;v/=B}return(neg?'-':'')+s};
+function conv(){const b=+val('tkBb'),v=toBig(val('tkBv'),b);if(v===null){set('tkBo',`<p class="mini">Bu ədəd ${b}-lik say sistemində yazıla bilməz.</p>`);return}
+  const to=+val('tkBt')||2;const rows=[];if(v>0n&&v<10n**12n&&to!==10){let x=v;const B=BigInt(to);while(x>0n&&rows.length<64){rows.push(`<tr><td>${x}</td><td>: ${to}</td><td>= ${x/B}</td><td><b>${DIG[Number(x%B)]}</b></td></tr>`);x/=B}}
+  set('tkBo',`<div class="tkgrid">${[2,8,10,16].map(k=>`<div class="tkv"><span class="mini">${k}-lik</span><b>${fromBig(v,k)}<sub>${k}</sub></b></div>`).join('')}${[2,8,10,16].includes(to)?'':`<div class="tkv"><span class="mini">${to}-lik</span><b>${fromBig(v,to)}<sub>${to}</sub></b></div>`}</div>
+   ${rows.length?`<details><summary>10-luq ədədin ${to}-lik sistemə bölmə ilə çevrilməsi (qalıqlar aşağıdan yuxarı oxunur)</summary><div class="scroll"><table class="tkt"><thead><tr><th>Ədəd</th><th></th><th>Qismət</th><th>Qalıq</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></details>`:''}`)}
+/* truth tables: A B C D, ¬ ∧ ∨ ⊕ → ↔ (also not and or xor, ! & | ^, ->, <->) */
+function parseLogic(src){const s=String(src).replace(/<->|<=>|↔|≡/g,'↔').replace(/->|=>|→/g,'→').replace(/\band\b|&&|&|∧|\*/gi,'∧').replace(/\bor\b|\|\||\||∨|\+/gi,'∨').replace(/\bxor\b|\^|⊕/gi,'⊕').replace(/\bnot\b|!|¬|~/gi,'¬').replace(/\s+/g,'').toUpperCase();
+  let i=0;const vars=new Set();const peek=()=>s[i];
+  const atom=()=>{const c=s[i];if(c==='¬'){i++;const a=atom();return v=>!a(v)}if(c==='('){i++;const e=eq();if(s[i]!==')')throw 0;i++;return e}if(/[A-Z]/.test(c)){i++;vars.add(c);return v=>v[c]}if(c==='0'||c==='1'){i++;const b=c==='1';return()=>b}throw 0};
+  const lvl=(next,op,f)=>()=>{let a=next();while(peek()===op){i++;const b=next(),x=a;a=v=>f(x(v),b(v))}return a};
+  const and=lvl(atom,'∧',(a,b)=>a&&b),xor=lvl(and,'⊕',(a,b)=>a!==b),or=lvl(xor,'∨',(a,b)=>a||b);
+  const imp=()=>{const a=or();if(peek()==='→'){i++;const b=imp();return v=>!a(v)||b(v)}return a};
+  const eq=lvl(imp,'↔',(a,b)=>a===b);
+  const f=eq();if(i!==s.length)throw 0;return{f,vars:[...vars].sort()}}
+function truth(){let p;try{p=parseLogic(val('tkLx'))}catch(e){set('tkLo','<p class="mini" style="color:var(--coral)">İfadə başa düşülmədi. Nümunə: (A ∧ B) ∨ ¬C, A → B, A ⊕ B</p>');return}
+  if(p.vars.length>5){set('tkLo','<p class="mini">Ən çox 5 dəyişən.</p>');return}const n=p.vars.length,rows=[];let ones=0;
+  for(let m=0;m<1<<n;m++){const v={};p.vars.forEach((k,j)=>v[k]=!!(m>>(n-1-j)&1));const r=p.f(v);if(r)ones++;rows.push(`<tr>${p.vars.map(k=>`<td>${+v[k]}</td>`).join('')}<td class="${r?'t1':'t0'}"><b>${+r}</b></td></tr>`)}
+  set('tkLo',`<div class="scroll"><table class="tkt"><thead><tr>${p.vars.map(k=>`<th>${k}</th>`).join('')}<th>F</th></tr></thead><tbody>${rows.join('')}</tbody></table></div><p class="mini">${1<<n} sətir · F = 1 olan: ${ones}${ones===1<<n?' (həmişə doğru: tavtologiya)':ones===0?' (həmişə yalan)':''}</p>`)}
+const infoTools=()=>card('Say sistemləri',`<div class="fgrid tk3">${inp('tkBv','Ədəd','2026')}${sel('tkBb','Hansı sistemdə yazılıb',[2,8,10,16,3,4,5,6,7,9,12,20,36].map(b=>[b,b+'-lik']),10)}${sel('tkBt','Bölmə addımları üçün hədəf',[2,8,16,3,4,5,6,7,9,12].map(b=>[b,b+'-lik']),2)}</div>${out('tkBo')}`,'🔢')
+ +card('Həqiqilik cədvəli',`<div class="fgrid">${inp('tkLx','Məntiqi ifadə (A, B, C, D, E)','(A ∧ B) ∨ ¬C')}</div><div class="row start tkops">${['¬','∧','∨','⊕','→','↔','(',')','A','B','C'].map(o=>`<button type="button" class="btn s ghost" data-tkins="${o}" data-for="tkLx">${o}</button>`).join('')}</div>${out('tkLo')}`,'⊕');
+
+/* ======================= Fizika ======================= */
+const UNITS={
+ 'Uzunluq':{u:{mm:.001,sm:.01,dm:.1,m:1,km:1000,'düym':.0254,fut:.3048,mil:1609.344,'dəniz mili':1852,'mkm':1e-6,nm:1e-9},b:'m'},
+ 'Kütlə':{u:{mq:1e-6,q:.001,kq:1,sentner:100,t:1000,funt:.45359237},b:'kq'},
+ 'Zaman':{u:{ms:.001,s:1,'dəq':60,saat:3600,'gün':86400,il:31557600},b:'s'},
+ 'Sürət':{u:{'m/s':1,'km/saat':1/3.6,'km/s':1000,'sm/s':.01,'mil/saat':.44704,'düyün':.514444},b:'m/s'},
+ 'Sahə':{u:{'mm²':1e-6,'sm²':1e-4,'dm²':.01,'m²':1,ar:100,ha:1e4,'km²':1e6},b:'m²'},
+ 'Həcm':{u:{ml:1e-6,'sm³':1e-6,l:.001,'dm³':.001,'m³':1},b:'m³'},
+ 'Təzyiq':{u:{Pa:1,kPa:1e3,MPa:1e6,bar:1e5,atm:101325,'mm c.s.':133.322},b:'Pa'},
+ 'Enerji, iş':{u:{C:1,kC:1e3,MC:1e6,kal:4.1868,kkal:4186.8,'Vt·saat':3600,'kVt·saat':3.6e6,eV:1.602176634e-19},b:'C'},
+ 'Güc':{u:{Vt:1,kVt:1e3,MVt:1e6,'a.g.':735.5},b:'Vt'},
+ 'Temperatur':{u:{'°C':1,K:1,'°F':1},b:'°C',t:1}};
+function ucalc(){const c=UNITS[val('tkUc')]||UNITS['Uzunluq'],v=num(val('tkUv')),f=val('tkUf');if(!Number.isFinite(v)){set('tkUo','');return}
+  let rows;if(c.t){const C=f==='K'?v-273.15:f==='°F'?(v-32)*5/9:v;rows=[['°C',C],['K',C+273.15],['°F',C*9/5+32]]}else{const base=v*c.u[f];rows=Object.entries(c.u).map(([k,m])=>[k,base/m])}
+  set('tkUo',`<div class="tkgrid">${rows.map(([k,x])=>`<div class="tkv ${k===f?'on':''}"><span class="mini">${esc(k)}</span><b>${fmt(x,7)}</b></div>`).join('')}</div>`)}
+const CONST=[['g','Sərbəst düşmə təcili','9,8 m/s²'],['G','Qravitasiya sabiti','6,67·10⁻¹¹ N·m²/kq²'],['c','İşığın vakuumda sürəti','3·10⁸ m/s'],['e','Elementar yük','1,6·10⁻¹⁹ Kl'],['mₑ','Elektronun kütləsi','9,1·10⁻³¹ kq'],['mₚ','Protonun kütləsi','1,67·10⁻²⁷ kq'],['k','Kulon sabiti','9·10⁹ N·m²/Kl²'],['ε₀','Elektrik sabiti','8,85·10⁻¹² Kl²/(N·m²)'],['h','Plank sabiti','6,63·10⁻³⁴ C·s'],['k_B','Bolsman sabiti','1,38·10⁻²³ C/K'],['R','Universal qaz sabiti','8,31 C/(mol·K)'],['Nₐ','Avoqadro ədədi','6,02·10²³ mol⁻¹'],['p₀','Normal atmosfer təzyiqi','101325 Pa = 760 mm c.s.'],['v_s','Səsin havada sürəti','340 m/s'],['ρ_su','Suyun sıxlığı','1000 kq/m³'],['c_su','Suyun xüsusi istilik tutumu','4200 C/(kq·°C)'],['λ_buz','Buzun xüsusi ərimə istiliyi','3,4·10⁵ C/kq'],['L_su','Suyun xüsusi buxarlanma istiliyi','2,3·10⁶ C/kq'],['q_benzin','Benzinin xüsusi yanma istiliyi','4,6·10⁷ C/kq'],['1 a.k.v.','Atom kütlə vahidi','1,66·10⁻²⁷ kq']];
+/* each formula: its variables and how to get each one from the others */
+const PF=[
+ {n:'v = s / t',k:'Sürət',v:{v:'sürət, m/s',s:'yol, m',t:'zaman, s'},f:{v:o=>o.s/o.t,s:o=>o.v*o.t,t:o=>o.s/o.v},d:{s:100,t:20}},
+ {n:'a = (v − v₀) / t',k:'Təcil',v:{a:'təcil, m/s²',v:'son sürət, m/s',v0:'başlanğıc sürət, m/s',t:'zaman, s'},f:{a:o=>(o.v-o.v0)/o.t,v:o=>o.v0+o.a*o.t,v0:o=>o.v-o.a*o.t,t:o=>(o.v-o.v0)/o.a}},
+ {n:'s = v₀t + at²/2',k:'Bərabəryeyinləşən hərəkət',v:{s:'yol, m',v0:'başlanğıc sürət, m/s',t:'zaman, s',a:'təcil, m/s²'},f:{s:o=>o.v0*o.t+o.a*o.t*o.t/2,v0:o=>(o.s-o.a*o.t*o.t/2)/o.t,a:o=>2*(o.s-o.v0*o.t)/(o.t*o.t)}},
+ {n:'F = m · a',k:'Nyutonun II qanunu',v:{F:'qüvvə, N',m:'kütlə, kq',a:'təcil, m/s²'},f:{F:o=>o.m*o.a,m:o=>o.F/o.a,a:o=>o.F/o.m}},
+ {n:'F = m · g',k:'Ağırlıq qüvvəsi',v:{F:'qüvvə, N',m:'kütlə, kq',g:'g, m/s² (9,8)'},f:{F:o=>o.m*o.g,m:o=>o.F/o.g,g:o=>o.F/o.m},d:{g:9.8}},
+ {n:'p = F / S',k:'Təzyiq',v:{p:'təzyiq, Pa',F:'qüvvə, N',S:'sahə, m²'},f:{p:o=>o.F/o.S,F:o=>o.p*o.S,S:o=>o.F/o.p}},
+ {n:'p = ρ · g · h',k:'Mayenin təzyiqi',v:{p:'təzyiq, Pa',rho:'sıxlıq, kq/m³',g:'g, m/s² (9,8)',h:'hündürlük, m'},f:{p:o=>o.rho*o.g*o.h,rho:o=>o.p/(o.g*o.h),h:o=>o.p/(o.rho*o.g),g:o=>o.p/(o.rho*o.h)},d:{g:9.8}},
+ {n:'ρ = m / V',k:'Sıxlıq',v:{rho:'sıxlıq, kq/m³',m:'kütlə, kq',V:'həcm, m³'},f:{rho:o=>o.m/o.V,m:o=>o.rho*o.V,V:o=>o.m/o.rho}},
+ {n:'F_A = ρ · g · V',k:'Arximed qüvvəsi',v:{F:'Arximed qüvvəsi, N',rho:'mayenin sıxlığı, kq/m³',g:'g, m/s² (9,8)',V:'batan hissənin həcmi, m³'},f:{F:o=>o.rho*o.g*o.V,rho:o=>o.F/(o.g*o.V),V:o=>o.F/(o.rho*o.g),g:o=>o.F/(o.rho*o.V)},d:{g:9.8}},
+ {n:'A = F · s',k:'Mexaniki iş',v:{A:'iş, C',F:'qüvvə, N',s:'yol, m'},f:{A:o=>o.F*o.s,F:o=>o.A/o.s,s:o=>o.A/o.F}},
+ {n:'N = A / t',k:'Güc',v:{N:'güc, Vt',A:'iş, C',t:'zaman, s'},f:{N:o=>o.A/o.t,A:o=>o.N*o.t,t:o=>o.A/o.N}},
+ {n:'Eₖ = m · v² / 2',k:'Kinetik enerji',v:{E:'enerji, C',m:'kütlə, kq',v:'sürət, m/s'},f:{E:o=>o.m*o.v*o.v/2,m:o=>2*o.E/(o.v*o.v),v:o=>Math.sqrt(2*o.E/o.m)}},
+ {n:'Eₚ = m · g · h',k:'Potensial enerji',v:{E:'enerji, C',m:'kütlə, kq',g:'g, m/s² (9,8)',h:'hündürlük, m'},f:{E:o=>o.m*o.g*o.h,m:o=>o.E/(o.g*o.h),h:o=>o.E/(o.m*o.g),g:o=>o.E/(o.m*o.h)},d:{g:9.8}},
+ {n:'p = m · v',k:'İmpuls',v:{p:'impuls, kq·m/s',m:'kütlə, kq',v:'sürət, m/s'},f:{p:o=>o.m*o.v,m:o=>o.p/o.v,v:o=>o.p/o.m}},
+ {n:'Q = c · m · Δt',k:'İstilik miqdarı',v:{Q:'istilik, C',c:'xüsusi istilik tutumu, C/(kq·°C)',m:'kütlə, kq',dt:'Δt, °C'},f:{Q:o=>o.c*o.m*o.dt,c:o=>o.Q/(o.m*o.dt),m:o=>o.Q/(o.c*o.dt),dt:o=>o.Q/(o.c*o.m)}},
+ {n:'I = U / R',k:'Om qanunu',v:{I:'cərəyan şiddəti, A',U:'gərginlik, V',R:'müqavimət, Om'},f:{I:o=>o.U/o.R,U:o=>o.I*o.R,R:o=>o.U/o.I}},
+ {n:'P = U · I',k:'Elektrik gücü',v:{P:'güc, Vt',U:'gərginlik, V',I:'cərəyan şiddəti, A'},f:{P:o=>o.U*o.I,U:o=>o.P/o.I,I:o=>o.P/o.U}},
+ {n:'R = ρ · l / S',k:'Naqilin müqaviməti',v:{R:'müqavimət, Om',rho:'xüsusi müqavimət, Om·mm²/m',l:'uzunluq, m',S:'en kəsiyi, mm²'},f:{R:o=>o.rho*o.l/o.S,rho:o=>o.R*o.S/o.l,l:o=>o.R*o.S/o.rho,S:o=>o.rho*o.l/o.R}},
+ {n:'F = k · q₁ · q₂ / r²',k:'Kulon qanunu',v:{F:'qüvvə, N',q1:'q₁, Kl',q2:'q₂, Kl',r:'məsafə, m'},f:{F:o=>9e9*o.q1*o.q2/(o.r*o.r),q1:o=>o.F*o.r*o.r/(9e9*o.q2),q2:o=>o.F*o.r*o.r/(9e9*o.q1),r:o=>Math.sqrt(9e9*o.q1*o.q2/o.F)}},
+ {n:'λ = v / ν',k:'Dalğa uzunluğu',v:{l:'dalğa uzunluğu, m',v:'sürət, m/s',nu:'tezlik, Hs'},f:{l:o=>o.v/o.nu,v:o=>o.l*o.nu,nu:o=>o.v/o.l}},
+ {n:'T = 2π √(l / g)',k:'Riyazi rəqqasın periodu',v:{T:'period, s',l:'uzunluq, m',g:'g, m/s² (9,8)'},f:{T:o=>2*Math.PI*Math.sqrt(o.l/o.g),l:o=>o.g*Math.pow(o.T/(2*Math.PI),2),g:o=>o.l/Math.pow(o.T/(2*Math.PI),2)},d:{g:9.8}},
+ {n:'pV = νRT',k:'İdeal qaz',v:{p:'təzyiq, Pa',V:'həcm, m³',n:'maddə miqdarı, mol',T:'temperatur, K'},f:{p:o=>o.n*8.31*o.T/o.V,V:o=>o.n*8.31*o.T/o.p,n:o=>o.p*o.V/(8.31*o.T),T:o=>o.p*o.V/(o.n*8.31)}},
+ {n:'η = A_f / A_t · 100%',k:'FİƏ',v:{eta:'FİƏ, %',Af:'faydalı iş, C',At:'tam iş, C'},f:{eta:o=>o.Af/o.At*100,Af:o=>o.eta*o.At/100,At:o=>o.Af*100/o.eta}}];
+let pfI=0;
+const pfForm=()=>{const F=PF[pfI];return`<div class="fgrid tk3">${Object.entries(F.v).map(([k,l])=>inp('tkP_'+k,esc(l),F.d&&F.d[k]!=null?String(F.d[k]).replace('.',','):'','','text','data-pv="'+k+'" inputmode="decimal"')).join('')}</div>`};
+function psolve(){const F=PF[pfI],o={},empty=[];for(const k in F.v){const x=num(val('tkP_'+k));if(Number.isFinite(x))o[k]=x;else empty.push(k)}
+  if(empty.length!==1){set('tkPo',`<p class="mini">${empty.length?'Bir sahəni boş qoyun: onu hesablayacağam. İndi boş: '+empty.length:'Tapılacaq kəmiyyətin sahəsini boş qoyun.'}</p>`);return}
+  const k=empty[0],r=F.f[k]?F.f[k](o):NaN;set('tkPo',Number.isFinite(r)?`<p class="tkres">${esc(F.v[k].split(',')[0])} = <b>${fmt(r)}</b> ${esc((F.v[k].split(',')[1]||'').trim())}</p><p class="mini">Düstur: ${esc(F.n)}</p>`:'<p class="mini" style="color:var(--coral)">Bu qiymətlərlə hesablamaq olmur (sıfıra bölmə və ya mənfi kök).</p>')}
+const physTools=()=>card('Düstur həll edən',`<div class="fgrid">${sel('tkPf','Düstur',PF.map((F,i)=>[i,F.k+': '+F.n]),pfI)}</div><div id="tkPform">${pfForm()}</div>${out('tkPo')}<p class="mini" style="margin:0">Məlum kəmiyyətləri yazın, tapılacağını boş qoyun. Böyük ədədləri belə yazmaq olar: 3e8 = 3·10⁸.</p>`,'🧮')
+ +card('Vahidləri çevir',`<div class="fgrid tk3">${sel('tkUc','Kəmiyyət',Object.keys(UNITS),'Uzunluq')}${inp('tkUv','Qiymət','1','','text','inputmode="decimal"')}<span id="tkUfW">${sel('tkUf','Vahid',Object.keys(UNITS['Uzunluq'].u),'km')}</span></div>${out('tkUo')}`,'⇄')
+ +card('Fiziki sabitlər',`<div class="scroll"><table class="tkt"><tbody>${CONST.map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td class="nw">${c[2]}</td></tr>`).join('')}</tbody></table></div>`,'📌');
+
+/* ======================= Kimya ======================= */
+const EL='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const ELN='Hidrogen Helium Litium Berillium Bor Karbon Azot Oksigen Flüor Neon Natrium Maqnezium Alüminium Silisium Fosfor Kükürd Xlor Arqon Kalium Kalsium Skandium Titan Vanadium Xrom Manqan Dəmir Kobalt Nikel Mis Sink Qallium Germanium Arsen Selen Brom Kripton Rubidium Stronsium İttrium Sirkonium Niobium Molibden Texnesium Rutenium Rodium Palladium Gümüş Kadmium İndium Qalay Sürmə Tellur Yod Ksenon Sezium Barium Lantan Serium Prazeodim Neodim Prometium Samarium Evropium Qadolinium Terbium Disprozium Holmium Erbium Tulium İtterbium Lütesium Hafnium Tantal Volfram Renium Osmium İridium Platin Qızıl Civə Tallium Qurğuşun Bismut Polonium Astat Radon Fransium Radium Aktinium Torium Protaktinium Uran Neptunium Plutonium Amerisium Kürium Berklium Kalifornium Eynşteynium Fermium Mendelevium Nobelium Lourensium Rezerfordium Dubnium Siborqium Borium Hassium Meytnerium Darmştadtium Rentgenium Kopernisium Nihonium Flerovium Moskovium Livermorium Tennessin Oqaneson'.split(' ');
+const ELM=[1.008,4.0026,6.94,9.0122,10.81,12.011,14.007,15.999,18.998,20.180,22.990,24.305,26.982,28.085,30.974,32.06,35.45,39.948,39.098,40.078,44.956,47.867,50.942,51.996,54.938,55.845,58.933,58.693,63.546,65.38,69.723,72.630,74.922,78.971,79.904,83.798,85.468,87.62,88.906,91.224,92.906,95.95,98,101.07,102.91,106.42,107.87,112.41,114.82,118.71,121.76,127.60,126.90,131.29,132.91,137.33,138.91,140.12,140.91,144.24,145,150.36,151.96,157.25,158.93,162.50,164.93,167.26,168.93,173.05,174.97,178.49,180.95,183.84,186.21,190.23,192.22,195.08,196.97,200.59,204.38,207.2,208.98,209,210,222,223,226,227,232.04,231.04,238.03,237,244,243,247,247,251,252,257,258,259,266,267,268,269,270,277,278,281,282,285,286,289,290,293,294,294];
+/* school-book rounding: whole numbers, except Cl = 35,5 */
+const mOf=(i,school)=>school?(EL[i]==='Cl'?35.5:EL[i]==='Cu'?64:Math.round(ELM[i])):ELM[i];
+/* where each element sits: period and group; lanthanides and actinides go to two rows below */
+function pos(z){const st=[1,3,11,19,37,55,87,119];let p=0;while(z>=st[p+1])p++;const k=z-st[p];
+  if(p===0)return[1,z===1?1:18];if(p<=2)return[p+1,k<2?k+1:k+11];if(p<=4)return[p+1,k+1];
+  if(k<2)return[p+1,k+1];if(k<=16)return[p===5?9:10,k+2];return[p+1,k-13]}
+const blk=z=>{const[r,g]=pos(z);return r>=9?'f':g<=2||z===2?'s':g>=13?'p':'d'};
+const NONMET=new Set([1,2,5,6,7,8,9,10,14,15,16,17,18,33,34,35,36,52,53,54,85,86,117,118]);
+let elSel=null;
+const ptable=()=>{let h='';for(let z=1;z<=118;z++){const[r,g]=pos(z);h+=`<button type="button" class="el b${blk(z)} ${NONMET.has(z)?'nm':''} ${elSel===z?'on':''}" style="grid-row:${r};grid-column:${g}" data-el="${z}" title="${esc(ELN[z-1])}"><small>${z}</small>${EL[z-1]}</button>`}
+  h+=`<span class="elgap" style="grid-row:6;grid-column:3">57–71</span><span class="elgap" style="grid-row:7;grid-column:3">89–103</span>`;
+  return`<div class="ptab"><div class="ptg">${h}</div></div>`};
+const elInfo=z=>{if(!z)return'<p class="mini">Elementə toxunun: adı, sıra nömrəsi, atom kütləsi, dövr və qrupu görünəcək.</p>';const[r,g]=pos(z),per=r>=9?(r===9?6:7):r;
+  return`<div class="elinfo"><span class="elbig b${blk(z)}"><small>${z}</small>${EL[z-1]}</span><div><b style="font-size:18px">${esc(ELN[z-1])}</b><br><span class="mini">Sıra nömrəsi: ${z} · Atom kütləsi: ${fmt(ELM[z-1],6)} (məktəb: ${fmt(mOf(z-1,true))}) · ${ord(per)} dövr${r>=9?(r===9?' · lantanoid':' · aktinoid'):` · ${ord(g)} qrup`} · ${blk(z)}-element · ${NONMET.has(z)?'qeyri-metal':'metal'}</span><br><span class="mini">Proton: ${z} · Elektron: ${z} · Neytron ≈ ${Math.round(ELM[z-1])-z}</span></div><button type="button" class="btn s" data-tkadd="${EL[z-1]}">Düstura əlavə et</button></div>`};
+/* formula → atoms: H2SO4, Ca(OH)2, CuSO4·5H2O, K4[Fe(CN)6], H₂O (Unicode digits too) */
+function atoms(src){const s=String(src).replace(/[₀-₉]/g,c=>'0123456789'['₀₁₂₃₄₅₆₇₈₉'.indexOf(c)]).replace(/\s+/g,'').replace(/[·•*]/g,'.');const tot={};
+  for(const part of s.split('.')){if(!part)continue;const m=part.match(/^(\d+)(.*)$/),k=m?+m[1]:1,body=m?m[2]:part;let i=0;
+    const grp=()=>{const o={};while(i<body.length){const c=body[i];if(c==='('||c==='['){i++;const g=grp();if(body[i]!==')'&&body[i]!==']')throw 0;i++;let d='';while(/\d/.test(body[i]||''))d+=body[i++];const n=d?+d:1;for(const e in g)o[e]=(o[e]||0)+g[e]*n}
+      else if(c===')'||c===']')return o;
+      else{const mm=body.slice(i).match(/^([A-Z][a-z]?)(\d*)/);if(!mm||EL.indexOf(mm[1])<0)throw mm?mm[1]:c;i+=mm[0].length;o[mm[1]]=(o[mm[1]]||0)+(mm[2]?+mm[2]:1)}}return o};
+    const g=grp();if(i!==body.length)throw 0;for(const e in g)tot[e]=(tot[e]||0)+g[e]*k}
+  if(!Object.keys(tot).length)throw 0;return tot}
+const sub=s=>String(s).replace(/([A-Za-z)\]])(\d+)/g,(m,a,d)=>a+[...d].map(x=>'₀₁₂₃₄₅₆₇₈₉'[x]).join(''));
+function molar(){const f=val('tkMf').trim(),school=$('#tkMs')&&$('#tkMs').checked;if(!f){set('tkMo','');return}let a;
+  try{a=atoms(f)}catch(e){set('tkMo',`<p class="mini" style="color:var(--coral)">${typeof e==='string'?`«${esc(e)}» belə element yoxdur. Böyük-kiçik hərfə diqqət edin (Co və CO fərqlidir).`:'Düstur başa düşülmədi. Nümunə: H2SO4, Ca(OH)2, CuSO4·5H2O'}</p>`);return}
+  const rows=Object.entries(a).map(([e,n])=>{const m=mOf(EL.indexOf(e),school);return{e,n,m,s:m*n}}),M=rows.reduce((x,r)=>x+r.s,0);
+  set('tkMo',`<p class="tkres">M(${esc(sub(f))}) = <b>${fmt(M,school?5:6)} q/mol</b></p><div class="scroll"><table class="tkt"><thead><tr><th>Element</th><th>Atom sayı</th><th>Ar</th><th>Kütlə</th><th>Kütlə payı ω</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.e}</b> <span class="mini">${esc(ELN[EL.indexOf(r.e)])}</span></td><td>${r.n}</td><td>${fmt(r.m,6)}</td><td>${fmt(r.s,6)}</td><td><b>${fmt(r.s/M*100,4)}%</b></td></tr>`).join('')}</tbody></table></div>
+   <p class="mini">Hesablama: ${rows.map(r=>`${r.n>1?r.n+'·':''}${fmt(r.m,6)}`).join(' + ')} = ${fmt(M,6)}</p>`);mol()}
+function mol(){const M=(()=>{try{const a=atoms(val('tkMf'));const school=$('#tkMs')&&$('#tkMs').checked;return Object.entries(a).reduce((x,[e,n])=>x+mOf(EL.indexOf(e),school)*n,0)}catch(e){return NaN}})();
+  const m=num(val('tkNm')),n=num(val('tkNn'));if(!Number.isFinite(M)){set('tkNo','');return}
+  const nn=Number.isFinite(m)?m/M:n,mm=Number.isFinite(m)?m:n*M;if(!Number.isFinite(nn)){set('tkNo','<p class="mini">Kütləni və ya maddə miqdarını yazın.</p>');return}
+  set('tkNo',`<div class="tkgrid"><div class="tkv"><span class="mini">Kütlə</span><b>${fmt(mm)} q</b></div><div class="tkv"><span class="mini">Maddə miqdarı ν</span><b>${fmt(nn)} mol</b></div><div class="tkv"><span class="mini">Hissəcik sayı N</span><b>${fmt(nn*6.02e23,4).replace(/e\+?(\d+)/,'·10^$1')}</b></div><div class="tkv"><span class="mini">Qaz olsa həcmi (n.ş.)</span><b>${fmt(nn*22.4)} l</b></div></div>`)}
+const chemTools=()=>card('Dövri cədvəl',ptable()+`<div id="tkEl">${elInfo(elSel)}</div><p class="mini" style="margin:6px 0 0"><span class="lg bs"></span> s · <span class="lg bp"></span> p · <span class="lg bd"></span> d · <span class="lg bf"></span> f-elementlər · qalın çərçivə: qeyri-metal</p>`,'⚗')
+ +card('Molyar kütlə və kütlə payı',`<div class="fgrid">${inp('tkMf','Maddənin düsturu','H2SO4','H2SO4, Ca(OH)2, CuSO4·5H2O')}<label class="sw"><input type="checkbox" id="tkMs" checked> Məktəb qaydası: atom kütlələrini yuvarlaqlaşdır (Cl = 35,5)</label></div>${out('tkMo')}
+  <h4 style="margin:14px 0 6px">Kütlə ↔ maddə miqdarı</h4><div class="fgrid tk3">${inp('tkNm','Kütlə m, q','49','','text','inputmode="decimal"')}${inp('tkNn','və ya ν, mol','','','text','inputmode="decimal"')}</div>${out('tkNo')}`,'⚖');
+
+/* ======================= Biologiya ======================= */
+function punnett(){const a=val('tkG1').replace(/\s/g,''),b=val('tkG2').replace(/\s/g,'');
+  const pairs=s=>{if(!s||s.length%2||!/^[A-Za-z]+$/.test(s))return null;const out=[];for(let i=0;i<s.length;i+=2){if(s[i].toLowerCase()!==s[i+1].toLowerCase())return null;out.push([s[i],s[i+1]])}return out};
+  const pa=pairs(a),pb=pairs(b);if(!pa||!pb||pa.length!==pb.length||pa.some((p,i)=>p[0].toLowerCase()!==pb[i][0].toLowerCase())||pa.length>3){set('tkGo','<p class="mini" style="color:var(--coral)">Genotipləri cüt-cüt yazın, eyni genlər eyni sırada olsun (3 genə qədər). Nümunə: Aa × Aa, AaBb × aabb</p>');return}
+  const gam=p=>p.reduce((acc,pr)=>acc.flatMap(g=>[...new Set(pr)].map(x=>g+x)),['']);
+  const ga=gam(pa),gb=gam(pb);const norm=(x,y)=>[...x].map((c,i)=>{const d=y[i];return c<d?c+d:d+c}).join('');/* capital first */
+  const cnt={},ph={};let total=0;
+  const rows=ga.map(x=>`<tr><th>${x}</th>${gb.map(y=>{const g=norm(x,y);cnt[g]=(cnt[g]||0)+1;const p=[...Array(g.length/2)].map((_,i)=>g[2*i]===g[2*i].toUpperCase()?g[2*i].toUpperCase()+'_':g[2*i]+g[2*i]).join('');ph[p]=(ph[p]||0)+1;total++;return`<td>${g}</td>`}).join('')}</tr>`).join('');
+  const ratio=o=>Object.entries(o).sort((p,q)=>q[1]-p[1]).map(([k,v])=>`<span class="tkv sm"><b>${k}</b> <span class="mini">${v}/${total}</span></span>`).join('');
+  set('tkGo',`<p class="mini">Qametlər: ${esc(a)} → ${ga.join(', ')} · ${esc(b)} → ${gb.join(', ')}</p><div class="scroll"><table class="tkt pun"><thead><tr><th>♀ \\ ♂</th>${gb.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+   <p style="margin:8px 0 4px"><b>Genotip nisbəti:</b></p><div class="row start">${ratio(cnt)}</div><p style="margin:8px 0 4px"><b>Fenotip nisbəti</b> <span class="mini">(A_ dominant əlamət)</span>:</p><div class="row start">${ratio(ph)}</div>`)}
+const AA={F:'Fen',L:'Ley',S:'Ser',Y:'Tir','*':'STOP',C:'Sis',W:'Tri',P:'Pro',H:'His',Q:'Qln',R:'Arq',I:'İle',M:'Met',T:'Tre',N:'Asn',K:'Liz',V:'Val',A:'Ala',D:'Asp',E:'Qlu',G:'Qli'};
+const CODE='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG',BS='TCAG';
+function dna(){const s=val('tkDn').toUpperCase().replace(/[^ATGCU]/g,'');if(!s){set('tkDo','');return}const d=s.replace(/U/g,'T');
+  const comp=[...d].map(c=>({A:'T',T:'A',G:'C',C:'G'})[c]).join(''),rna=[...d].map(c=>({A:'U',T:'A',G:'C',C:'G'})[c]).join('');
+  /* the mRNA is read in triplets; the template is the strand typed in */
+  const cod=[];for(let i=0;i+3<=rna.length;i+=3)cod.push(rna.slice(i,i+3));
+  const aa=cod.map(c=>{const t=c.replace(/U/g,'T');const k=BS.indexOf(t[0])*16+BS.indexOf(t[1])*4+BS.indexOf(t[2]);return AA[CODE[k]]});
+  const gc=[...d].filter(c=>c==='G'||c==='C').length;
+  set('tkDo',`<p class="mono">DNT (verilən): ${d.match(/.{1,3}/g).join(' ')}</p><p class="mono">DNT (komplementar): ${comp.match(/.{1,3}/g).join(' ')}</p><p class="mono">i-RNT: <b>${cod.join(' ')}</b>${rna.length%3?' '+rna.slice(cod.length*3):''}</p><p>Zülal: <b>${aa.join(' – ')||'—'}</b></p><p class="mini">Nukleotid: ${d.length} · Triplet: ${cod.length} · G+C: ${fmt(gc/d.length*100,3)}% · A = T, G = C (Çarqaff qaydası)</p>`)}
+const bioTools=()=>card('Pennet cədvəli (genetika)',`<div class="fgrid tk3">${inp('tkG1','♀ Ana genotipi','AaBb')}${inp('tkG2','♂ Ata genotipi','AaBb')}</div>${out('tkGo')}<p class="mini" style="margin:0">Böyük hərf: dominant, kiçik hərf: resessiv gen. 1, 2 və ya 3 gen.</p>`,'🧬')
+ +card('DNT → i-RNT → zülal',`<div class="fgrid">${inp('tkDn','DNT zənciri (A, T, G, C)','TACGGATTCACT')}</div>${out('tkDo')}`,'🧪');
+
+/* ======================= Coğrafiya ======================= */
+function scale(){const N=num(val('tkSn')),cm=num(val('tkSm')),km=num(val('tkSk'));if(!(N>0)){set('tkSo','<p class="mini">Miqyası yazın: 1 : N</p>');return}
+  const perCm=N/100000;let h=`<p>Adlı miqyas: <b>1 sm-də ${fmt(perCm)} km</b> (${fmt(N/100)} m)</p>`;
+  if(Number.isFinite(cm))h+=`<p>Xəritədə ${fmt(cm)} sm → yerdə <b>${fmt(cm*perCm)} km</b></p>`;if(Number.isFinite(km))h+=`<p>Yerdə ${fmt(km)} km → xəritədə <b>${fmt(km/perCm)} sm</b></p>`;set('tkSo',h)}
+function tz(){const l1=num(val('tkTl1')),l2=num(val('tkTl2')),t=val('tkTt');if(!Number.isFinite(l1)||!Number.isFinite(l2)){set('tkTo','');return}
+  const dl=l2-l1,min=dl*4,[h,m]=(t||'12:00').split(':').map(Number),tot=((h*60+m+Math.round(min))%1440+1440)%1440;
+  set('tkTo',`<p>Uzunluq fərqi: ${fmt(Math.abs(dl))}° → vaxt fərqi <b>${Math.floor(Math.abs(min)/60)} saat ${Math.round(Math.abs(min)%60)} dəq</b> (hər 1° = 4 dəq, 15° = 1 saat)</p><p>Birinci yerdə ${esc(t||'12:00')} olanda ikinci yerdə yerli vaxt: <b>${A.p2(Math.floor(tot/60))}:${A.p2(tot%60)}</b> ${dl>0?'(şərqdə: vaxt irəlidir)':dl<0?'(qərbdə: vaxt geridir)':''}</p>`)}
+function alt(){const h=num(val('tkAh')),t0=num(val('tkAt')),p0=num(val('tkAp'))||760;if(!Number.isFinite(h)){set('tkAo','');return}
+  set('tkAo',`<div class="tkgrid"><div class="tkv"><span class="mini">Temperatur (hər 1 km-də −6 °C)</span><b>${Number.isFinite(t0)?fmt(t0-h/1000*6,4)+' °C':'—'}</b></div><div class="tkv"><span class="mini">Təzyiq (hər 10,5 m-də −1 mm)</span><b>${fmt(p0-h/10.5,4)} mm c.s.</b></div></div>`)}
+function dist(){const a=[num(val('tkD1a')),num(val('tkD1b'))],b=[num(val('tkD2a')),num(val('tkD2b'))];if(![...a,...b].every(Number.isFinite)){set('tkDso','');return}
+  const r=Math.PI/180,dφ=(b[0]-a[0])*r,dλ=(b[1]-a[1])*r,h=Math.sin(dφ/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dλ/2)**2,d=2*6371*Math.asin(Math.sqrt(h));
+  set('tkDso',`<p>Məsafə (Yer kürəsi üzrə): <b>${fmt(d,5)} km</b> · Meridian üzrə 1° ≈ 111 km</p>`)}
+const geoTools=()=>card('Miqyas',`<div class="fgrid tk3">${inp('tkSn','Miqyas 1 : N','1000000','','text','inputmode="numeric"')}${inp('tkSm','Xəritədə, sm','4,5','','text','inputmode="decimal"')}${inp('tkSk','və ya yerdə, km','')}</div>${out('tkSo')}`,'🗺')
+ +card('Yerli vaxt və uzunluq',`<div class="fgrid tk3">${inp('tkTl1','1-ci yerin uzunluğu, ° (şərq +, qərb −)','49,9','','text','inputmode="decimal"')}${inp('tkTl2','2-ci yerin uzunluğu, °','0','','text','inputmode="decimal"')}${inp('tkTt','1-ci yerdə vaxt','12:00','','time')}</div>${out('tkTo')}`,'🕑')
+ +card('Hündürlük: temperatur və təzyiq',`<div class="fgrid tk3">${inp('tkAh','Hündürlük, m','3000','','text','inputmode="decimal"')}${inp('tkAt','Aşağıda temperatur, °C','24','','text','inputmode="decimal"')}${inp('tkAp','Aşağıda təzyiq, mm c.s.','760','','text','inputmode="decimal"')}</div>${out('tkAo')}`,'⛰')
+ +card('İki nöqtə arası məsafə',`<div class="fgrid tk4">${inp('tkD1a','1: en, °','40,4')}${inp('tkD1b','1: uzunluq, °','49,9')}${inp('tkD2a','2: en, °','41,0')}${inp('tkD2b','2: uzunluq, °','28,9')}</div>${out('tkDso')}<p class="mini" style="margin:0">Nümunə: Bakı (40,4; 49,9) – İstanbul (41,0; 28,9). Cənub eni və qərb uzunluğu mənfi yazılır.</p>`,'📏');
+
+/* ======================= Tarix ======================= */
+const roman=n=>{const R=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const[v,r]of R)while(n>=v){s+=r;n-=v}return s};
+function century(){const y=Math.trunc(num(val('tkCy'))),bc=$('#tkCb')&&$('#tkCb').checked;if(!y||y<0){set('tkCo','');return}const c=Math.ceil(y/100),m=Math.ceil(y/1000);
+  set('tkCo',`<div class="tkgrid"><div class="tkv"><span class="mini">Əsr</span><b>${roman(c)} əsr${bc?' e.ə.':''}</b></div><div class="tkv"><span class="mini">Minillik</span><b>${ord(m)} minillik${bc?' e.ə.':''}</b></div><div class="tkv"><span class="mini">Roma rəqəmi ilə il</span><b>${y<4000?roman(y):'—'}</b></div><div class="tkv"><span class="mini">Bu gündən</span><b>${fmt(bc?new Date().getFullYear()+y-1:new Date().getFullYear()-y)} il ${bc||y<=new Date().getFullYear()?'əvvəl':'sonra'}</b></div></div><p class="mini">${bc?'Eramızdan əvvəl illər geriyə sayılır: e.ə. 1 ildən sonra b.e. 1 il gəlir (0 il yoxdur).':''} Əsr: ${(c-1)*100+1} – ${c*100}${bc?' e.ə.':''} illər.</p>`)}
+function romanRev(){const s=val('tkRr').toUpperCase().replace(/[^IVXLCDM]/g,'');if(!s){set('tkRo','');return}const V={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let n=0;for(let i=0;i<s.length;i++){const a=V[s[i]],b=V[s[i+1]]||0;n+=a<b?-a:a}set('tkRo',`<p class="tkres">${esc(s)} = <b>${n}</b></p>`)}
+function timeline(){const lines=val('tkTlx').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(e\.?\s?ə\.?\s*)?(-?\d{1,4})\s*(?:[-–—:.]\s*)?(.*)$/i);if(!m)return null;let y=+m[2];if(m[1])y=-Math.abs(y);return{y,t:m[3]||''}}).filter(Boolean).sort((a,b)=>a.y-b.y);
+  if(!lines.length){set('tkTlo','<p class="mini">Hər sətirdə: il — hadisə</p>');return}const y0=lines[0].y,y1=lines[lines.length-1].y,span=Math.max(1,y1-y0);
+  set('tkTlo',`<div class="tline">${lines.map(l=>`<div class="tli" style="--p:${((l.y-y0)/span*100).toFixed(2)}%"><b>${l.y<0?Math.abs(l.y)+' e.ə.':l.y}</b><span>${esc(l.t)}</span></div>`).join('')}</div><p class="mini">${lines.length} hadisə · ${span} il ərzində · ${roman(Math.ceil(Math.abs(y0)/100))}${y0<0?' e.ə.':''} – ${roman(Math.ceil(Math.abs(y1)/100))}${y1<0?' e.ə.':''} əsrlər</p>`)}
+const histTools=()=>card('İl → əsr, minillik, Roma rəqəmi',`<div class="fgrid tk3">${inp('tkCy','İl','1918','','text','inputmode="numeric"')}<label class="sw" style="align-self:end"><input type="checkbox" id="tkCb"> eramızdan əvvəl (e.ə.)</label>${inp('tkRr','Roma rəqəmi → ədəd','XVIII')}</div>${out('tkCo')}${out('tkRo')}`,'🏛')
+ +card('Xronologiya xətti',`<label class="f">Hər sətirdə: il — hadisə (e.ə. illər: «e.ə. 331 — ...»)<textarea id="tkTlx" style="min-height:120px">1501 — Səfəvilər dövləti yarandı
+1828 — Türkmənçay müqaviləsi
+1918 — Azərbaycan Xalq Cümhuriyyəti
+1991 — Müstəqilliyin bərpası
+2020 — Vətən müharibəsi</textarea></label>${out('tkTlo')}`,'📜');
+
+/* ======================= Azərbaycan dili, Ədəbiyyat ======================= */
+const VOW='aıoueəiöüAIOUEƏİÖÜ',BACK='aıouAIOU',FRONT='eəiöüEƏİÖÜ';
+const isV=c=>VOW.includes(c);
+/* Azerbaijani syllables: every syllable has one vowel; between vowels the last consonant starts the next syllable */
+function syl(w){const out=[];let cur='';const ch=[...w];for(let i=0;i<ch.length;i++){cur+=ch[i];if(isV(ch[i])){let j=i+1,cs='';while(j<ch.length&&!isV(ch[j]))cs+=ch[j++];if(j>=ch.length){cur+=cs;out.push(cur);cur='';i=j;break}const keep=cs.length>1?cs.slice(0,-1):'';cur+=keep;out.push(cur);cur='';i+=keep.length}}if(cur)out.length?out[out.length-1]+=cur:out.push(cur);return out}
+const words=s=>String(s).match(/[A-Za-zƏəĞğIıİiÖöŞşÜüÇç]+/g)||[];
+function wordA(){const ws=words(val('tkWx')).slice(0,40);if(!ws.length){set('tkWo','');return}
+  set('tkWo',`<div class="scroll"><table class="tkt"><thead><tr><th>Söz</th><th>Hecalar</th><th>Sait / samit</th><th>Ahəng qanunu</th></tr></thead><tbody>${ws.map(w=>{const s=syl(w),v=[...w].filter(isV),b=v.filter(c=>BACK.includes(c)).length,f=v.filter(c=>FRONT.includes(c)).length;
+    return`<tr><td><b>${esc(w)}</b></td><td>${s.map(esc).join('-')} <span class="mini">(${s.length})</span></td><td>${v.length} / ${[...w].length-v.length}</td><td>${!v.length?'—':b&&f?'<span class="tag r">pozulur</span> <span class="mini">alınma söz ola bilər</span>':b?'<span class="tag g">qalın saitlər</span>':'<span class="tag g">incə saitlər</span>'}</td></tr>`}).join('')}</tbody></table></div>`)}
+function meter(){const ls=val('tkPx').split('\n').map(l=>l.trim()).filter(Boolean);if(!ls.length){set('tkPo2','');return}
+  const tail=l=>{const w=words(l);const last=(w[w.length-1]||'').toLowerCase();return last.slice(-3)};const keys=[],sch=[];
+  ls.forEach(l=>{const t=tail(l);let k=keys.findIndex(x=>x.slice(-2)===t.slice(-2));if(k<0){keys.push(t);k=keys.length-1}sch.push('ABCDEFGH'[k]||'?')});
+  const cnt=ls.map(l=>words(l).reduce((s,w)=>s+syl(w).length,0)),same=cnt.every(c=>c===cnt[0]);
+  set('tkPo2',`<div class="scroll"><table class="tkt"><thead><tr><th>Misra</th><th>Heca</th><th>Qafiyə</th></tr></thead><tbody>${ls.map((l,i)=>`<tr><td>${esc(l)}<br><span class="mini">${words(l).map(w=>syl(w).join('-')).join(' ')}</span></td><td><b>${cnt[i]}</b></td><td><b>${sch[i]}</b></td></tr>`).join('')}</tbody></table></div><p>${same?`Vəzn: <b>${cnt[0]}-lik heca vəzni</b>`:'Misralarda heca sayı fərqlidir: '+cnt.join(', ')} · Qafiyə sxemi: <b>${sch.join('')}</b></p>`)}
+const azTools=()=>card('Söz təhlili: heca, sait-samit, ahəng qanunu',`<label class="f">Söz və ya cümlə<input id="tkWx" value="Azərbaycan dili gözəl və zəngindir" autocomplete="off"></label>${out('tkWo')}`,'Ə');
+const litTools=()=>card('Heca vəzni və qafiyə',`<label class="f">Şeir (hər misra ayrı sətirdə)<textarea id="tkPx" style="min-height:120px">Ana yurdum, gözəl yurdum,
+Səndə doğdu ilk arzum.
+Dağlarında boy atdım,
+Səninlə var ilqarım.</textarea></label>${out('tkPo2')}<p class="mini" style="margin:0">Hecalar avtomatik bölünür. Mətni öz şeirinizlə əvəz edin.</p>`,'✒')+azTools();
+
+/* ======================= Xarici dillər ======================= */
+const LANG={'İngilis dili':'en-US','Rus dili':'ru-RU','Fransız dili':'fr-FR','Alman dili':'de-DE','Ərəb dili':'ar-SA','Azərbaycan dili':'tr-TR'};
+const SAMPLE={'İngilis dili':'apple - alma\nbook - kitab\nbeautiful - gözəl\nto learn - öyrənmək\nyesterday - dünən','Rus dili':'яблоко - alma\nкнига - kitab\nкрасивый - gözəl\nучиться - öyrənmək\nвчера - dünən','Fransız dili':'la pomme - alma\nle livre - kitab\nbeau - gözəl\napprendre - öyrənmək\nhier - dünən','Alman dili':'der Apfel - alma\ndas Buch - kitab\nschön - gözəl\nlernen - öyrənmək\ngestern - dünən','Ərəb dili':'تفاحة - alma\nكتاب - kitab\nجميل - gözəl\nتعلّم - öyrənmək\nأمس - dünən'};
+const IRR='be was/were been olmaq|begin began begun başlamaq|break broke broken sındırmaq|bring brought brought gətirmək|build built built tikmək|buy bought bought almaq|catch caught caught tutmaq|choose chose chosen seçmək|come came come gəlmək|cost cost cost dəyərində olmaq|cut cut cut kəsmək|do did done etmək|draw drew drawn çəkmək|drink drank drunk içmək|drive drove driven sürmək|eat ate eaten yemək|fall fell fallen yıxılmaq|feel felt felt hiss etmək|find found found tapmaq|fly flew flown uçmaq|forget forgot forgotten unutmaq|get got got almaq, olmaq|give gave given vermək|go went gone getmək|grow grew grown böyümək|have had had malik olmaq|hear heard heard eşitmək|keep kept kept saxlamaq|know knew known bilmək|leave left left tərk etmək|lose lost lost itirmək|make made made düzəltmək|meet met met görüşmək|pay paid paid ödəmək|put put put qoymaq|read read read oxumaq|ride rode ridden minmək|run ran run qaçmaq|say said said demək|see saw seen görmək|sell sold sold satmaq|send sent sent göndərmək|sing sang sung oxumaq (mahnı)|sit sat sat oturmaq|sleep slept slept yatmaq|speak spoke spoken danışmaq|spend spent spent xərcləmək|stand stood stood dayanmaq|swim swam swum üzmək|take took taken götürmək|teach taught taught öyrətmək|tell told told söyləmək|think thought thought düşünmək|understand understood understood başa düşmək|wear wore worn geyinmək|win won won qazanmaq|write wrote written yazmaq'.split('|').map(l=>{const p=l.split(' ');return[p[0],p[1],p[2],p.slice(3).join(' ')]});
+let fc={i:0,flip:false,list:[]};
+const voices=lang=>('speechSynthesis' in window)?speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang.slice(0,2))):[];
+function say(text,lang){if(!('speechSynthesis' in window)){A.toast('Bu brauzer mətni səsləndirə bilmir');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=num(val('tkTr'))||0.9;const v=voices(lang)[0];if(v)u.voice=v;speechSynthesis.speak(u)}
+const fcParse=()=>val('tkFc').split('\n').map(l=>l.split(/\s+[-–—=:]\s+|\t/)).filter(p=>p[0]&&p[0].trim()).map(p=>[p[0].trim(),(p[1]||'').trim()]);
+function fcDraw(){fc.list=fcParse();const n=fc.list.length;if(!n){set('tkFco','<p class="mini">Sözləri yazın: hər sətirdə «söz - tərcümə».</p>');return}fc.i=(fc.i+n)%n;const[w,t]=fc.list[fc.i];
+  set('tkFco',`<button type="button" class="fcard ${fc.flip?'fl':''}" data-tkfc="flip" aria-label="Kartı çevir"><span class="ff">${esc(w)}</span><span class="fb">${esc(t||'—')}</span></button><div class="row" style="justify-content:center"><button type="button" class="tarr" data-tkfc="prev" aria-label="Əvvəlki">‹</button><span class="mini">${fc.i+1} / ${n}</span><button type="button" class="tarr" data-tkfc="next" aria-label="Növbəti">›</button><button type="button" class="btn s" data-tkfc="say">🔊 Səsləndir</button><button type="button" class="btn s ghost" data-tkfc="mix">🔀 Qarışdır</button></div>`)}
+const langTools=subj=>{const lang=LANG[subj]||'en-US',vs=voices(lang).length;
+  return card('Tələffüz: mətni səsləndir',`<label class="f">Mətn<textarea id="tkTx" style="min-height:80px" ${subj==='Ərəb dili'?'dir="rtl"':''}>${esc((SAMPLE[subj]||'').split('\n').map(l=>l.split(' - ')[0]).join(', '))}</textarea></label><div class="row start"><label class="f" style="max-width:200px">Sürət<input type="range" id="tkTr" min="0.5" max="1.3" step="0.1" value="0.9"></label><button type="button" class="btn y" data-tksay="${lang}">🔊 Səsləndir</button><button type="button" class="btn s ghost" data-tkstop>⏹</button></div><p class="mini" style="margin:0">${'speechSynthesis' in window?(vs?'Brauzerdə bu dil üçün səs var.':'Bu dil üçün səs cihazınızda olmaya bilər: telefon və ya kompüterin dil parametrlərindən əlavə etmək olar.'):'Bu brauzer səsləndirməni dəstəkləmir.'}</p>`,'🔊')
+  +card('Söz kartları',`<label class="f">Hər sətirdə: söz - tərcümə<textarea id="tkFc" style="min-height:110px" ${subj==='Ərəb dili'?'dir="auto"':''}>${esc(SAMPLE[subj]||SAMPLE['İngilis dili'])}</textarea></label><div id="tkFco" class="fcw" data-lang="${lang}"></div><p class="mini" style="margin:0">Karta toxunun: tərcümə görünür. Siyahını dərsdə ekranda göstərin və ya şagirdlərə göndərin.</p>`,'🃏')
+  +(subj==='İngilis dili'?card('Qaydasız fellər',`<input id="tkIq" placeholder="Axtar: go, getmək…" aria-label="Fel axtar" autocomplete="off"><div class="scroll" style="max-height:340px"><table class="tkt" id="tkIt"><thead><tr><th>V1</th><th>V2</th><th>V3</th><th>Tərcümə</th><th></th></tr></thead><tbody>${IRR.map(r=>`<tr data-q="${esc(r.join(' ').toLowerCase())}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${esc(r[3])}</td><td><button type="button" class="btn s ghost" data-tksay="en-US" data-txt="${esc(r.slice(0,3).join(', '))}" aria-label="Səsləndir">🔊</button></td></tr>`).join('')}</tbody></table></div>`,'📘'):'')};
+
+/* ======================= the tab ======================= */
+const TOOLS={'Riyaziyyat':mathTools,'İnformatika':infoTools,'Fizika':physTools,'Kimya':chemTools,'Biologiya':bioTools,'Coğrafiya':geoTools,'Tarix':histTools,'Ədəbiyyat':litTools,'Azərbaycan dili':azTools,'İngilis dili':()=>langTools('İngilis dili'),'Rus dili':()=>langTools('Rus dili'),'Fransız dili':()=>langTools('Fransız dili'),'Alman dili':()=>langTools('Alman dili'),'Ərəb dili':()=>langTools('Ərəb dili')};
+const DESC={'Riyaziyyat':'Qrafik qurmaq və kvadrat tənliyi addım-addım həll etmək','İnformatika':'Say sistemləri və həqiqilik cədvəli','Fizika':'Düstur həll edən, vahid çevirici, sabitlər','Kimya':'İnteraktiv dövri cədvəl, molyar kütlə, kütlə payı, mol hesabı','Biologiya':'Pennet cədvəli və genetik kod','Coğrafiya':'Miqyas, yerli vaxt, hündürlük, məsafə','Tarix':'Əsr və Roma rəqəmləri, xronologiya xətti','Ədəbiyyat':'Heca vəzni, qafiyə sxemi, heca bölgüsü','Azərbaycan dili':'Heca bölgüsü, sait-samit, ahəng qanunu','İngilis dili':'Tələffüz, söz kartları, qaydasız fellər','Rus dili':'Tələffüz və söz kartları','Fransız dili':'Tələffüz və söz kartları','Alman dili':'Tələffüz və söz kartları','Ərəb dili':'Tələffüz və söz kartları'};
+let cur=null;
+const mySubj=()=>{if(S.role==='muellim'){const t=A.teachers.find(x=>x.n===P.meT())||{};return[t.f,t.f2].filter(Boolean)}if(S.role==='admin'&&P.curH==='muellim'){const t=A.teachers.find(x=>x.n===P.meT())||{};return[t.f,t.f2].filter(Boolean)}const n=P.who();return[...new Set(A.myGroups(n).map(g=>g.subj))]};
+let curFor='';
+const alet=()=>{const mine=mySubj().filter(s=>TOOLS[s]),me=S.role+'|'+(S.role==='sagird'?P.who():P.meT());if(curFor!==me){curFor=me;cur=null}if(!cur||!TOOLS[cur])cur=mine[0]||'Riyaziyyat';const rest=A.SUBJ.filter(s=>!mine.includes(s));
+  return`<h2>Fənn alətləri</h2><p class="mini">Hər fənn üçün dərsdə və sınaq hazırlayanda ən çox lazım olan alətlər. Hamısı brauzerdə işləyir: heç nə göndərilmir.</p>
+  ${chips(mine,rest)}
+  <p class="lock" style="margin:0">${esc(A.SUBJ_IC[cur]||'')} <b>${esc(cur)}</b>: ${esc(DESC[cur]||'')}</p><div id="tk" class="tkw">${TOOLS[cur]()}</div>`};
+/* the subject picker: one row, turned with ‹ › */
+const chips=(mine,rest)=>`<div class="trow tkrow"><button type="button" class="tarr l" data-tscroll="-1" aria-label="Əvvəlki fənlər">‹</button><div class="tlist chipl" id="tkChips" role="tablist" aria-label="Fənn">${[...mine,...rest].map(s=>`<button type="button" role="tab" aria-selected="${s===cur}" class="fchip ${s===cur?'on':''}" data-tks="${esc(s)}">${esc(A.SUBJ_IC[s]||'')} ${esc(s)}${mine.includes(s)?' ★':''}</button>`).join('')}</div><button type="button" class="tarr r" data-tscroll="1" aria-label="Növbəti fənlər">›</button></div>`;
+/* after the tab is drawn: run every tool once so the results show right away */
+function chipArrows(){const el=$('#tkChips');if(!el)return;const max=el.scrollWidth-el.clientWidth-2;el.parentElement.querySelectorAll(':scope>[data-tscroll]').forEach(b=>{b.disabled=+b.dataset.tscroll<0?el.scrollLeft<=2:el.scrollLeft>=max;b.hidden=max<=0})}
+function runAll(keepFc){
+  {const el=$('#tkChips');if(el){const on=el.querySelector('.on');if(on)el.scrollLeft=Math.max(0,on.offsetLeft-el.offsetLeft-40);el.addEventListener('scroll',chipArrows,{passive:true});requestAnimationFrame(chipArrows)}}
+  if($('#tkCv')){plot();quad()}if($('#tkBv')){conv();truth()}if($('#tkPf')){psolve();ucalc()}if($('#tkMf'))molar();if($('#tkG1')){punnett();dna()}
+  if($('#tkSn')){scale();tz();alt();dist()}if($('#tkCy')){century();romanRev();timeline()}if($('#tkPx'))meter();if($('#tkWx'))wordA();if($('#tkFc')){if(!keepFc)fc={i:0,flip:false,list:[]};fcDraw()}
+  if($('#tkEl')&&elSel){$$('.ptg .el').forEach(x=>x.classList.toggle('on',+x.dataset.el===elSel));set('tkEl',elInfo(elSel))}}
+/* the cabinet tab: one copy of the tools at a time, so a lesson panel left in the page is taken away */
+function after(){if(!$('#v-muellim #tk,#v-sagird #tk'))return;const ov=$('#tkOv');if(ov)ov.remove();runAll()}
+const at=(list,after,item)=>{const i=list.findIndex(t=>t[0]===after);list.splice(i<0?list.length:i+1,0,item)};
+at(P.MT,'sinaq',['alet','Fənn alətləri']);P.MF.alet=alet;
+at(P.ST,'netice',['alet','Fənn alətləri']);P.SF.alet=alet;
+['muellim','sagird'].forEach(v=>{const f=P.R[v];P.R[v]=(...a)=>{const r=f(...a);after();return r}});
+const redraw=()=>{const v=P.curH;if(v==='muellim'||v==='sagird')P.R[v]()};
+
+/* inputs: recalculate as you type */
+const ON={tkFx:e=>{e.target.dataset.touched=1;plot()},tkX0:plot,tkX1:plot,tkY0:plot,tkY1:plot,tkQa:quad,tkQb:quad,tkQc:quad,tkBv:conv,tkBb:conv,tkBt:conv,tkLx:truth,tkUv:ucalc,tkUf:ucalc,tkMf:molar,tkMs:molar,tkNm:e=>{const n=$('#tkNn');if(n&&e.target.value)n.value='';mol()},tkNn:e=>{const m=$('#tkNm');if(m&&e.target.value)m.value='';mol()},
+  tkG1:punnett,tkG2:punnett,tkDn:dna,tkSn:scale,tkSm:e=>{const k=$('#tkSk');if(k&&e.target.value)k.value='';scale()},tkSk:e=>{const m=$('#tkSm');if(m&&e.target.value)m.value='';scale()},tkTl1:tz,tkTl2:tz,tkTt:tz,tkAh:alt,tkAt:alt,tkAp:alt,tkD1a:dist,tkD1b:dist,tkD2a:dist,tkD2b:dist,tkCy:century,tkCb:century,tkRr:romanRev,tkTlx:timeline,tkPx:meter,tkWx:wordA,tkFc:()=>{fc.i=0;fc.flip=false;fcDraw()}};
+document.addEventListener('input',e=>{const id=e.target.id;if(!id||!$('#tk'))return;if(ON[id])ON[id](e);else if(e.target.dataset.pv)psolve()});
+document.addEventListener('change',e=>{const id=e.target.id;if(!$('#tk'))return;
+  if(id==='tkPf'){pfI=+e.target.value;set('tkPform',pfForm());psolve();return}
+  if(id==='tkUc'){const c=UNITS[e.target.value];const w=$('#tkUfW');if(w)w.innerHTML=sel('tkUf','Vahid',Object.keys(c.u),c.b);ucalc();return}
+  if(ON[id]&&(e.target.type==='checkbox'||e.target.tagName==='SELECT'||e.target.type==='time'))ON[id](e)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tks],[data-el],[data-tkadd],[data-tkins],[data-tksay],[data-tkstop],[data-tkfc]');if(!b||!b.closest('#v-muellim,#v-sagird,.view'))return;const d=b.dataset;
+  if(d.tks!=null){cur=d.tks;fc={i:0,flip:false,list:[]};if(b.closest('#tkOv')){TS.s=cur;drawOv()}else redraw();return}
+  if(d.el){elSel=+d.el;$$('.ptg .el').forEach(x=>x.classList.toggle('on',+x.dataset.el===elSel));set('tkEl',elInfo(elSel));return}
+  if(d.tkadd){const f=$('#tkMf');if(f){f.value=(f.value||'')+d.tkadd;molar();f.focus()}return}
+  if(d.tkins){const f=document.getElementById(d.for);if(f){const s=f.selectionStart??f.value.length;f.value=f.value.slice(0,s)+d.tkins+f.value.slice(f.selectionEnd??s);f.focus();f.selectionStart=f.selectionEnd=s+d.tkins.length;truth()}return}
+  if(d.tksay){say(d.txt||val('tkTx'),d.tksay);return}
+  if(d.tkstop!=null){if('speechSynthesis' in window)speechSynthesis.cancel();return}
+  if(d.tkfc){const n=fc.list.length;if(!n)return;if(d.tkfc==='flip')fc.flip=!fc.flip;else if(d.tkfc==='next'){fc.i++;fc.flip=false}else if(d.tkfc==='prev'){fc.i--;fc.flip=false}else if(d.tkfc==='mix'){const t=$('#tkFc');const l=t.value.split('\n').filter(x=>x.trim());for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}t.value=l.join('\n');fc.i=0;fc.flip=false}
+    else if(d.tkfc==='say'){const w=$('#tkFco');say(fc.list[fc.i][0],w?w.dataset.lang:'en-US');return}fcDraw()}});
+document.addEventListener('input',e=>{if(e.target.id!=='tkIq')return;const q=e.target.value.trim().toLowerCase();$$('#tkIt tbody tr').forEach(tr=>tr.hidden=!!q&&!tr.dataset.q.includes(q))});
+addEventListener('resize',()=>{if($('#tkCv'))plot();chipArrows()});
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+
+/* ======================= in the live lesson ======================= */
+/* The teacher opens the tools over the board with «🧰 Fənn alətləri» and picks the subject.
+   Every change (typed values, chosen element, card turned) goes to the students' screens. */
+let TS={on:false,s:null},tsKey='',stuHide=false,sendT=0,lastSt=null;
+const inLesson=()=>P.curH==='ders'||P.curH==='ders-sagird';
+const host=()=>P.curH==='ders';
+const roomKey=()=>{const R=P.RM;return R?R.g+'|'+R.start:''};
+const lessonSubj=()=>{const R=P.RM;if(!R)return[];const g=A.groups.find(x=>x.id===R.g),t=A.teachers.find(x=>x.n===R.teacher)||{};return[...new Set([g&&g.subj,t.f,t.f2].filter(s=>s&&TOOLS[s]))]};
+function vals(){const o={};$$('#tkOv #tk input[id],#tkOv #tk select[id],#tkOv #tk textarea[id]').forEach(e=>{o[e.id]=e.type==='checkbox'?e.checked:String(e.value).slice(0,4000)});return o}
+A.toolState=()=>TS.on?{on:true,s:TS.s,v:$('#tkOv')?vals():(lastSt&&lastSt.v)||{},pf:pfI,el:elSel,fc:{i:fc.i,flip:fc.flip}}:{on:false};
+function push(){if(!host())return;clearTimeout(sendT);sendT=setTimeout(()=>{lastSt=A.toolState();P.LV('tool',{t:lastSt})},120)}
+function drawOv(st){const bw=$('#bw');if(!bw||!inLesson())return;let ov=$('#tkOv');
+  if(!TS.on||(!host()&&stuHide)){if(ov)ov.remove();$('#bTools')&&$('#bTools').classList.remove('on');return}
+  $$('#tk').forEach(x=>{if(!x.closest('#tkOv'))x.remove()});
+  const mine=lessonSubj(),rest=A.SUBJ.filter(s=>!mine.includes(s));cur=TS.s&&TOOLS[TS.s]?TS.s:(mine[0]||'Riyaziyyat');TS.s=cur;
+  if(st&&st.pf!=null&&PF[+st.pf])pfI=+st.pf;
+  if(!ov){ov=document.createElement('div');ov.id='tkOv';ov.className='qzov tkov';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Fənn alətləri');bw.append(ov)}
+  const y=ov.scrollTop;
+  ov.innerHTML=`<div class="qh"><b>🧰 ${esc(A.SUBJ_IC[cur]||'')} ${esc(cur)}</b><span class="mini">${host()?'Şagirdlər bunu öz ekranlarında canlı görür':'Müəllim göstərir · siz də yoxlaya bilərsiniz'}</span><button type="button" class="btn s ghost" data-tkclose>${host()?'✕ Bağla (hamı üçün)':'✕ Gizlət'}</button></div>
+   <div class="tkovb">${host()?chips(mine,rest):''}<div id="tk" class="tkw">${TOOLS[cur]()}</div></div><div></div>`;
+  if(st&&st.v){const v=st.v;
+    if(v.tkUc&&UNITS[v.tkUc]){const u=$('#tkUc');if(u)u.value=v.tkUc;const w=$('#tkUfW');if(w)w.innerHTML=sel('tkUf','Vahid',Object.keys(UNITS[v.tkUc].u),UNITS[v.tkUc].b)}
+    for(const id in v){const e=document.getElementById(id);if(!e||!e.closest('#tkOv'))continue;if(e.type==='checkbox')e.checked=!!v[id];else e.value=v[id]}
+    if(v.tkFx&&$('#tkFx'))$('#tkFx').dataset.touched=1;
+    elSel=+st.el||null;if(st.fc){fc.i=+st.fc.i||0;fc.flip=!!st.fc.flip}
+    const q=String(v.tkIq||'').trim().toLowerCase();if(q)$$('#tkIt tbody tr').forEach(tr=>tr.hidden=!tr.dataset.q.includes(q))}
+  runAll(!!(st&&st.fc));ov.scrollTop=y;$('#bTools')&&$('#bTools').classList.add('on')}
+A.toolRecv=t=>{if(!t)return;tsKey=roomKey();const was=TS.s,wasOn=TS.on;TS={on:!!t.on,s:t.s||null};if(t.s!==was||!wasOn)stuHide=false;lastSt=t;drawOv(t)};
+A.bus.on('lesson',m=>{const R=P.RM;if(!R||m.g!==R.g)return;if(m.k==='tool'&&!host())A.toolRecv(m.t)});
+/* the lesson page is drawn again (pen, rename…) or a new lesson starts */
+{const dR=P.R.ders;P.R.ders=(...a)=>{const r=dR(...a);if(!inLesson())return r;const k=roomKey();
+  if(k!==tsKey){tsKey=k;TS={on:false,s:null};stuHide=false;lastSt=null;const o=$('#tkOv');if(o)o.remove()}
+  if(TS.on&&!$('#tkOv'))drawOv(lastSt);return r}}
+document.addEventListener('click',e=>{const b=e.target.closest('#bTools,[data-tkclose]');if(!b)return;
+  if(b.id==='bTools'){if(!host())return;TS.on=!TS.on;if(TS.on&&!TS.s)TS.s=lessonSubj()[0]||'Riyaziyyat';drawOv(TS.on?lastSt&&lastSt.s===TS.s?lastSt:null:null);push();
+    if(TS.on)P.sys&&P.sys('Müəllim fənn alətlərini ekrana gətirdi: '+TS.s);return}
+  if(host()){TS.on=false;drawOv();push()}else{stuHide=true;drawOv()}});
+/* the teacher's changes go out after the tool has redrawn itself */
+/* capture: the button is still in the page here; push() reads the state after the tool redraws */
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(host()&&e.target.closest('#tkOv'))push()},true));
+document.addEventListener('click',e=>{if(host()&&e.target.closest('#tkOv [data-tks],#tkOv [data-el],#tkOv [data-tkfc],#tkOv [data-tkins],#tkOv [data-tkadd]'))push()},true);
+{const v=P.curH;if(v==='muellim'||v==='sagird')P.R[v]()}
 })();
 
 </script>
