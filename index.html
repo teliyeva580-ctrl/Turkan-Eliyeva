@@ -1247,7 +1247,13 @@ A.ask=(title,text,yes,fn,danger)=>{const c=A.dlg(`<h3>${A.esc(title)}</h3><p>${t
 A.info=(title,html)=>A.dlg(`<h3>${A.esc(title)}</h3>${html}<div class="row end"><button class="btn y" data-x>Bağla</button></div>`);
 /* images as data: URLs; audio/video as blob: URLs (the page only allows those) */
 A.readFile=(f,cb,keep)=>{if(!f)return;if(/^(audio|video)\//.test(f.type)&&!(keep&&f.size<6e6)){cb(URL.createObjectURL(f));return}
-  const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)};
+  const done=v=>{cb(v);if(A.save)A.save()};
+  /* photos: shrink to at most 1024px so they upload quickly and fit in the shared database */
+  if(/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type)&&f.size>150000){const u=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{try{const k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);done(c.toDataURL('image/jpeg',.82))}catch(e){URL.revokeObjectURL(u);plain()}};
+    im.onerror=()=>{URL.revokeObjectURL(u);plain()};im.src=u;return}
+  function plain(){const r=new FileReader();r.onload=()=>done(r.result);r.readAsDataURL(f)}plain()};
 A.fr=(a,b)=>`<span class="frac"><span class="nu">${a}</span><span class="de">${b}</span></span>`;
 A.sq=a=>`<span class="sqrt"><span class="rad">${a}</span></span>`;
 
@@ -1367,7 +1373,7 @@ A.recs=[
  {id:'r1',g:'11-A',d:'23.11',wd:'B.e.',t:'Kəsrlər üzərində əməllər',m:57,aj:'15:31'},
  {id:'r0',g:'11-B',d:'02.12',wd:'Çər',t:'Loqarifmik tənliklər',m:60,aj:null}];
 /* attendance: join time of a student in a recording; late over 20 minutes counts as absent */
-A.join=(r,n)=>{if(n==='Aysel Həsənova')return r.aj;const h=A.hash(r.id+n)%10;if(h===0)return null;const m=[0,0,0,1,2,3,5,8,12,26][h];const st=(A.grp(r.g)||{time:'15:00'}).time.split(':').map(Number);const tot=st[0]*60+st[1]-3+m;return A.p2((tot/60)|0)+':'+A.p2(tot%60)};
+A.join=(r,n)=>{if(r.jn)return r.jn[n]||null;if(n==='Aysel Həsənova')return r.aj;const h=A.hash(r.id+n)%10;if(h===0)return null;const m=[0,0,0,1,2,3,5,8,12,26][h];const st=(A.grp(r.g)||{time:'15:00'}).time.split(':').map(Number);const tot=st[0]*60+st[1]-3+m;return A.p2((tot/60)|0)+':'+A.p2(tot%60)};
 A.att=(r,n)=>{const j=A.join(r,n);if(!j)return{t:'Qayıb (gəlməyib)',c:'r',a:false};const st=(A.grp(r.g)||{time:'15:00'}).time.split(':').map(Number),[h,m]=j.split(':').map(Number),late=h*60+m-(st[0]*60+st[1]);
   if(late>20)return{t:`Qayıb (${late} dəq gecikib)`,c:'r',a:false,j};if(late>0)return{t:`Gecikib ${late} dəq`,c:'y',a:true,j};return{t:'İştirak edib',c:'g',a:true,j}};
 A.stuStats=n=>{const rs=A.recs.filter(r=>A.myGroups(n).some(g=>g.id===r.g));const a=rs.filter(r=>A.att(r,n).a).length;return{att:rs.length?Math.round(a*100/rs.length):100,score:60+A.hash(n)%40}};
@@ -1496,7 +1502,7 @@ const room={on(ev,fn){if(!roomSubs.has(ev))roomSubs.set(ev,[]);roomSubs.get(ev).
   async emit(ev,payload){send({topic:TOPIC,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:ev,payload}})}};
 
 /* only use the server once it answers; otherwise the site keeps working on this device alone */
-const ready=rest('docs?select=path&limit=1').then(()=>{connect();return true}).catch(()=>{console.warn('Supabase əlçatan deyil: sayt yalnız bu cihazda işləyir');return false});
+const ready=rest('docs?select=updated_at&order=updated_at.desc&limit=1').then(r=>{since=(r&&r[0]&&r[0].updated_at)||'1970-01-01T00:00:00Z';connect();return true}).catch(()=>{console.warn('Supabase əlçatan deyil: sayt yalnız bu cihazda işləyir');return false});
 window.claude={use:async n=>(await ready)?(n==='db'?db:n==='room'?room:null):null};
 })();
 </script>
@@ -2549,7 +2555,7 @@ A.bus.on('lesson',(m,from)=>{
   if(!RM||m.g!==RM.g)return;const host=isHost();
   switch(m.k){
    case 'hello':if(host){const late=Math.max(0,Math.round((Date.now()-RM.start)/60000));let p=RM.ppl.find(x=>x.n===m.n);
-      if(p)Object.assign(p,{j:late,late,out:false,real:true,cam:false});else RM.ppl.push(p={n:m.n,late,j:late,cam:false,mic:false,hand:false,out:false,real:true,invited:true});
+      if(p)Object.assign(p,{j:p.j!=null?p.j:late,late:p.late!=null?p.late:late,at:p.at||Date.now(),out:false,real:true,cam:false});else RM.ppl.push(p={n:m.n,late,j:late,at:Date.now(),cam:false,mic:false,hand:false,out:false,real:true,invited:true});
       sys(m.n+' dərsə qoşuldu');ppl();cams();sendState()}break;
    case 'bye':if(host){const p=RM.ppl.find(x=>x.n===m.n);if(p){p.real=false;sys(m.n+' dərsdən çıxdı');ppl()}}break;
    case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,rec:r.rec!==false,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);if(A.toolRecv)A.toolRecv(m.tool);R.ders();A.toast('Müəllimin canlı dərsinə qoşuldunuz')}break;
@@ -2561,7 +2567,7 @@ A.bus.on('lesson',(m,from)=>{
    case 'kick':if(!host&&m.n===S.user){RM=null;A.B.reset();go('sagird');A.info('Dərsdən çıxarıldınız','<p>Müəllim sizi bu dərsdən çıxardı.</p>')}break;
    case 'end':if(!host){const el=A.lessons.find(x=>x.g===d.g);if(el)el.st='Bitib';RM=null;A.B.reset();go('sagird');A.info('Dərs bitdi','<p>Müəllim dərsi bitirdi. Dərsin yazısı «Dərslərim və yazılar» bölməsindədir.</p>')}break}});
 function startLesson(gid,student){const g=A.grp(gid);if(!g)return;S.group=gid;
-  if(!RM||RM.g!==gid){A.B.reset();const ppl=g.s.map((n,i)=>{const h=A.hash(n+gid)%6,late=[0,0,2,6,25,null][h];return{n,late,j:late==null?null:late,cam:h%3!==2,mic:false,hand:false,out:false}});
+  if(!RM||RM.g!==gid){A.B.reset();const ppl=g.s.map(n=>({n,late:null,j:null,cam:false,mic:false,hand:false,out:false}));
     RM={g:gid,name:g.id+' '+g.subj,start:Date.now(),dur:+g.dur||60,spen:false,rec:true,segs:[[0,null]],chat:[{id:mid(),w:'Sistem',x:'Dərs başladı. Yazı aparılır: müəllim istədiyi vaxt dayandırıb yenidən başlada bilər.',t:A.hm(new Date()),ts:Date.now(),sys:1}],notes:[],ppl,teacher:g.t};
     if(!student){const l=A.lessons.find(x=>x.g===gid);if(l)l.st='Canlı';else A.lessons.push({t:A.hm(new Date()),g:gid,st:'Canlı'})}}
   go(student?'ders-sagird':'ders');
@@ -2635,11 +2641,11 @@ $('#noteF').onsubmit=e=>{e.preventDefault();const x=$('#noteIn').value.trim();if
 function ppl(){const stu=curH==='ders-sagird',lt=p=>p.out?tg('Çıxarılıb'):p.j==null||(anyReal()&&!p.real&&!RM.remote)?tg('Gəlməyib','r'):p.late>20?tg(`Qayıb · ${p.late} dəq gecikib`,'r'):p.late>0?tg(`Gecikib ${p.late} dəq`,'y'):tg('Vaxtında','g');
   $('#plist').innerHTML=`<li><span>${esc(RM.teacher)}</span>${tg('Müəllim','y')}</li>`+RM.ppl.map((p,i)=>`<li><span>${p.hand?'✋ ':''}${esc(p.n)}${p.invited?' <span class="mini">(dəvətli)</span>':''}</span><span class="pr">${lt(p)}${!stu&&!p.out&&p.j!=null?`<button class="btn s ghost" data-pkick="${i}">Çıxar</button>`:''}</span></li>`).join('')+A.ADMINS.map(a=>`<li><span>${esc(a)}</span>${tg('Admin · daxil ola bilər')}</li>`).join('');
   const inv=A.stus.filter(s=>!RM.ppl.some(p=>p.n===s.n));$('#invSel').innerHTML=inv.map(s=>`<option>${esc(s.n)}</option>`).join('')||'<option value="">Hamı dəvətlidir</option>'}
-$('#invF').onsubmit=e=>{e.preventDefault();const n=$('#invSel').value;if(!n)return;RM.ppl.push({n,late:0,j:0,cam:true,mic:false,invited:true});sys(n+' dərsə dəvət olundu');ppl();cams()};
+$('#invF').onsubmit=e=>{e.preventDefault();const n=$('#invSel').value;if(!n)return;RM.ppl.push({n,late:null,j:null,cam:false,mic:false,invited:true});sys(n+' dərsə dəvət olundu');ppl();cams()};
 $('#bEnd').onclick=()=>{const cut0=recCut(),has=cut0.total>=1000;
   const c=A.dlg(`<h3>Dərsi bitir</h3><form id="endF" style="display:grid;gap:12px"><label>Bu dərsin mövzusu<input id="endT" required placeholder="Məs.: Kvadrat tənliklər, 3-cü hissə"></label><p class="mini" style="margin:0">${has?`Yazılan hissə (${Math.max(1,Math.round(cut0.total/60000))} dəq), lövhə, qeydlər və çat qrupun bütün şagirdlərinin kabinetinə düşəcək. Yazı dayandırılan hissələr yazıya düşmür.`:'Bu dərsdə yazı aparılmayıb: dərs yazısı saxlanmayacaq. Yazmaq istəyirsinizsə, «Davam et» basıb «⏺ Yazını başlat» düyməsindən istifadə edin.'}</p><div class="row end"><button type="button" class="btn ghost" data-x>Davam et</button><button class="btn r">${has?'Bitir və yadda saxla':'Yazısız bitir'}</button></div></form>`);
   c.querySelector('#endF').onsubmit=e=>{e.preventDefault();const d=new Date(),cut=recCut(),mins=Math.max(1,Math.round(cut.total/60000));
-    if(cut.total>=1000)A.recs.unshift({id:'r'+Date.now(),g:RM.g,d:A.today(),wd:A.WD[d.getDay()],t:c.querySelector('#endT').value.trim(),m:mins,aj:A.hm(new Date(RM.start)),ops:cut.ops,dur:Math.max(3000,cut.total),notes:RM.notes.slice(),chat:cut.chat,live:1});
+    if(cut.total>=1000)A.recs.unshift({id:'r'+Date.now(),g:RM.g,d:A.today(),wd:A.WD[d.getDay()],t:c.querySelector('#endT').value.trim(),m:mins,aj:A.hm(new Date(RM.start)),ops:cut.ops,dur:Math.max(3000,cut.total),notes:RM.notes.slice(),chat:cut.chat,live:1,jn:Object.fromEntries(RM.ppl.filter(p=>p.at&&!p.out).map(p=>[p.n,A.hm(new Date(p.at))]))});
     const saved=cut.total>=1000,l=A.lessons.find(x=>x.g===RM.g);if(l)l.st='Bitib';LV('end');stopMedia();RM=null;A.B.onRec=null;A.close();A.toast(saved?'Dərs yadda saxlanıldı: şagird kabinetlərində görünür':'Dərs bitdi. Yazı aparılmadığı üçün dərs yazısı saxlanmadı.');const v=cabOf(S.role);S.tab[v]='yazi';go(v)}};
 $$('.stabs button').forEach(b=>b.onclick=()=>{$$('.stabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.side2 .sp').forEach(p=>p.classList.toggle('on',p.id==='sp-'+b.dataset.sp))});
 $('#emo').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||!RM)return;const em=b.dataset.e;flyEmo(em,S.user);LV('emo',{em,n:S.user});
