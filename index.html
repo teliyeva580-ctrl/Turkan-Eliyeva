@@ -1540,6 +1540,9 @@ function liveIn(d){if(!d||d.from===TABID||!Array.isArray(d.m)||Date.now()-(d.at|
 /* ---- the interface ---- */
 const up=rows=>rest('docs?on_conflict=path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
 const SB={tab:TABID,onRow:f=>rowSubs.push(f),upsert:up,
+  /* call one of the project's Edge Functions (secrets stay on the server) */
+  fn:(name,body)=>fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+    .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||(r.status===404?'funksiya tapılmadı':'xəta '+r.status));e.status=r.status;throw e}return j}),
   live:()=>!!joined[T_DB],
   async loadColl(coll){const out=[];for(let off=0;;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=eq.'+enc(coll)+'&order=path.asc&limit=1000&offset='+off);
       (rows||[]).forEach(r=>{seenAt(r.updated_at);got.set(r.path,r.updated_at);out.push(r)});if(!rows||rows.length<1000)break}return out},
@@ -4985,6 +4988,46 @@ const gorunus=()=>{const cur=(A.cfg&&A.cfg.theme)||'auto';return`<h2>Görünüş
   <div class="card"><div class="thopts">${THEMES.map(([k,n])=>`<label><input type="radio" name="thm" value="${k}" ${cur===k?'checked':''}> ${n}</label>`).join('')}</div><p class="mini" style="margin:10px 0 0">İndi göstərilən: <b>${esc((THEMES.find(x=>x[0]===curTheme())||['','Tema yoxdur'])[1])}</b></p></div>`};
 addTab(P.AT,'xeber',['gorunus','Görünüş (temalar)'],P.AF,gorunus);
 document.addEventListener('change',e=>{if(e.target.name!=='thm'||S.role!=='admin')return;A.cfg={...(A.cfg||{}),theme:e.target.value};A.logA(`${S.user}: sayt teması dəyişdi: ${e.target.value}`);A.save();applyTheme();rer();A.toast('Tema saxlanıldı')});
+})();
+</script>
+
+<style>
+/* live lesson video (JaaS) */
+.jaas{height:250px;display:flex;flex-direction:column;border-bottom:1px solid var(--line);background:#000}
+.jaas[hidden]{display:none}
+.jaas .jbar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;background:#0c1814;color:var(--mut)}
+.jaas .jbar,.jaas .jfr{width:100%;box-sizing:border-box;align-self:stretch}.jaas .jfr{flex:1;min-height:0}.jaas iframe{border:0;display:block;width:100%;height:100%}
+.jaas.big{position:fixed;right:16px;bottom:16px;width:min(960px,94vw);height:min(600px,72vh);z-index:49;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -10px rgba(0,0,0,.7)}
+body.jon #cams,body.jon #bCam,body.jon #bMic,body.jon #bShare{display:none}
+@media(max-width:900px){.jaas{height:220px}}
+</style>
+<script>
+/* jaas.js: real camera, voice and screen sharing in the live lesson through JaaS (8x8 Jitsi).
+   The token comes from the Supabase Edge Function «jaas-token»; the private key stays in Supabase Secrets. */
+(()=>{'use strict';
+const A=window.A,S=A.S,P=A.app,$=A.$;
+let api=null,cur=null,loading=null,fails=0;
+const box=()=>{let b=document.getElementById('jaas');if(!b){const cams=document.getElementById('cams');if(!cams)return null;b=document.createElement('div');b.id='jaas';b.className='jaas';b.hidden=true;
+  b.innerHTML='<div class="jbar"><span id="jSt" role="status">📹 Video qoşulur…</span><span><button type="button" class="btn s ghost" id="jRe" hidden>↻ Yenidən</button> <button type="button" class="btn s ghost" id="jBig">⛶ Böyüt</button></span></div><div class="jfr" id="jFr"></div>';cams.parentNode.insertBefore(b,cams)}return b};
+const st=x=>{const s=document.getElementById('jSt');if(s)s.textContent=x};
+const loadApi=appId=>loading||(loading=new Promise((ok,no)=>{if(window.JitsiMeetExternalAPI)return ok();const s=document.createElement('script');s.src=`https://8x8.vc/${encodeURIComponent(appId)}/external_api.js`;s.async=true;s.onload=ok;s.onerror=()=>{loading=null;no(new Error('video kitabxanası yüklənmədi'))};document.head.appendChild(s)}));
+const gidNow=()=>{const RM=P.RM;return(RM&&RM.g)||S.group||null};
+async function start(){const gid=gidNow();if(!gid||!S.user||!window.SB||!window.SB.fn)return;if(cur===gid)return;stop();cur=gid;const b=box();if(!b)return;b.hidden=false;st('📹 Video qoşulur…');$('#jRe').hidden=true;
+  try{const t=await window.SB.fn('jaas-token',{group:gid,name:S.user});if(cur!==gid)return;await loadApi(t.appId);if(cur!==gid)return;
+    document.body.classList.add('jon');
+    api=new window.JitsiMeetExternalAPI('8x8.vc',{roomName:`${t.appId}/${t.room}`,jwt:t.jwt,parentNode:document.getElementById('jFr'),width:'100%',height:'100%',
+      configOverwrite:{prejoinPageEnabled:false,prejoinConfig:{enabled:false},startWithAudioMuted:!t.moderator,startWithVideoMuted:!t.moderator,disableDeepLinking:true,disableInviteFunctions:true,hideConferenceSubject:true,
+        toolbarButtons:['microphone','camera','desktop','raisehand','tileview','fullscreen','settings','hangup']},
+      interfaceConfigOverwrite:{SHOW_JITSI_WATERMARK:false,MOBILE_APP_PROMO:false},userInfo:{displayName:S.user}});
+    api.addListener('videoConferenceJoined',()=>{fails=0;st(t.moderator?'📹 Video: siz dərsin aparıcısısınız':'📹 Video qoşuldu')});
+    api.addListener('readyToClose',()=>{st('📹 Videodan çıxdınız');document.body.classList.remove('jon');$('#jRe').hidden=false;try{api.dispose()}catch(e){}api=null})}
+  catch(e){fails++;document.body.classList.remove('jon');st('📹 Video qoşulmadı: '+(e.message||e)+(e.status===404?' (Edge Function hələ yaradılmayıb)':''));const r=$('#jRe');if(r)r.hidden=false;if(cur===gid)cur='x:'+gid}}
+function stop(){if(api){try{api.dispose()}catch(e){}api=null}cur=null;loading=loading&&window.JitsiMeetExternalAPI?loading:null;const b=document.getElementById('jaas');if(b){b.hidden=true;b.classList.remove('big');const f=document.getElementById('jFr');if(f)f.innerHTML='';const g=document.getElementById('jBig');if(g)g.textContent='⛶ Böyüt'}document.body.classList.remove('jon')}
+/* follow the lesson room: inside it the video joins, outside it leaves */
+const check=()=>{const inRoom=document.body.dataset.view==='ders'&&!!gidNow()&&!!S.role;if(inRoom){if(!cur)start()}else if(api||cur)stop()};
+addEventListener('hashchange',()=>setTimeout(check,300));setInterval(check,1500);addEventListener('pagehide',stop);
+document.addEventListener('click',e=>{if(e.target.closest('#jBig')){const b=document.getElementById('jaas');b.classList.toggle('big');e.target.closest('#jBig').textContent=b.classList.contains('big')?'⤡ Kiçilt':'⛶ Böyüt';return}
+  if(e.target.closest('#jRe')){cur=null;start()}});
 })();
 </script>
 
