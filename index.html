@@ -1057,6 +1057,7 @@ label.sw input[type=checkbox],label.sw input[type=radio]{flex:none}
 .instb[hidden]{display:none}.instb span{flex:1 1 220px;font-size:14px;font-weight:600}
 @media(display-mode:standalone){.hdr{padding-top:env(safe-area-inset-top)}}
 
+#syncSt{position:fixed;left:12px;bottom:12px;z-index:60;font:600 12px Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(20,30,28,.92);color:#cfe;box-shadow:0 2px 10px rgba(0,0,0,.3);transition:opacity .4s;pointer-events:none}#syncSt.off,#syncSt.gone{opacity:0}#syncSt.err{background:#5a1d1d;color:#fff}#syncSt.busy{color:#ffe7a0}
 </style>
 </head>
 <body>
@@ -1324,6 +1325,9 @@ A.groups=[
  {id:'Fizika-1',subj:'Fizika',t:'Tural İsmayılov',days:'Cüm',time:'10:00',fee:55,s:['Orxan Musayev']}];
 A.grp=id=>A.groups.find(g=>g.id===id);
 A.myGroups=n=>A.groups.filter(g=>g.s.includes(n));
+/* a lesson counts as live only from the moment the teacher opens it until it ends (or its time runs out) */
+A.isLive=l=>!!l&&l.st==='Canlı'&&!!l.ls&&Date.now()-l.ls<((+l.dur||90)+30)*60000;
+A.lst=l=>A.isLive(l)?'Canlı':l&&l.st==='Canlı'?'Gözləyir':l?l.st:'';
 A.lessons=[{t:'10:00',g:'Fizika-1',st:'Bitib'},{t:'12:30',g:'İngilis-2',st:'Bitib'},{t:'15:00',g:'11-A',st:'Canlı'},{t:'17:00',g:'10-B',st:'Gözləyir'},{t:'19:00',g:'11-B',st:'Gözləyir'}];
 /* books and PDF materials are sold only as electronic copies (PDF); the file opens in the buyer's cabinet after the admin approves the payment */
 A.books=[
@@ -1429,6 +1433,18 @@ A.teachers.forEach(t=>A.pw[A.pwKey('muellim',t.n)]=A.pwHash('123456'));
 A.ADMINS.forEach(n=>A.pw[A.pwKey('admin',n)]=A.pwHash('123456'));
 A.tapps.forEach(t=>t.pwh=A.pwHash('123456'));
 A.journal=[{t:'04.12, 13:20',x:'Fidan Cəfərova Leyla Məmmədovaya kurs sorğusu göndərdi (Blok hazırlığı, Riyaziyyat)'},{t:'03.12, 20:15',x:'Samir Babayev müəllim kimi müraciət etdi (Kimya)'},{t:'03.12, 18:42',x:'Fidan Cəfərova şagird kimi qeydiyyatdan keçdi'}];
+/* sample people removed: only the two admins and one student stay */
+A.KEEP=['Türkan Əliyeva','Əsma Abbasova','Aysel Həsənova'];
+A.FAKE=[...new Set([...A.teachers.map(t=>t.n),...A.stus.map(s=>s.n),...A.tapps.map(t=>t.n),...A.regs.map(r=>r.ad),...A.creqs.map(c=>c.s)])].filter(n=>n&&!A.KEEP.includes(n));
+A.prune=()=>{const F=A.FAKE,has=s=>F.some(n=>s.includes(n)),js=x=>JSON.stringify(x)||'',owner='Türkan Əliyeva';let ch=false;const set=(k,v)=>{if(js(v)!==js(A[k])){A[k]=v;ch=true}};
+  const RG=new Set();set('groups',(A.groups||[]).map(g=>{if(!F.includes(g.t))return{...g,s:(g.s||[]).filter(n=>!F.includes(n))};if((g.s||[]).some(n=>A.KEEP.includes(n)))return{...g,t:owner,s:g.s.filter(n=>!F.includes(n))};RG.add(g.id);return null}).filter(Boolean));
+  set('teachers',(A.teachers||[]).filter(t=>!F.includes(t.n)));set('stus',(A.stus||[]).filter(s=>!F.includes(s.n)));
+  const CONTENT=['tests','quizzes','books','news','ach','mats','hw'];
+  for(const k of A.KEYS){const v=A[k];if(k==='dms'||k==='groups'||k==='teachers'||k==='stus')continue;
+    if(Array.isArray(v)){if(CONTENT.includes(k))set(k,v.filter(x=>!(x&&RG.has(x.g))).map(x=>x&&typeof x==='object'&&(F.includes(x.by)||F.includes(x.t))?{...x,...(F.includes(x.by)?{by:owner}:{}),...(F.includes(x.t)?{t:owner}:{})}:x));
+      else set(k,v.filter(x=>!(x&&typeof x==='object'&&RG.has(x.g))&&!has(js(x))))}
+    else if(v&&typeof v==='object'){const o={};for(const p in v)if(!has(p))o[p]=v[p];set(k,o)}}
+  if(ch&&A.ensureAdminT)A.ensureAdminT();return ch};
 /* quizzes a teacher runs during a live lesson; each question has one right option */
 A.quizzes=[{id:'q1',n:'Kvadrat tənliklər: 5 dəqiqəlik quiz',by:'Leyla Məmmədova',subj:'Riyaziyyat',sec:40,items:[
  {q:'x<sup>2</sup> − 5x + 6 = 0 tənliyinin kökləri hansılardır?',fig:null,img:null,o:['−2 və −3','2 və 3','1 və 6','−1 və 6','3 və 5'],c:1},
@@ -1457,53 +1473,94 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 </script>
 <script>
-/* supabase.js: connects the site to the shared Supabase database, so every device sees the same data and live lessons.
-   It gives net.js the same db (doc / collection) and room (on / emit) that it already knows how to use. */
+/* supabase.js: the link to the shared Supabase database.
+   - window.SB: rows of the «docs» table (load, save in batches, hear every change: live socket + a polling safety net).
+   - window.claude.use('db' | 'room'): the doc/collection and live-room interface the rest of the site uses. */
 (()=>{'use strict';
 const SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co',SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
 if(window.claude&&window.claude.use)return;
+const TABID=Math.random().toString(36).slice(2,10);
 const H={apikey:SB_KEY,'Content-Type':'application/json'};
-const rest=(q,o={})=>fetch(SB_URL+'/rest/v1/'+q,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{if(!r.ok){const e=new Error('db '+r.status);e.status=r.status;throw e}return r.status===204||r.status===201?null:r.json()});
-const collOf=p=>p.split('/')[0],idOf=p=>p.slice(p.indexOf('/')+1);
+const rest=(q,o={})=>fetch(SB_URL+'/rest/v1/'+q,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{const t=await r.text().catch(()=>'');
+  if(!r.ok){const e=new Error('db '+r.status+' '+t.slice(0,200));e.status=r.status;throw e}return t?JSON.parse(t):null});
+const enc=encodeURIComponent,collOf=p=>p.split('/')[0],idOf=p=>p.slice(p.indexOf('/')+1);
 const snap=(row,path)=>({exists:!!row,id:idOf(path),data:()=>row?row.data:undefined,metadata:{fromCache:false}});
 
-/* ---- realtime socket (Phoenix protocol): database changes + live-lesson broadcast ---- */
-let ws=null,ref=0,joined=false,hb=0,retry=0;const outbox=[],docSubs=new Map(),collSubs=new Map(),roomSubs=new Map();
-const TOPIC='realtime:osa-live';
-function send(o){if(ws&&ws.readyState===1&&(joined||o.event==='phx_join'||o.topic==='phoenix'))ws.send(JSON.stringify(o));else if(o.event==='broadcast')outbox.push(o)}
-function onRow(row){if(!row||!row.path)return;const p=row.path;(docSubs.get(p)||[]).forEach(f=>{try{f(snap(row,p))}catch(e){}});
-  const c=row.coll;if(collSubs.has(c))collSubs.get(c).forEach(s=>{s.rows.set(p,row);s.fire()});seenAt(row.updated_at)}
-function connect(){try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0')}catch(e){return}
-  ws.onopen=()=>{retry=0;send({topic:TOPIC,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs'}]}}});
+/* every row change, from the socket or from polling, passes through here once */
+const rowSubs=[],docSubs=new Map(),collSubs=new Map(),roomSubs=new Map(),got=new Map();
+let since=null;const seenAt=t=>{if(t&&(!since||t>since))since=t};
+function onRow(row){if(!row||!row.path||row.data==null)return;seenAt(row.updated_at);
+  if(row.updated_at&&got.get(row.path)===row.updated_at)return;got.set(row.path,row.updated_at);
+  if(row.coll==='osalive'){liveIn(row.data);return}
+  rowSubs.forEach(f=>{try{f(row)}catch(e){console.error(e)}});
+  (docSubs.get(row.path)||[]).forEach(f=>{try{f(snap(row,row.path))}catch(e){}});
+  if(collSubs.has(row.coll))collSubs.get(row.coll).forEach(s=>{s.rows.set(row.path,row);s.fire()})}
+
+/* ---- live socket: one channel for the live lesson, one for database changes ---- */
+const T_LIVE='realtime:osa-live',T_DB='realtime:osa-db';
+let ws=null,ref=0,hb=0,retry=0;const joined={},outbox=[];
+function send(o){if(ws&&ws.readyState===1&&(o.topic==='phoenix'||o.event==='phx_join'||joined[o.topic])){ws.send(JSON.stringify(o));return true}
+  if(o.event==='broadcast'){outbox.push(o);if(outbox.length>300)outbox.shift()}return false}
+function connect(){try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+enc(SB_KEY)+'&vsn=1.0.0')}catch(e){return}
+  ws.onopen=()=>{retry=0;
+    send({topic:T_LIVE,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}});
+    send({topic:T_DB,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs'}],private:false}}});
     clearInterval(hb);hb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}),25000)};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.event==='phx_reply'&&m.topic===TOPIC&&m.payload&&m.payload.status==='ok'&&!joined){joined=true;while(outbox.length)send(outbox.shift());catchUp()}
-    else if(m.event==='broadcast'&&m.payload){const p=m.payload;(roomSubs.get(p.event)||[]).forEach(f=>{try{f({data:p.payload,sameTab:false})}catch(x){}})}
-    else if(m.event==='postgres_changes'&&m.payload&&m.payload.data){onRow(m.payload.data.record)}};
-  ws.onclose=()=>{joined=false;clearInterval(hb);setTimeout(connect,Math.min(15000,1000*(2**retry++)))};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+    if(m.event==='phx_reply'){if((m.topic!==T_LIVE&&m.topic!==T_DB)||joined[m.topic])return;
+      if(m.payload&&m.payload.status==='ok'){joined[m.topic]=true;if(m.topic===T_LIVE){const o=outbox.splice(0);o.forEach(send)}else catchUp()}
+      else{joined[m.topic]=false;console.warn('Supabase kanal xətası',m.topic,m.payload)}return}
+    if((m.event==='phx_error'||m.event==='phx_close')&&joined[m.topic]){joined[m.topic]=false;try{ws.close()}catch(x){}return}
+    if(m.event==='broadcast'&&m.payload){const p=m.payload;(roomSubs.get(p.event)||[]).forEach(f=>{try{f({data:p.payload,sameTab:false})}catch(x){}});return}
+    if(m.event==='postgres_changes'&&m.payload&&m.payload.data){const r=m.payload.data.record;if(r&&r.data!=null)onRow(r);else catchUp()}};
+  ws.onclose=()=>{joined[T_LIVE]=joined[T_DB]=false;clearInterval(hb);setTimeout(connect,Math.min(15000,1000*(2**retry++)))};
+  ws.onerror=()=>{try{ws.close()}catch(e){}}}
 
-/* safety net: every few seconds fetch anything changed since the last look (covers a dropped socket) */
-let since=null;const seenAt=t=>{if(t&&(!since||t>since))since=t};
-async function catchUp(){if(!since)return;try{const rows=await rest('docs?select=path,coll,data,updated_at&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc&limit=500');(rows||[]).forEach(onRow)}catch(e){}}
-setInterval(catchUp,8000);
+/* ---- polling safety net: picks up anything the socket missed ---- */
+let polling=false;
+async function catchUp(){if(!since||polling)return;polling=true;try{
+    const from=new Date(new Date(since).getTime()-4000).toISOString();
+    for(let off=0;off<20000;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&updated_at=gt.'+enc(from)+'&order=updated_at.asc&limit=1000&offset='+off);
+      (rows||[]).forEach(onRow);if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
+let liveUntil=0;
+setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||document.visibilityState==='visible')catchUp()},4000);
+setInterval(()=>{if(liveUntil>Date.now()&&!joined[T_LIVE])catchUp()},1200);
+addEventListener('focus',catchUp);addEventListener('online',catchUp);
 
+/* ---- live lesson fallback: when the live channel is not joined, messages travel through a few rotating rows ---- */
+let lseq=0,lbuf=[],lslot=0,lt=0;const lseen=new Map();
+function liveOut(ev,payload){lbuf.push({s:++lseq,ev,p:payload});if(lbuf.length>400)lbuf.shift();clearTimeout(lt);lt=setTimeout(()=>{const msgs=lbuf.splice(0);if(!msgs.length)return;
+  rest('docs?on_conflict=path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify([{path:'osalive/'+TABID+'-'+(lslot++%40),coll:'osalive',data:{from:TABID,at:Date.now(),m:msgs}}])}).catch(()=>{})},500)}
+function liveIn(d){if(!d||d.from===TABID||!Array.isArray(d.m)||Date.now()-(d.at||0)>60000)return;liveUntil=Date.now()+120000;const last=lseen.get(d.from)||0;let mx=last;
+  for(const x of d.m.slice().sort((a,b)=>a.s-b.s)){if(x.s<=last)continue;mx=Math.max(mx,x.s);(roomSubs.get(x.ev)||[]).forEach(f=>{try{f({data:x.p,sameTab:false})}catch(e){}})}lseen.set(d.from,mx)}
+
+/* ---- the interface ---- */
+const up=rows=>rest('docs?on_conflict=path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
+const SB={tab:TABID,onRow:f=>rowSubs.push(f),upsert:up,
+  live:()=>!!joined[T_DB],
+  async loadColl(coll){const out=[];for(let off=0;;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=eq.'+enc(coll)+'&order=path.asc&limit=1000&offset='+off);
+      (rows||[]).forEach(r=>{seenAt(r.updated_at);got.set(r.path,r.updated_at);out.push(r)});if(!rows||rows.length<1000)break}return out},
+  async get(path){const r=await rest('docs?select=path,coll,data,updated_at&path=eq.'+enc(path));return r&&r[0]||null}};
 const db={
   doc(path){return{
-    async set(data){await rest('docs?on_conflict=path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({path,coll:collOf(path),data})})},
-    async get(){const r=await rest('docs?select=path,data,updated_at&path=eq.'+encodeURIComponent(path));const row=r&&r[0];if(row)seenAt(row.updated_at);return snap(row,path)},
+    async set(data){await up([{path,coll:collOf(path),data}])},
+    async get(){const row=await SB.get(path);if(row)seenAt(row.updated_at);return snap(row,path)},
     onSnapshot(cb,err){if(!docSubs.has(path))docSubs.set(path,[]);docSubs.get(path).push(cb);
       this.get().then(cb).catch(e=>err&&err(e));return()=>{const a=docSubs.get(path)||[];a.splice(a.indexOf(cb),1)}}}},
   collection(name){return{
     onSnapshot(cb,err){const s={rows:new Map(),t:0,fire(){clearTimeout(this.t);this.t=setTimeout(()=>{try{cb({docs:[...this.rows.values()].map(r=>snap(r,r.path))})}catch(e){}},50)}};
       if(!collSubs.has(name))collSubs.set(name,[]);collSubs.get(name).push(s);
-      rest('docs?select=path,coll,data,updated_at&coll=eq.'+encodeURIComponent(name)).then(rows=>{(rows||[]).forEach(r=>{s.rows.set(r.path,r);seenAt(r.updated_at)});s.fire()}).catch(e=>err&&err(e));
+      SB.loadColl(name).then(rows=>{rows.forEach(r=>s.rows.set(r.path,r));s.fire()}).catch(e=>err&&err(e));
       return()=>{}}}}};
 const room={on(ev,fn){if(!roomSubs.has(ev))roomSubs.set(ev,[]);roomSubs.get(ev).push(fn);return()=>{}},
-  async emit(ev,payload){send({topic:TOPIC,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:ev,payload}})}};
+  async emit(ev,payload){liveUntil=Date.now()+120000;const o={topic:T_LIVE,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:ev,payload}};
+    if(!send(o))liveOut(ev,payload)}};
 
-/* only use the server once it answers; otherwise the site keeps working on this device alone */
-const ready=rest('docs?select=updated_at&order=updated_at.desc&limit=1').then(r=>{since=(r&&r[0]&&r[0].updated_at)||'1970-01-01T00:00:00Z';connect();return true}).catch(()=>{console.warn('Supabase əlçatan deyil: sayt yalnız bu cihazda işləyir');return false});
-window.claude={use:async n=>(await ready)?(n==='db'?db:n==='room'?room:null):null};
+/* use the server only once it answers; otherwise the site keeps working on this device alone */
+SB.ready=rest('docs?select=updated_at&order=updated_at.desc&limit=1').then(r=>{since=(r&&r[0]&&r[0].updated_at)||'1970-01-01T00:00:00Z';connect();return true})
+  .catch(e=>{console.warn('Supabase əlçatan deyil: sayt yalnız bu cihazda işləyir',e&&e.message);return false});
+window.SB=SB;
+window.claude={use:async n=>(await SB.ready)?(n==='db'?db:n==='room'?room:null):null};
 })();
 </script>
 <script>
@@ -1513,7 +1570,8 @@ window.claude={use:async n=>(await ready)?(n==='db'?db:n==='room'?room:null):nul
    - A.bus sends live-lesson messages (board, chat, quiz) to everyone who has the site open: other tabs, and other viewers where a live room is available. */
 (()=>{'use strict';
 const A=window.A,VER='osa3';
-const KEYS=['teachers','stus','groups','lessons','books','creqs','pwreqs','news','ach','regs','tapps','logins','pays','reqs','mats','results','recs','tests','journal','pw','quizzes','qruns','dms','hw','hws','fol','posts','reps','rates','blocks','bans','bills'];A.KEYS=KEYS;
+const KEYS=['teachers','stus','groups','lessons','books','creqs','pwreqs','news','ach','regs','tapps','logins','pays','reqs','mats','results','recs','tests','journal','pw','quizzes','qruns','dms','hw','hws','fol','posts','reps','rates','blocks','bans','bills','likes','cmts'];A.KEYS=KEYS;
+A.likes=A.likes||[];A.cmts=A.cmts||[];
 /* blob: links only live as long as the page that made them: never store them */
 const rep=(k,v)=>typeof v==='string'&&v.startsWith('blob:')?null:v;
 const last={};let lsFull=false;
@@ -1532,6 +1590,7 @@ function applyKey(k,json){let v;try{v=JSON.parse(json)}catch(e){return false}if(
 
 /* load what this browser saved before */
 for(const k of KEYS){const s=LS.get(k);if(s)applyKey(k,s)}
+A.prune&&A.prune();
 try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');if(me&&me.role){A.S.role=me.role;A.S.user=me.user}}catch(e){}
 
 /* save what changed; called after every action */
@@ -1549,26 +1608,106 @@ addEventListener('storage',e=>{if(!e.key||!e.key.startsWith(VER+':')||e.newValue
 const subs=[];A.onData=fn=>subs.push(fn);
 let tCh=0,chKeys=new Set();function changed(k){chKeys.add(k);clearTimeout(tCh);tCh=setTimeout(()=>{const ks=[...chKeys];chKeys.clear();subs.forEach(f=>{try{f(ks)}catch(e){console.error(e)}})},60)}
 
-/* ---------- shared database (only where the page is served with one) ---------- */
+/* ---------- shared database ----------
+   Every list item (and every entry of a map) is its own row, so two people changing different things never overwrite each other.
+   A change waits in this browser (and survives a reload) until the server confirms it; changes from others arrive live. */
+const IDK={teachers:x=>x.n,stus:x=>x.n,tapps:x=>x.n+'|'+(x.ts||x.t),regs:x=>x.ad+'|'+(x.ts||x.t)};
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+const DBK=KEYS.filter(k=>k!=='dms'),KIND={};DBK.forEach(k=>KIND[k]=Array.isArray(A[k])?'a':'o');
+function entries(k,v){const out=[];
+  if(KIND[k]==='a'){if(!Array.isArray(v))return out;const cnt={};
+    for(const it of v){const j=JSON.stringify(it,rep);if(j===undefined)continue;let id=null;
+      if(it&&typeof it==='object'){if(it.id!=null)id='i'+it.id;else if(IDK[k]){const x=IDK[k](it);if(x!=null)id='n'+x}}
+      if(id==null)id='h'+fnv(j);const c=cnt[id]=(cnt[id]||0)+1;if(c>1)id+='#'+c;out.push([id,j])}}
+  else if(v&&typeof v==='object')for(const p in v){const j=JSON.stringify(v[p],rep);if(j!==undefined)out.push(['p'+p,j])}
+  return out}
+const gz=async s=>{const b=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let o='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o)};
+const gunz=async b=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+const canZ=typeof CompressionStream!=='undefined';
+const PATH=(k,id)=>'osai/'+k+'~'+encodeURIComponent(id);
+const srv={},pend={};DBK.forEach(k=>{srv[k]=new Map();pend[k]=new Map()});
+/* changes not yet confirmed by the server survive a reload */
+DBK.forEach(k=>{try{const p=JSON.parse(localStorage.getItem(VER+':pend:'+k)||'[]');p.forEach(([id,v])=>pend[k].set(id,v))}catch(e){}});
+const savePend=k=>{try{localStorage.setItem(VER+':pend:'+k,JSON.stringify([...pend[k]]))}catch(e){}};
+const base={};DBK.forEach(k=>base[k]=last[k]);
+function view(k){const m=new Map();for(const [id,r] of srv[k])if(!r.del)m.set(id,r);for(const [id,p] of pend[k]){if(p.j==null)m.delete(id);else m.set(id,p)}return m}
+function build(k){const es=[...view(k)].sort((a,b)=>(a[1].o||0)-(b[1].o||0)||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  if(KIND[k]==='a'){const out=[];for(const [,r] of es){try{out.push(JSON.parse(r.j))}catch(e){}}return out}
+  const out={};for(const [id,r] of es){try{out[id.slice(1)]=JSON.parse(r.j)}catch(e){}}return out}
+/* compare what the page holds with what the server (plus waiting changes) holds; queue the difference */
+function diffInto(k,ent,vw){let n=0;const ids=new Set(ent.map(e=>e[0]));
+  if(KIND[k]==='a'){const o=ent.map(([id])=>vw.has(id)?vw.get(id).o||0:null);
+    for(let i=0;i<o.length;i++){if(o[i]!=null)continue;let p=null,q=null;for(let a=i-1;a>=0;a--)if(o[a]!=null){p=o[a];break}for(let b=i+1;b<o.length;b++)if(o[b]!=null&&vw.has(ent[b][0])){q=o[b];break}
+      o[i]=p==null&&q==null?0:p==null?q-1:q==null?p+1:(p+q)/2}
+    ent.forEach(([id,j],i)=>{const cur=vw.get(id);if(!cur||cur.j!==j){pend[k].set(id,{j,o:cur?cur.o:o[i]});n++}})}
+  else ent.forEach(([id,j])=>{const cur=vw.get(id);if(!cur||cur.j!==j){pend[k].set(id,{j,o:0});n++}});
+  for(const id of vw.keys())if(!ids.has(id)){pend[k].set(id,{j:null,o:0});n++}
+  if(n){savePend(k);flushSoon()}return n}
+let ready=false;
 const CH=90000;
-const remote={db:null,q:Promise.resolve(),rev:{},seen:{},
-  push(k,s){if(!this.db)return;if(k!=='dms'&&!this.seen[k])return; /* never overwrite the server before its copy has been read */const db=this.db,rev=Date.now().toString(36)+Math.random().toString(36).slice(2,6);this.rev[k]=rev;
-    if(k==='dms'){const d=A.dms||{};this.q=this.q.then(async()=>{for(const id in d){const j=JSON.stringify(d[id]);if(this.rev['dm:'+id]===j)continue;this.rev['dm:'+id]=j;try{await db.doc('osadm/'+id).set({j})}catch(e){}}});return}
-    const parts=[];for(let i=0;i<s.length;i+=CH)parts.push(s.slice(i,i+CH));
-    this.q=this.q.then(async()=>{try{for(let i=0;i<parts.length;i++)await db.doc(`osac/${k}-${i}`).set({s:parts[i],rev});await db.doc('osa/'+k).set({rev,n:parts.length,at:Date.now()})}
-      catch(e){if(e&&e.code==='quota_exceeded')A.toast('Serverdə yer qalmayıb: köhnə dərs yazılarını silin.')}})},
-  async pull(k,meta){if(meta.rev===this.rev[k])return;const db=this.db,parts=[];
-    for(let i=0;i<meta.n;i++){const d=await db.doc(`osac/${k}-${i}`).get();const v=d.exists&&d.data();if(!v||v.rev!==meta.rev)return;parts.push(v.s)}
-    this.rev[k]=meta.rev;const s=parts.join('');if(applyKey(k,s)){LS.set(k,s);changed(k)}}};
-A.server=()=>!!remote.db;
-(async()=>{if(!window.claude||!claude.use)return;let db=null;try{db=await claude.use('db')}catch(e){}if(!db)return;remote.db=db;
-  A.onServer&&A.onServer();
-  for(const k of KEYS){if(k==='dms')continue;
-    db.doc('osa/'+k).onSnapshot(snap=>{if(snap.metadata&&snap.metadata.fromCache&&!remote.seen[k])return;
-      if(!snap.exists){if(!remote.seen[k]){remote.seen[k]=true;const s=JSON.stringify(A[k],rep);last[k]=s;remote.push(k,s)}return}
-      const m=snap.data();if(m&&m.rev&&m.n)remote.pull(k,m).catch(()=>{}).then(()=>{remote.seen[k]=true})},()=>{})}
-  db.collection('osadm').onSnapshot(qs=>{const add={};for(const d of qs.docs){try{add[d.id]=JSON.parse(d.data().j);remote.rev['dm:'+d.id]=d.data().j}catch(e){}}
-    const before=JSON.stringify(A.dms||{});A.dms=mergeDms(A.dms||{},add);const s=JSON.stringify(A.dms,rep);if(s!==before){last.dms=s;LS.set('dms',s);changed('dms')}},()=>{})})();
+const remote={db:null,q:Promise.resolve(),
+  push(k){if(!ready||k==='dms'||!KIND[k])return;diffInto(k,entries(k,A[k]),view(k))}};
+/* sending: batches of rows; anything that fails stays waiting and is sent again */
+let tFl=0,flying=false,failN=0;const inflight=new Set();
+function flushSoon(d){clearTimeout(tFl);tFl=setTimeout(flush,d==null?300:d)}
+async function flush(){if(!ready||flying)return;const rows=[];let size=0;
+  for(const k of DBK)for(const [id,p] of pend[k]){const path=PATH(k,id);if(inflight.has(path))continue;
+    let data;if(p.j==null)data={k,del:1,o:p.o||0};else if(p.j.length>60000&&canZ){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
+    const sz=(data.j||data.z||'').length+200;if(rows.length&&size+sz>900000)break;rows.push({path,coll:'osai',data,_k:k,_id:id,_p:p});size+=sz;if(rows.length>=200)break}
+  if(!rows.length){syncUI();return}
+  flying=true;rows.forEach(r=>inflight.add(r.path));syncUI();
+  try{await window.SB.upsert(rows.map(({path,coll,data})=>({path,coll,data})));failN=0;
+    for(const r of rows){const cur=pend[r._k].get(r._id);srv[r._k].set(r._id,{j:r._p.j,o:r._p.o||0,del:r._p.j==null});if(cur===r._p)pend[r._k].delete(r._id)}
+    new Set(rows.map(r=>r._k)).forEach(savePend)}
+  catch(e){failN++;console.warn('Saxlanma alınmadı, yenidən cəhd ediləcək',e&&e.message)}
+  finally{rows.forEach(r=>inflight.delete(r.path));flying=false;syncUI();const more=DBK.some(k=>pend[k].size);if(more)flushSoon(failN?Math.min(30000,2000*failN):50)}}
+/* receiving */
+const dirty=new Set();let tRb=0;
+async function takeRow(row){const path=row.path;if(!path.startsWith('osai/'))return;const t=path.indexOf('~');const k=path.slice(5,t),id=decodeURIComponent(path.slice(t+1));if(!KIND[k])return;
+  const d=row.data||{};let j=null;if(!d.del){j=d.j;if(d.z){try{j=await gunz(d.z)}catch(e){return}}if(j==null)return}
+  srv[k].set(id,{j,o:d.o||0,del:!!d.del});const p=pend[k].get(id);if(p&&(p.j===j||(p.j==null&&d.del))){pend[k].delete(id);savePend(k)}
+  dirty.add(k);clearTimeout(tRb);tRb=setTimeout(rebuild,60)}
+function rebuild(){const ks=[...dirty];dirty.clear();for(const k of ks){
+  const cur=JSON.stringify(A[k],rep);if(cur!==last[k])remote.push(k); /* keep a change made a moment ago */
+  const v=build(k);const s=JSON.stringify(v,rep);if(s===cur)continue;applyKey(k,s);LS.set(k,last[k]);changed(k)}}
+/* status corner: saving / saved / offline */
+let sEl=null;function syncUI(){if(!sEl){sEl=document.createElement('div');sEl.id='syncSt';sEl.setAttribute('role','status');document.body.appendChild(sEl)}
+  const n=DBK.reduce((a,k)=>a+pend[k].size,0);sEl.className=!ready?'off':failN?'err':n?'busy':'ok';
+  sEl.textContent=!ready?'':failN?'⚠ Bağlantı yoxdur: dəyişikliklər bu cihazda gözləyir':n?'Saxlanılır…':'✓ Saxlanıldı';
+  clearTimeout(sEl._t);if(ready&&!n&&!failN)sEl._t=setTimeout(()=>{sEl.className='ok gone'},2500)}
+A.syncPending=()=>DBK.reduce((a,k)=>a+pend[k].size,0);
+A.server=()=>ready;
+(async()=>{if(!window.SB)return;let ok=false;try{ok=await window.SB.ready}catch(e){}if(!ok)return;
+  let rows=[];try{rows=await window.SB.loadColl('osai')}catch(e){console.warn(e);return}
+  const db=await claude.use('db');remote.db=db;
+  const init=rows.some(r=>r.path==='osai/_init~1');
+  for(const r of rows){if(r.path==='osai/_init~1')continue;await takeRow(r)}dirty.clear();clearTimeout(tRb);
+  if(!init){
+    /* first time with this database: bring over what the older version had saved, otherwise this browser's data */
+    for(const k of DBK){try{const m=await db.doc('osa/'+k).get();const v=m.exists&&m.data();if(!v||!v.rev||!v.n)continue;const ps=[];
+      for(let i=0;i<v.n;i++){const d=await db.doc(`osac/${k}-${i}`).get();const x=d.exists&&d.data();if(!x||x.rev!==v.rev){ps.length=0;break}ps.push(x.s)}
+      if(ps.length)applyKey(k,ps.join(''))}catch(e){}}
+    A.prune&&A.prune();ready=true;
+    for(const k of DBK){const ent=entries(k,A[k]);diffInto(k,ent,view(k));last[k]=JSON.stringify(A[k],rep);LS.set(k,last[k])}
+    await flush();try{await window.SB.upsert([{path:'osai/_init~1',coll:'osai',data:{at:Date.now()}}])}catch(e){}}
+  else{ready=true;
+    for(const k of DBK){
+      /* something done in the first moment, before the server answered, is kept */
+      if(base[k]!=null&&JSON.stringify(A[k],rep)!==base[k]){try{const b=new Map(entries(k,JSON.parse(base[k]))),c=entries(k,A[k]),vw=view(k);
+        for(const [id,j] of c)if(b.get(id)!==j){const cur=vw.get(id);pend[k].set(id,{j,o:cur?cur.o:-Date.now()/1e6})}
+        for(const id of b.keys())if(!c.some(e=>e[0]===id))pend[k].set(id,{j:null,o:0});savePend(k)}catch(e){}}
+      const v=build(k),s=JSON.stringify(v,rep);if(s!==JSON.stringify(A[k],rep)){applyKey(k,s);changed(k)}LS.set(k,last[k])}
+    if(A.prune&&A.prune())DBK.forEach(k=>remote.push(k));flushSoon(0)}
+  syncUI();window.SB.onRow(r=>{if(r.coll==='osai')takeRow(r)});
+  /* conversations keep their own rows */
+  db.collection('osadm').onSnapshot(qs=>{const add={};for(const d of qs.docs){try{add[d.id]=JSON.parse(d.data().j);dmRev[d.id]=d.data().j}catch(e){}}
+    const before=JSON.stringify(A.dms||{});A.dms=mergeDms(A.dms||{},add);const s=JSON.stringify(A.dms,rep);if(s!==before){last.dms=s;LS.set('dms',s);changed('dms')}},()=>{});
+  dmPush()})();
+const dmRev={};let dmQ=Promise.resolve();
+function dmPush(){if(!remote.db)return;const d=A.dms||{},db=remote.db;dmQ=dmQ.then(async()=>{for(const id in d){const j=JSON.stringify(d[id]);if(dmRev[id]===j)continue;dmRev[id]=j;try{await db.doc('osadm/'+id).set({j})}catch(e){dmRev[id]=null}}})}
+const push0=remote.push.bind(remote);remote.push=k=>{if(k==='dms'){dmPush();return}push0(k)};
+addEventListener('pagehide',()=>{saveNow();flush()});
+addEventListener('online',()=>{failN=0;flushSoon(0)});
 
 /* ---------- live messages ---------- */
 const TAB=Math.random().toString(36).slice(2,10);A.TAB=TAB;
@@ -2409,8 +2548,8 @@ function bindPv(rerender){const f=$('#pvF');if(!f)return;const t=A.teachers.find
   const d=$('#pvDel');if(d)d.onclick=()=>{t.pv=null;A.save();rerender()};
   f.onsubmit=e=>{e.preventDefault();const v=f.pvl.value.trim();if(v&&!/^https:\/\//.test(v)){A.toast('Link https:// ilə başlamalıdır');return}t.pi=f.pi.value.trim();t.pvl=v;A.logA(`${t.n} önizləməsini yenilədi`);A.toast('Önizləmə yadda saxlandı: ön səhifədə görünür');A.save();rerender()}}
 const AF={
- umumi:()=>`<h1 class="sm">Xoş gəldiniz, ${esc(S.user)}</h1><div class="stats"><div class="stat"><b>${pend()}</b><span>təsdiq gözləyən ödəniş</span></div><div class="stat"><b>${newRegs()}</b><span>yeni qeydiyyat və müraciət</span></div><div class="stat"><b>${A.lessons.length}</b><span>bugünkü dərs</span></div><div class="stat"><b>${A.lessons.filter(l=>l.st==='Canlı').length}</b><span>canlı dərs</span></div></div>
-  <div class="card"><h3>Bugünkü dərslər</h3><p class="mini">Admin istənilən dərsə daxil ola bilər.</p><ul class="sched">${A.lessons.map(l=>{const g=A.grp(l.g);return`<li><span class="t">${l.t}</span><div><b>${esc(g.id)} · ${esc(g.subj)}</b><br><span class="mini">${esc(g.t)}</span></div><div class="row">${stTag(l.st)}${l.st!=='Bitib'?`<button class="btn s ${l.st==='Canlı'?'r':''}" data-start="${esc(l.g)}">Dərsə daxil ol</button>`:''}</div></li>`}).join('')}</ul></div>`,
+ umumi:()=>`<h1 class="sm">Xoş gəldiniz, ${esc(S.user)}</h1><div class="stats"><div class="stat"><b>${pend()}</b><span>təsdiq gözləyən ödəniş</span></div><div class="stat"><b>${newRegs()}</b><span>yeni qeydiyyat və müraciət</span></div><div class="stat"><b>${A.lessons.length}</b><span>bugünkü dərs</span></div><div class="stat"><b>${A.lessons.filter(l=>A.isLive(l)).length}</b><span>canlı dərs</span></div></div>
+  <div class="card"><h3>Bugünkü dərslər</h3><p class="mini">Admin istənilən dərsə daxil ola bilər.</p><ul class="sched">${A.lessons.map(l=>{const g=A.grp(l.g);return`<li><span class="t">${l.t}</span><div><b>${esc(g.id)} · ${esc(g.subj)}</b><br><span class="mini">${esc(g.t)}</span></div><div class="row">${stTag(A.lst(l))}${l.st!=='Bitib'?`<button class="btn s ${A.isLive(l)?'r':''}" data-start="${esc(l.g)}">Dərsə daxil ol</button>`:''}</div></li>`}).join('')}</ul></div>`,
  tesdiq:()=>{const p=A.reqs.filter(r=>r.st==='Gözləyir');return`<h2>Ödəniş təsdiqi</h2><p class="lock">Şagird ödənişi edir və çeki WhatsApp-a göndərir. Çeki yoxlayıb burada təsdiqləyin: sınaq, kurs və ya kitab sifarişi avtomatik aktivləşir.</p>
   <div class="card"><h3>Gözləyənlər</h3><ul class="wait">${p.map(r=>`<li><div><b>${A.stuLink(r.s)}</b> · <span class="code">${r.id}</span>${r.to?' '+tg('Müəllimə: '+r.to,'b'):''}<br>${esc(r.w)}${r.extra?`<br><span class="mini">${esc(r.extra)}</span>`:''}<br><span class="mini">${esc(r.t)}</span></div><div class="acts"><span class="m">${A.money(r.m)}</span><button class="btn s m" data-ap="${r.id}">Təsdiqlə</button><button class="btn s ghost" data-rj="${r.id}">Rədd et</button></div></li>`).join('')||'<li class="empty">Gözləyən ödəniş yoxdur.</li>'}</ul></div>
   <div class="card"><h3>Tarixçə</h3>${tbl(['Kod','Şagird','Nə üçün','Vaxt','Məbləğ, ₼','Status'],A.reqs.filter(r=>r.st!=='Gözləyir').map(r=>`<tr><td class="code">${r.id}</td><td>${esc(r.s)}</td><td>${esc(r.w)}</td><td class="nw">${esc(r.t)}</td><td class="n">${A.money(r.m)}</td><td>${stTag(r.st)}</td></tr>`))}</div>`},
@@ -2461,13 +2600,13 @@ const myCreq=()=>A.creqs.filter(r=>r.t===meT());
 const MT=[['umumi','Ümumi baxış'],['sorgu','Şagird sorğuları',()=>myCreq().filter(r=>r.st==='Gözləyir').length],['qrup','Qruplarım'],['cedvel','Dərs cədvəli'],['yazi','Dərs yazıları'],['mat','Materiallar və kitablar'],['sinaq','Sınaqlarım'],['profil','Profil və şifrə']];
 const MF={
  sorgu:()=>{const P=myCreq().filter(r=>r.st==='Gözləyir'),H=myCreq().filter(r=>r.st!=='Gözləyir'),gs=myG();return`<h2>Şagird sorğuları</h2><p class="lock">Şagird sizi müəllim kimi seçib kursa qoşulmaq istəyir. Dərs saatı uyğun olan qrupu seçib təsdiqləyin: şagird həmin qrupa əlavə olunur və dərslərə qoşulur. Hər şey admin panelində qeyd olunur.</p>
-  <div class="card"><ul class="wait">${P.map(r=>{const s=A.stus.find(x=>x.n===r.s)||{};return`<li class="rq"><div><b class="rqn">${A.stuLink(r.s)}</b> <span class="mini">${esc(s.c||'')}</span>${A.seesPriv(r.s)?` · <span class="nw">${esc(s.tel||'')}</span>${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}`:''}<br>${tg(r.course,'b')} ${tg(r.subj)}<br>${r.msg?`<span class="mini">«${esc(r.msg)}»</span><br>`:''}<span class="mini">${esc(r.at)}</span></div>
+  <div class="card"><ul class="wait">${P.map(r=>{const s=A.stus.find(x=>x.n===r.s)||{};return`<li class="rq"><div><b class="rqn">${A.stuLink(r.s)}</b> <span class="mini">${esc(s.c||'')}</span>${A.seesTel(r.s)?` · <span class="nw">${esc(s.tel||'')}</span>${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}`:''}<br>${tg(r.course,'b')} ${tg(r.subj)}<br>${r.msg?`<span class="mini">«${esc(r.msg)}»</span><br>`:''}<span class="mini">${esc(r.at)}</span></div>
    <div class="acts"><select id="cg-${r.id}" aria-label="Qrup">${gs.map(g=>`<option value="${esc(g.id)}">${esc(g.id)} · ${esc(g.days)} ${g.time}</option>`).join('')}<option value="">Hələ qrupsuz (sonra əlavə edərəm)</option></select><button class="btn s m" data-capp="${r.id}">Qəbul et</button><button class="btn s" data-dmto="${esc(r.s)}">✉ Yaz</button><button class="btn s ghost" data-crej="${r.id}">Rədd et</button></div></li>`}).join('')||'<li class="empty">Gözləyən sorğu yoxdur.</li>'}</ul>
    <p class="mini" style="margin:10px 0 0">Qəbul edəndə şagirdə avtomatik mesaj gedir və onunla «Mesajlar» bölməsində yazışa bilirsiniz.</p></div>
   <div class="card"><h3>Tarixçə</h3>${tbl(['Şagird','Kurs','Fənn','Status','Qrup'],H.map(r=>`<tr><td><b>${A.stuLink(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${stTag(r.st)}</td><td>${esc(r.g||'—')}</td></tr>`))}</div>`},
  profil:()=>profHTML(),
  umumi:()=>{const gs=myG(),ls=A.lessons.filter(l=>gs.some(g=>g.id===l.g));return`<h1 class="sm">Salam, ${esc(meT())}</h1><div class="stats"><div class="stat"><b>${gs.length}</b><span>qrup</span></div><div class="stat"><b>${gs.reduce((s,g)=>s+g.s.length,0)}</b><span>şagird</span></div><div class="stat"><b>${ls.length}</b><span>bugünkü dərs</span></div><div class="stat"><b>${A.tests.filter(t=>t.by===meT()).length}</b><span>sınaq</span></div></div>
-  <div class="card"><h3>Bu gün</h3><ul class="sched">${ls.map(l=>`<li><span class="t">${l.t}</span><div><b>${esc(l.g)}</b><br><span class="mini">${A.grp(l.g).s.length} şagird</span></div><div class="row">${stTag(l.st)}${l.st!=='Bitib'?`<button class="btn s ${l.st==='Canlı'?'r':'m'}" data-start="${esc(l.g)}">${l.st==='Canlı'?'Dərsə qayıt':'Dərsə başla'}</button>`:''}</div></li>`).join('')||'<li class="empty">Bu gün dərsiniz yoxdur.</li>'}</ul></div>`},
+  <div class="card"><h3>Bu gün</h3><ul class="sched">${ls.map(l=>`<li><span class="t">${l.t}</span><div><b>${esc(l.g)}</b><br><span class="mini">${A.grp(l.g).s.length} şagird</span></div><div class="row">${stTag(A.lst(l))}${l.st!=='Bitib'?`<button class="btn s ${A.isLive(l)?'r':'m'}" data-start="${esc(l.g)}">${A.isLive(l)?'Dərsə qayıt':'Dərsə başla'}</button>`:''}</div></li>`).join('')||'<li class="empty">Bu gün dərsiniz yoxdur.</li>'}</ul></div>`},
  qrup:()=>`<h2>Qruplarım</h2><p class="mini">Qrupun üzərinə klikləyin: şagirdlərin siyahısı və şəxsi kabinetləri açılır.</p><div class="grid">${myG().map(g=>`<div class="card hov gcard" data-group="${esc(g.id)}" role="link" tabindex="0"><div class="row"><h3>${esc(g.id)}</h3>${tg(g.subj)}</div><p class="k">${esc(g.days)} · ${g.time} · ${g.s.length} şagird</p><div class="row start" style="gap:4px">${g.s.slice(0,5).map(uava).join('')}</div><p class="go" style="margin:10px 0 0">Qrupu aç →</p></div>`).join('')}
   <form class="card" id="ngF" style="display:grid;gap:10px"><h3>Yeni qrup yarat</h3><label class="f">Qrupun adı<input name="id" required placeholder="Məs.: 11-C"></label><label class="f">Fənn<select name="subj">${A.opts(A.SUBJ,(A.teachers.find(t=>t.n===meT())||{}).f)}</select></label><div class="fgrid"><label class="f">Günlər<input name="days" required placeholder="B.e., Çər"></label><label class="f">Saat<input name="time" type="time" required value="16:00"></label></div><label class="f">Dərsin müddəti (dəqiqə)<input name="dur" type="number" min="5" max="300" step="1" required value="60" inputmode="numeric"></label><button class="btn y">Yarat</button></form></div>`,
  cedvel:()=>`<h2>Dərs cədvəli</h2><p class="mini">Dərsin müddətini dəqiqə ilə yazın və «Saxla» basın. Dərs otağında da istənilən vaxt dəyişmək olar.</p><div class="card">${tbl(['Qrup','Fənn','Günlər','Saat','Müddət (dəq)','Şagird'],myG().map(g=>`<tr><td><b>${esc(g.id)}</b></td><td>${esc(g.subj)}</td><td>${esc(g.days)}</td><td>${g.time}</td><td><form class="inl gdurF" data-gdur="${esc(g.id)}"><input name="m" type="number" min="5" max="300" step="1" value="${+g.dur||60}" inputmode="numeric" aria-label="${esc(g.id)} dərsinin müddəti, dəqiqə" style="width:76px"><button class="btn s">Saxla</button></form></td><td>${g.s.length}</td></tr>`))}</div>`,
@@ -2485,7 +2624,7 @@ R.muellim=()=>{const top=S.role==='admin'?`<div class="banner row adminv"><span>
 R.qrup=()=>{const g=A.grp(S.group)||myG()[0];if(!g){$('#qMain').innerHTML='<p class="empty">Qrup tapılmadı.</p>';return}S.group=g.id;
   $('#qMain').innerHTML=`<div class="row"><div><a class="btn s ghost" href="#${cabOf(S.role)}">← ${S.role==='admin'?'Admin paneli':'Qruplarım'}</a><h1 class="sm" style="margin-top:12px">${esc(g.id)} · ${esc(g.subj)}</h1><p class="mini" style="margin:6px 0 0">Müəllim: ${esc(g.t)} · ${esc(g.days)}, ${g.time} · ${+g.dur||60} dəq · ${g.s.length} şagird · aylıq ${A.money(g.fee)}</p></div>
    <div class="row">${S.role==='muellim'?'<button class="btn y" data-pick>+ Qrupa şagird əlavə et</button>':''}<button class="btn m" data-start="${esc(g.id)}">Dərsə başla</button></div></div>
-   <div class="grid">${g.s.map((n,i)=>{const s=A.stus.find(x=>x.n===n)||{c:'',tel:''},st=A.stuStats(n);return stag(`<div class="card hov stu">${uava(n)}<div><h3>${A.stuLink(n)}</h3><p class="mini" style="margin:0">${esc(s.c)} · ${esc(s.tel)}</p></div><div class="acts" style="grid-column:1/-1">${tg('Davamiyyət '+st.att+'%',st.att>=80?'g':'y')}${tg('Son sınaq '+st.score+'%')}</div><div class="acts"><button class="btn s y" data-viewstu="${esc(n)}">${S.role==='admin'?'Kabinetinə bax':'Profil'}</button><button class="btn s ghost" data-unstu="${esc(n)}">Qrupdan çıxar</button></div></div>`,i)}).join('')||'<p class="empty">Qrupda hələ şagird yoxdur. «Qrupa şagird əlavə et» düyməsini basın.</p>'}</div>`};
+   <div class="grid">${g.s.map((n,i)=>{const s=A.stus.find(x=>x.n===n)||{c:'',tel:''},st=A.stuStats(n);return stag(`<div class="card hov stu">${uava(n)}<div><h3>${A.stuLink(n)}</h3><p class="mini" style="margin:0">${esc(s.c)}${A.seesTel(n)&&s.tel?' · '+esc(s.tel):''}</p></div><div class="acts" style="grid-column:1/-1">${tg('Davamiyyət '+st.att+'%',st.att>=80?'g':'y')}${tg('Son sınaq '+st.score+'%')}</div><div class="acts"><button class="btn s y" data-viewstu="${esc(n)}">${S.role==='admin'?'Kabinetinə bax':'Profil'}</button><button class="btn s ghost" data-unstu="${esc(n)}">Qrupdan çıxar</button></div></div>`,i)}).join('')||'<p class="empty">Qrupda hələ şagird yoxdur. «Qrupa şagird əlavə et» düyməsini basın.</p>'}</div>`};
 function picker(){const g=A.grp(S.group),list=A.stus.filter(s=>!g.s.includes(s.n));
   const c=A.dlg(`<h3>${esc(g.id)} qrupuna şagird əlavə et</h3><input id="pkQ" placeholder="Ad ilə axtar…" aria-label="Şagird axtar"><ul class="pick" id="pkL">${list.map(s=>`<li><label><input type="checkbox" value="${esc(s.n)}">${uava(s.n)}<span><b>${esc(s.n)}</b><br><span class="mini">${esc(s.c)}${A.myGroups(s.n).length?' · '+A.myGroups(s.n).map(x=>x.id).join(', '):' · qrupu yoxdur'}</span></span></label></li>`).join('')||'<li class="empty">Bütün şagirdlər artıq bu qrupdadır.</li>'}</ul>
    <div class="row end"><button class="btn ghost" data-x>Ləğv et</button><button class="btn y" id="pkGo" disabled>Seçilənləri əlavə et</button></div>`);
@@ -2496,6 +2635,7 @@ function picker(){const g=A.grp(S.group),list=A.stus.filter(s=>!g.s.includes(s.n
 /* a student's name opens their profile (only for signed-in users; names of non-students stay plain text) */
 A.stuLink=n=>S.role&&A.stus.some(x=>x.n===n)?`<button type="button" class="slnk" data-stu="${esc(n)}" title="Profilə bax">${esc(n)}</button>`:esc(n);
 /* attendance, phone and parent contact: only admins, the student and the teachers of the student's own groups */
+A.seesTel=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n);
 A.seesPriv=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n)||(S.role==='muellim'&&A.myGroups(n).some(g=>g.t===S.user));
 /* what the student chose to share: only successes from lessons and tests */
 A.ugurOf=n=>(A.posts||[]).filter(p=>p.kind==='ugur'&&p.by===n).sort((a,b)=>b.ts-a.ts);
@@ -2506,7 +2646,7 @@ function stuProfile(n){const s=A.stus.find(x=>x.n===n);if(!s||!S.role)return;con
   const canMsg=me&&me!==n&&!blk&&(S.role==='admin'||S.role==='muellim'||mate);
   A.dlg(`<div class="row start" style="gap:14px;flex-wrap:nowrap"><span class="spav">${uava(n)}</span><div style="min-width:0"><h3 style="font-size:22px;overflow-wrap:anywhere">${esc(n)}</h3><p class="k" style="margin:4px 0 0">${tg('Şagird','b')}${S.role==='admin'&&s.c?' '+tg(s.c):''}</p></div></div>
    ${canMsg?`<div class="row start"><button class="btn m" data-dmto="${esc(n)}">✉ Mesaj yaz</button></div>`:blk?'<p class="mini" style="margin:0">Aranızda əngəl olduğu üçün mesaj yazmaq olmur.</p>':''}
-   ${priv&&S.role!=='sagird'?`<div class="infobox"><p class="mini" style="margin:0 0 6px">Yalnız şagirdin öz müəllimi${S.role==='admin'?' və adminlər':''} görür</p>${st?`<p style="margin:0">Davamiyyət: <b>${st.att}%</b> · Son sınaq: <b>${st.score}%</b></p>`:''}${s.tel?`<p style="margin:6px 0 0">Telefon: <span class="nw">${esc(s.tel)}</span></p>`:''}${s.vn?`<p class="mini" style="margin:6px 0 0">${esc(A.vp(s))}</p>`:''}</div>`:''}
+   ${priv&&S.role!=='sagird'?`<div class="infobox"><p class="mini" style="margin:0 0 6px">Yalnız şagirdin öz müəllimi${S.role==='admin'?' və adminlər':''} görür</p>${st?`<p style="margin:0">Davamiyyət: <b>${st.att}%</b> · Son sınaq: <b>${st.score}%</b></p>`:''}${s.tel&&A.seesTel(n)?`<p style="margin:6px 0 0">Telefon: <span class="nw">${esc(s.tel)}</span></p>`:''}${s.vn&&A.seesTel(n)?`<p class="mini" style="margin:6px 0 0">${esc(A.vp(s))}</p>`:''}</div>`:''}
    <div class="infobox"><b>🏆 Uğurları</b><div style="margin-top:8px">${A.ugurHTML(n,false)}</div></div>
    <div class="row end">${S.role==='admin'?`<button class="btn" data-viewstu="${esc(n)}">Kabinetinə bax</button>`:''}<button class="btn y" data-x>Bağla</button></div>`,true)}
 A.stuProfile=stuProfile;
@@ -2529,7 +2669,7 @@ const SF={
    ${pen.map(b=>`<div class="card book"><img class="bimg" src="${A.coverSrc(b)}" alt=""><div><h3>${esc(b.n)}</h3><p class="k">${esc(b.a)}</p>${tg('Ödəniş təsdiq gözləyir','y')}</div></div>`).join('')}</div>
   ${own.length||pen.length?'':'<p class="empty">Hələ kitab almamısınız.</p>'}<div><a class="btn" href="#books">Kitablara bax</a></div>`},
  profil:()=>profHTML(),
- umumi:()=>{const n=who(),gs=A.myGroups(n),live=A.lessons.find(l=>l.st==='Canlı'&&gs.some(g=>g.id===l.g)),st=A.stuStats(n),pr=A.reqs.filter(r=>r.s===n&&r.st==='Gözləyir').length;
+ umumi:()=>{const n=who(),gs=A.myGroups(n),live=A.lessons.find(l=>A.isLive(l)&&gs.some(g=>g.id===l.g)),st=A.stuStats(n),pr=A.reqs.filter(r=>r.s===n&&r.st==='Gözləyir').length;
   return`<h1 class="sm">${S.role==='sagird'?'Salam, ':''}${esc(n)}</h1>${gs.length?'':'<p class="banner">Hələ qrupa əlavə olunmamısınız. Müəllimi seçin, izləyin və «Kursa yazıl» bölməsindən sorğu göndərin: müəllim sizi qrupuna əlavə edəndə dərslər və yazılar burada görünəcək. Bu arada pulsuz sınaqları həll edə bilərsiniz.</p>'}
   ${live?`<div class="card" style="border-color:var(--red)"><div class="row"><div><p class="rec" style="margin:0 0 6px">Canlı dərs gedir</p><h3>${esc(live.g)} · ${esc(A.grp(live.g).subj)}</h3><p class="mini" style="margin:4px 0 0">Başlayıb: ${live.t} · ${esc(A.grp(live.g).t)}</p></div>${S.role==='sagird'||S.role==='admin'?`<button class="btn r" data-join="${esc(live.g)}">Dərsə qoşul</button>`:''}</div></div>`:''}
   <div class="stats"><div class="stat"><b>${st.att}%</b><span>davamiyyət</span></div><div class="stat"><b>${A.recs.filter(r=>gs.some(g=>g.id===r.g)).length}</b><span>dərs yazısı</span></div><div class="stat"><b>${gs.map(g=>g.id).join(', ')||'—'}</b><span>qrup</span></div><div class="stat"><b>${pr}</b><span>təsdiq gözləyən ödəniş</span></div></div>`},
@@ -2569,7 +2709,7 @@ A.bus.on('lesson',(m,from)=>{
 function startLesson(gid,student){const g=A.grp(gid);if(!g)return;S.group=gid;
   if(!RM||RM.g!==gid){A.B.reset();const ppl=g.s.map(n=>({n,late:null,j:null,cam:false,mic:false,hand:false,out:false}));
     RM={g:gid,name:g.id+' '+g.subj,start:Date.now(),dur:+g.dur||60,spen:false,rec:true,segs:[[0,null]],chat:[{id:mid(),w:'Sistem',x:'Dərs başladı. Yazı aparılır: müəllim istədiyi vaxt dayandırıb yenidən başlada bilər.',t:A.hm(new Date()),ts:Date.now(),sys:1}],notes:[],ppl,teacher:g.t};
-    if(!student){const l=A.lessons.find(x=>x.g===gid);if(l)l.st='Canlı';else A.lessons.push({t:A.hm(new Date()),g:gid,st:'Canlı'})}}
+    if(!student){const l=A.lessons.find(x=>x.g===gid);if(l){l.st='Canlı';l.ls=Date.now();l.dur=RM.dur}else A.lessons.push({t:A.hm(new Date()),g:gid,st:'Canlı',ls:Date.now(),dur:RM.dur});A.save()}}
   go(student?'ders-sagird':'ders');
   if(student)LV('hello',{n:S.user});else LV('open')}
 R.ders=()=>{if(!RM){const g=S.role==='sagird'?A.myGroups(S.user)[0]:A.grp(S.group);if(!g){A.info('Dərs tapılmadı','<p>Qrupunuz yoxdur.</p>');go(cabOf(S.role));return}startLesson(g.id,curH==='ders-sagird');return}
@@ -2639,7 +2779,7 @@ $('#chatF').onsubmit=e=>{e.preventDefault();const x=$('#chatIn').value.trim();if
 function notes(){$('#notes').innerHTML=RM.notes.map((n,i)=>`<li class="${n.imp?'imp':''}"><time>${n.t}${n.imp?' · ★ vacib':''}</time>${esc(n.x)}${curH==='ders'?` <button class="tname mini" data-ndl="${i}">sil</button>`:''}</li>`).join('')||'<li style="border-color:var(--line)" class="mini">Hələ qeyd yoxdur.'+(curH==='ders'?' Vacib məlumatı aşağıdan əlavə edin: düstur, ev tapşırığı, tarix.':'')+'</li>'}
 $('#noteF').onsubmit=e=>{e.preventDefault();const x=$('#noteIn').value.trim();if(!x)return;RM.notes.push({x,imp:$('#noteImp').checked,t:A.hm(new Date())});$('#noteIn').value='';$('#noteImp').checked=false;notes();LV('notes',{notes:RM.notes});A.toast('Qeyd əlavə olundu: şagirdlər «Qeydlər» bölməsində görür')};
 function ppl(){const stu=curH==='ders-sagird',lt=p=>p.out?tg('Çıxarılıb'):p.j==null||(anyReal()&&!p.real&&!RM.remote)?tg('Gəlməyib','r'):p.late>20?tg(`Qayıb · ${p.late} dəq gecikib`,'r'):p.late>0?tg(`Gecikib ${p.late} dəq`,'y'):tg('Vaxtında','g');
-  $('#plist').innerHTML=`<li><span>${esc(RM.teacher)}</span>${tg('Müəllim','y')}</li>`+RM.ppl.map((p,i)=>`<li><span>${p.hand?'✋ ':''}${esc(p.n)}${p.invited?' <span class="mini">(dəvətli)</span>':''}</span><span class="pr">${lt(p)}${!stu&&!p.out&&p.j!=null?`<button class="btn s ghost" data-pkick="${i}">Çıxar</button>`:''}</span></li>`).join('')+A.ADMINS.map(a=>`<li><span>${esc(a)}</span>${tg('Admin · daxil ola bilər')}</li>`).join('');
+  $('#plist').innerHTML=`<li><span>${esc(RM.teacher)}</span>${tg('Müəllim','y')}</li>`+RM.ppl.map((p,i)=>p.j==null&&!p.out?'':`<li><span>${p.hand?'✋ ':''}${esc(p.n)}${p.invited?' <span class="mini">(dəvətli)</span>':''}</span><span class="pr">${lt(p)}${!stu&&!p.out&&p.j!=null?`<button class="btn s ghost" data-pkick="${i}">Çıxar</button>`:''}</span></li>`).join('')+(RM.ppl.some(p=>p.j!=null)?'':'<li class="empty">Hələ heç bir şagird dərsə girməyib.</li>');
   const inv=A.stus.filter(s=>!RM.ppl.some(p=>p.n===s.n));$('#invSel').innerHTML=inv.map(s=>`<option>${esc(s.n)}</option>`).join('')||'<option value="">Hamı dəvətlidir</option>'}
 $('#invF').onsubmit=e=>{e.preventDefault();const n=$('#invSel').value;if(!n)return;RM.ppl.push({n,late:null,j:null,cam:false,mic:false,invited:true});sys(n+' dərsə dəvət olundu');ppl();cams()};
 $('#bEnd').onclick=()=>{const cut0=recCut(),has=cut0.total>=1000;
@@ -2662,7 +2802,7 @@ R.izle=()=>{const r=A.recs.find(x=>x.id===S.rec);if(!r){$('#izMain').innerHTML='
     <div class="pboard"><canvas id="pc" aria-label="Dərsin lövhəsi"></canvas></div>
     <div class="pctl"><button class="pplay" id="pPlay" aria-label="Oynat">▶</button><input type="range" id="pSeek" min="0" max="${r.dur}" step="100" value="0" aria-label="Yazının yeri"><span id="pTime" class="nw">0:00 / ${fmt(r.dur)}</span>
      <select id="pSpd" aria-label="Sürət"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><span class="tag" id="pPg">Səhifə 1</span></div>
-    <p class="note">Prototipdə dərsin lövhəsi yazıldığı kimi oynadılır. Sayt serverdə (BigBlueButton ilə) olanda müəllimin səsi, kamerası və ekran paylaşımı da eyni yazıda olur.</p></div>
+    <p class="note">Yazıda dərs zamanı lövhədə edilənlər, qeydlər və çat var. Müəllimin səsi və kamerası hələ yazılmır: bunun üçün ayrıca video xidməti qoşulmalıdır.</p></div>
    <div style="display:grid;gap:16px"><div class="card"><h3>Dərsin qeydləri</h3><ul class="notes" style="margin-top:10px">${(r.notes||[]).map(n=>`<li class="${n.imp?'imp':''}"><time>${n.t}${n.imp?' · ★ vacib':''}</time>${esc(n.x)}</li>`).join('')||'<li class="mini">Qeyd yoxdur.</li>'}</ul></div>
     <div class="card"><h3>Çat</h3><ul class="chat" style="margin-top:10px">${(r.chat||[]).map(m=>`<li class="${m.tch?'tch':''}"><b>${esc(m.w)}<time>${m.t}</time></b>${esc(m.x)}</li>`).join('')}</ul></div></div></div>`;
   const sk=$('#pSeek');A._pl&&A._pl.stop();
@@ -2782,6 +2922,10 @@ new ResizeObserver(()=>{const h=$('#hdr');if(!h.classList.contains('open'))docum
 A.app={R,go,cab,tbl,openPay,openLogin,teachList,subjList,setPending:h=>{pending=h},uava,stTag,ROLE,AT,AF,MT,MF,ST,SF,who,meT,myG,cabOf,get curH(){return curH},get RM(){return RM},LV,sys,isHost,anyReal,sendState,ppl:()=>ppl(),chat:()=>chat()};
 /* data changed in another tab or on the server: redraw the open page unless the person is typing or a dialog is open */
 A.onData(keys=>{if(VIEW[curH]==='ders'||curH==='sinaq'||curH==='sinaq-hazirla')return;const ae=document.activeElement;
+  /* records of who did what change all the time: they only matter on the admin's journal */
+  keys=keys.filter(k=>!((k==='journal'||k==='logins')&&S.role!=='admin'));if(!keys.length)return;
+  /* the open conversation updates itself in place (no full redraw, no flicker) */
+  if($('.view.on #msgs')&&keys.every(k=>k==='dms'||k==='fol'||k==='blocks'))return;
   if($('#mdl').classList.contains('on')||ae&&ae.matches&&ae.matches('input,textarea,select,[contenteditable]'))return;
   if($('.view.on .sh:not(.locked)')||($('.view.on #hwQ')&&$('.view.on #hwQ').textContent.trim()))return; /* an unsent solution or task is open: do not redraw it away */
   const v=VIEW[curH];if(v==='home'){R.home();reveal()}else if(R[v]){const y=scrollY;R[v]();scrollTo(0,y)}header()});
@@ -2811,7 +2955,7 @@ function rooms(){const n=S.user,r=S.role,out=[];const add=(k,t,sub)=>out.push({k
   return out}
 const roomTitle=k=>k==='#staff'?'Müəllimlər otağı':k.slice(3)+' qrupu';
 function contacts(){const n=S.user,r=S.role,out=new Map();const add=(x,rl,sub)=>{if(x&&x!==n&&!out.has(x))out.set(x,{n:x,r:rl,sub:sub||''})};
-  if(r==='sagird'){A.myGroups(n).forEach(g=>add(g.t,'Müəllim',g.subj+' · '+g.id));A.creqs.filter(q=>q.s===n).forEach(q=>add(q.t,'Müəllim',q.subj));(A.fol||[]).filter(f=>f.s===n).forEach(f=>add(f.t,'Müəllim','izləyirsiniz'));A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));
+  if(r==='sagird'){A.myGroups(n).forEach(g=>add(g.t,'Müəllim',g.subj+' · '+g.id));A.creqs.filter(q=>q.s===n).forEach(q=>add(q.t,'Müəllim',q.subj));(A.fol||[]).filter(f=>f.s===n).forEach(f=>add(f.t,A.teachers.some(t=>t.n===f.t)?'Müəllim':A.ADMINS.includes(f.t)?'Admin':'Şagird','izləyirsiniz'));A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));
     /* classmates: only students of the same group */
     A.myGroups(n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu · sinif yoldaşı')))}
   else if(r==='muellim'){A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));A.groups.filter(g=>g.t===n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu')));A.creqs.filter(q=>q.t===n).forEach(q=>add(q.s,'Şagird',q.course));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)))}
@@ -2889,7 +3033,7 @@ function msgsHTML(){if(!S.role)return'';const own=S.role==='sagird'?A.app.who()=
    :'<p class="empty">Soldan kimə yazacağınızı seçin.</p>'}</div></div>`}
 function markRead(){if(!S.dm)return;const c=getConv(S.dm);if(c&&unreadIn(c,S.user)){c.r=c.r||{};c.r[S.user]=Date.now();A.save();badges()}}
 function scrollBody(){const b=$('#dmBody');if(b)b.scrollTop=b.scrollHeight}
-function refreshMsgs(){const box=$('#msgs');if(!box)return;const q=$('#dmQ');$('#dmList').innerHTML=listHTML(q?q.value:'');const b=$('#dmBody');if(b){const at=b.scrollHeight-b.scrollTop-b.clientHeight<60;b.innerHTML=bodyHTML();if(at)scrollBody()}markRead()}
+function refreshMsgs(){const box=$('#msgs');if(!box)return;const q=$('#dmQ'),L=$('#dmList'),lh=listHTML(q?q.value:'');if(L&&L._h!==lh){L.innerHTML=lh;L._h=lh}const b=$('#dmBody');if(b){const bh=bodyHTML();if(b._h!==bh){const at=b.scrollHeight-b.scrollTop-b.clientHeight<60;b.innerHTML=bh;b._h=bh;if(at)scrollBody()}}markRead()}
 /* the «Mesajlar» tab in all three cabinets, with an unread count */
 const dmBadge=()=>S.role?A.unread(S.user)||'':'';
 P.AT.splice(1,0,['mesaj','Mesajlar',dmBadge]);P.MT.splice(1,0,['mesaj','Mesajlar',dmBadge]);P.ST.splice(1,0,['mesaj','Mesajlar',()=>S.role==='sagird'?dmBadge():'']);
@@ -3255,7 +3399,7 @@ function notifs(){const n=S.user,r=S.role,out=[];if(!n)return out;const add=(ts,
     A.results.filter(x=>x.w===n&&x.gts).forEach(x=>add(x.gts,'✅',`Sınaq həlliniz yoxlanıldı: ${x.n} · ${x.s} / ${x.of}`,'sagird','netice'));
     A.creqs.filter(x=>x.s===n&&x.ats).forEach(x=>add(x.ats,'🎓',`${x.t} sorğunuzu təsdiqlədi: ${x.g} qrupuna əlavə olundunuz`,'sagird','kurs'));
     A.reqs.filter(x=>x.s===n&&x.ats).forEach(x=>add(x.ats,'💳',`Ödənişiniz təsdiqləndi: ${x.w}`,'sagird','odenis'));
-    A.lessons.filter(l=>l.st==='Canlı'&&gs.includes(l.g)).forEach(l=>out.push({ts:Date.now(),ic:'🔴',x:`Canlı dərs gedir: ${l.g}`,v:'sagird',tab:'umumi',live:true}))}
+    A.lessons.filter(l=>A.isLive(l)&&gs.includes(l.g)).forEach(l=>out.push({ts:Date.now(),ic:'🔴',x:`Canlı dərs gedir: ${l.g}`,v:'sagird',tab:'umumi',live:true}))}
   if(r==='muellim'){const me=P.meT();
     A.creqs.filter(x=>x.t===me&&x.st==='Gözləyir').forEach(x=>add(x.ts,'🙋',`${x.s} kursunuza yazılmaq istəyir (${x.course})`,'muellim','sorgu'));
     (A.hw||[]).filter(h=>h.by===me).forEach(h=>(A.hws||[]).filter(s=>s.hid===h.id&&s.st!=='Yoxlanıldı').forEach(s=>add(s.ts,'📝',`${s.w} ev tapşırığını göndərdi: ${h.t}`,'muellim','ev')));
@@ -3503,7 +3647,7 @@ const reyler=()=>{const rs=[...(A.rates||[])].filter(r=>!r.hid).sort((a,b)=>b.ts
 at(P.AT,'hesab',['reyler','Rəylər']);P.AF.reyler=reyler;
 
 /* ================= admin: one place to reach every part of the site ================= */
-const hub=()=>{const T=A.teachers,G=A.groups,live=A.lessons.filter(l=>l.st==='Canlı');
+const hub=()=>{const T=A.teachers,G=A.groups,live=A.lessons.filter(l=>A.isLive(l));
   const pub=[['home','Ana səhifə'],['teach','Müəllimlər'],['fenn','Fənlər'],['kurs','Kurslar'],['tests','Sınaqlar'],['books','Nəşrlər'],['news','Xəbərlər'],['faq','Suallar']];
   return`<h2>Hər yerə giriş</h2><p class="lock">Admin saytın bütün bölmələrinə daxil ola bilər: istənilən müəllimin və şagirdin kabineti, bütün qruplar, canlı dərslər, dərs yazıları, sınaqlar və ön səhifə. Kabinetə admin kimi baxanda orada dəyişiklik də edə bilərsiniz.</p>
   ${live.length?`<div class="card" style="border-color:var(--red)"><h3>Canlı dərslər</h3><ul class="wait">${live.map(l=>{const g=A.grp(l.g)||{};return`<li><div><b>${esc(l.g)}</b> · ${esc(g.subj||'')}<br><span class="mini">${esc(g.t||'')} · ${esc(l.t)}</span></div><div class="acts"><button class="btn s r" data-start="${esc(l.g)}">Müəllim kimi daxil ol</button><button class="btn s" data-join="${esc(l.g)}">Şagird ekranı</button></div></li>`}).join('')}</ul></div>`:''}
@@ -4358,5 +4502,156 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-goalet]'))retu
  document.getElementById('instNo').onclick=()=>{box.hidden=true;try{localStorage.setItem('instNo','1')}catch(e){}};
  addEventListener('appinstalled',()=>{box.hidden=true})}
 </script>
+<style>
+.sfeed{display:grid;gap:14px}
+.sfilt{display:flex;gap:6px;flex-wrap:wrap}
+.sfilt button{border:1px solid var(--line,rgba(255,255,255,.15));background:transparent;color:inherit;padding:6px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+.sfilt button.on{background:var(--acc);color:#1b1505;border-color:var(--acc);font-weight:700}
+.unm{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left}
+.unm:hover{text-decoration:underline}
+.pacts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pacts .btn.on{background:var(--coral,#e66);color:#fff}
+.pcm{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.pcm li{background:var(--panel2);border-radius:12px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}
+.pcmF{display:flex;gap:6px}.pcmF input{flex:1;min-width:0}
+.pimg{max-width:100%;max-height:420px;border-radius:12px;object-fit:cover}
+.sugg{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.sugg li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.uprof{display:grid;gap:12px}
+.uprof .head{display:flex;gap:12px;align-items:center}
+.uprof .pava.lg{width:72px;height:72px;font-size:22px;border-radius:50%;display:grid;place-items:center;flex:none;padding:0}
+.uprof .ust{display:flex;gap:8px}.uprof .ust>div{flex:1;background:var(--panel2);border-radius:12px;padding:8px;text-align:center;cursor:pointer}.uprof .ust b{display:block;font-size:20px}.uprof .ust span{font-size:12px;opacity:.8}
+.visI{font-size:12px;opacity:.8}
+</style>
+<script>
+/* social.js: everyone can post, follow anyone, like and comment, open anyone's profile, write to them.
+   Posts can be public, for followers, or for friends (people who follow each other). */
+(()=>{'use strict';
+const A=window.A,{$,$$,esc,tg}=A,S=A.S,P=A.app;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ago=ts=>{const d=new Date(ts),s=(Date.now()-ts)/1000;if(s<60)return'indicə';if(s<3600)return Math.floor(s/60)+' dəq əvvəl';if(s<86400)return Math.floor(s/3600)+' saat əvvəl';return A.p2(d.getDate())+'.'+A.p2(d.getMonth()+1)+'.'+d.getFullYear()+', '+A.hm(d)};
+const me=()=>S.role?S.user:'';
+const isAdm=n=>A.ADMINS.includes(n);
+const teacher=n=>A.teachers.find(t=>t.n===n);
+const student=n=>A.stus.find(s=>s.n===n);
+const exists=n=>isAdm(n)||!!teacher(n)||!!student(n);
+const roleOf=n=>isAdm(n)?'Admin':teacher(n)?'Müəllim':student(n)?'Şagird':'';
+const subOf=n=>{const t=teacher(n);if(t)return A.tF(t);const s=student(n);return s?[s.c,s.fenn].filter(Boolean).join(' · '):''};
+const ava=(n,lg)=>{const ph=A.safeUrl((teacher(n)||student(n)||{}).ph);return`<span class="pava${lg?' lg':''}">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`};
+const nm=n=>`<button type="button" class="unm" data-uprof="${esc(n)}">${esc(n)}</button>`;
+A.uName=nm;
+/* follow graph (A.fol: {s: follower, t: followed}) */
+const fl=()=>A.fol||(A.fol=[]);
+const follows=(a,b)=>fl().some(f=>f.s===a&&f.t===b);
+const followersOf=n=>fl().filter(f=>f.t===n);
+const followingOf=n=>fl().filter(f=>f.s===n);
+const friends=(a,b)=>follows(a,b)&&follows(b,a);
+const blocked=(a,b)=>(A.blocks||[]).some(x=>(x.by===a&&x.who===b)||(x.by===b&&x.who===a));
+/* who may see a post */
+const VIS={all:['🌍','Hamı görür'],fol:['👥','İzləyicilər görür'],dost:['🤝','Yalnız dostlar görür']};
+const canSee=(p,v)=>{if(!p)return false;if(p.by===v||isAdm(v))return true;if(v&&blocked(v,p.by))return false;const k=p.vis||'all';if(k==='all')return true;if(!v)return false;if(k==='fol')return follows(v,p.by);if(k==='dost')return friends(v,p.by);return false};
+const posts=()=>(A.posts||[]).filter(p=>p&&p.id&&p.by);
+const likesOf=id=>(A.likes||[]).filter(l=>l.p===id);
+const cmtsOf=id=>(A.cmts||[]).filter(c=>c.p===id).sort((a,b)=>a.ts-b.ts);
+const openC=new Set();
+
+function folBtn(n,small){const v=me();if(!v||v===n)return'';const on=follows(v,n),back=follows(n,v);
+  return`<button type="button" class="btn ${small?'s ':''}${on?'ghost':'y'}" data-ufol="${esc(n)}">${on?'✓ İzləyirsən':back?'＋ Sən də izlə':'＋ İzlə'}</button>`}
+function msgBtn(n,small){const v=me();if(!v||v===n)return'';return`<button type="button" class="btn ${small?'s ':''}" data-dmto="${esc(n)}">✉ Mesaj yaz</button>`}
+
+function postHTML(p){const v=me(),mine=p.by===v,img=A.safeUrl(p.img),ls=likesOf(p.id),liked=ls.some(l=>l.w===v),cs=cmtsOf(p.id),vi=VIS[p.vis||'all'];
+  const showAll=openC.has(p.id),shown=showAll?cs:cs.slice(-2);
+  return`<article class="card post" data-pid="${esc(p.id)}"><div class="row start" style="gap:10px;flex-wrap:nowrap">${ava(p.by)}<div style="min-width:0">${nm(p.by)} ${roleOf(p.by)?tg(roleOf(p.by),roleOf(p.by)==='Müəllim'?'y':''):''}<br><span class="mini">${ago(p.ts)} · <span class="visI" title="${vi[1]}">${vi[0]} ${vi[1]}</span></span></div>
+   ${mine||isAdm(v)?`<button type="button" class="btn s ghost" style="margin-left:auto" data-sdel="${esc(p.id)}">Sil</button>`:''}</div>
+   ${p.kind==='ugur'?`<p class="ptx">${esc(p.ic||'🏆')} ${esc(p.x||'')}</p>`:`<p class="ptx">${esc(p.x||'')}</p>`}${img?`<img class="pimg" src="${img}" alt="" loading="lazy">`:''}
+   <div class="pacts"><button type="button" class="btn s ${liked?'on':'ghost'}" data-slike="${esc(p.id)}" ${v?'':'disabled'}>${liked?'❤️':'🤍'} ${ls.length||''}</button><span class="mini">💬 ${cs.length}</span>${!mine&&v?msgBtn(p.by,true):''}</div>
+   ${cs.length?`<ul class="pcm">${shown.map(c=>`<li>${nm(c.w)} ${esc(c.x)} <span class="mini">· ${ago(c.ts)}</span>${c.w===v||mine||isAdm(v)?` <button type="button" class="unm mini" data-scdel="${esc(c.id)}" title="Şərhi sil">✕</button>`:''}</li>`).join('')}</ul>${cs.length>2&&!showAll?`<button type="button" class="unm mini" data-smore="${esc(p.id)}">Bütün ${cs.length} şərhə bax</button>`:''}`:''}
+   ${v?`<form class="pcmF" data-scf="${esc(p.id)}"><input name="x" maxlength="500" placeholder="Şərh yaz…" autocomplete="off" required><button class="btn s">Göndər</button></form>`:''}</article>`}
+
+let filt='fol';
+function suggestions(v){const out=[],add=n=>{if(n&&n!==v&&!out.includes(n)&&!follows(v,n)&&!blocked(v,n)&&exists(n))out.push(n)};
+  followersOf(v).forEach(f=>add(f.s));
+  if(S.role==='sagird')A.myGroups(v).forEach(g=>{add(g.t);g.s.forEach(add)});
+  if(S.role==='muellim')A.teachers.forEach(t=>add(t.n));
+  A.teachers.forEach(t=>add(t.n));A.stus.slice(0,40).forEach(s=>add(s.n));
+  return out.slice(0,8)}
+let poImg=null;
+function feed(){const v=me();if(!v)return'<p class="empty">Lenti görmək üçün daxil olun.</p>';
+  const fing=new Set(followingOf(v).map(f=>f.t));
+  let ps=posts().filter(p=>canSee(p,v));
+  if(filt==='fol')ps=ps.filter(p=>p.by===v||fing.has(p.by));else if(filt==='me')ps=ps.filter(p=>p.by===v);
+  ps.sort((a,b)=>b.ts-a.ts);const sg=suggestions(v);
+  return`<h2>Lent</h2><div class="stats"><div class="stat" data-ulist="followers" role="button" tabindex="0"><b>${followersOf(v).length}</b><span>izləyici</span></div><div class="stat" data-ulist="following" role="button" tabindex="0"><b>${followingOf(v).length}</b><span>izlədiyim</span></div><div class="stat"><b>${posts().filter(p=>p.by===v).length}</b><span>paylaşım</span></div></div>
+  <div class="two"><div class="sfeed">
+   <form class="card" id="sPoF" style="display:grid;gap:10px"><h3 style="margin:0">Yeni paylaşım</h3><label class="f">Nə paylaşmaq istəyirsiniz?<textarea name="x" required maxlength="2000" placeholder="Məs.: Bu gün riyaziyyat sınağından 95 bal topladım!"></textarea></label>
+    <div class="row"><label class="btn s">🖼 Şəkil<input type="file" accept="image/*" id="sPoImg" hidden></label><span class="mini" id="sPoImgN">${poImg?'✓ şəkil seçildi':''}</span>
+    <select name="vis" aria-label="Kim görsün" style="max-width:220px">${Object.entries(VIS).map(([k,[i,t]])=>`<option value="${k}">${i} ${t}</option>`).join('')}</select><button class="btn y">Paylaş</button></div>
+    <p class="mini" style="margin:0">«Dostlar» — bir-birinizi izlədiyiniz insanlardır.</p></form>
+   <div class="sfilt">${[['fol','İzlədiklərim'],['all','Hamısı'],['me','Mənim paylaşımlarım']].map(([k,t])=>`<button type="button" class="${filt===k?'on':''}" data-sfilt="${k}">${t}</button>`).join('')}</div>
+   ${ps.map(postHTML).join('')||`<p class="empty">${filt==='fol'?'Hələ burada paylaşım yoxdur. İnsanları izləyin və ya «Hamısı» bölməsinə baxın.':'Hələ paylaşım yoxdur.'}</p>`}
+  </div><div><div class="card"><h3>Kimi izləmək olar</h3><ul class="sugg">${sg.map(n=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap">${ava(n)}<span>${nm(n)}<br><span class="mini">${esc(roleOf(n))}</span></span></span>${folBtn(n,true)}</li>`).join('')||'<li class="empty">Hələ təklif yoxdur.</li>'}</ul></div>
+   <div class="card"><h3>Axtar</h3><input id="sFind" placeholder="Ad yazın…" autocomplete="off"><ul class="sugg" id="sFindR" style="margin-top:8px"></ul></div></div></div>`}
+
+function profile(n){if(!n)return;const v=me(),ps=posts().filter(p=>p.by===n&&canSee(p,v)).sort((a,b)=>b.ts-a.ts);
+  const t=teacher(n),fr=v&&friends(v,n);
+  A.dlg(`<div class="uprof"><div class="head">${ava(n,true)}<div><h3 style="margin:0">${esc(n)}</h3><span class="mini">${esc(roleOf(n))}${subOf(n)?' · '+esc(subOf(n)):''}${fr?' · 🤝 dostsunuz':v&&follows(n,v)?' · sizi izləyir':''}</span></div></div>
+   ${t&&(t.e||t.y)?`<p class="mini" style="margin:0">${esc([t.e,t.y].filter(Boolean).join(' · '))}</p>`:''}
+   <div class="ust"><div data-ulist="followers" data-uof="${esc(n)}" role="button" tabindex="0"><b>${followersOf(n).length}</b><span>izləyici</span></div><div data-ulist="following" data-uof="${esc(n)}" role="button" tabindex="0"><b>${followingOf(n).length}</b><span>izləyir</span></div><div><b>${ps.length}</b><span>paylaşım</span></div></div>
+   <div class="row start">${folBtn(n)}${msgBtn(n)}${!v?'<span class="mini">İzləmək və yazmaq üçün daxil olun.</span>':''}</div>
+   <div style="max-height:50vh;overflow:auto">${ps.map(postHTML).join('')||'<p class="empty">Görünən paylaşım yoxdur.</p>'}</div>
+   <div class="row end"><button class="btn ghost" data-x>Bağla</button></div></div>`,true)}
+A.openProfile=profile;
+
+function userList(kind,n){n=n||me();const ns=(kind==='followers'?followersOf(n).map(f=>f.s):followingOf(n).map(f=>f.t)).filter(exists);
+  A.dlg(`<h3>${esc(n)} · ${kind==='followers'?'izləyicilər':'izlədikləri'}</h3><ul class="sugg">${ns.map(x=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap">${ava(x)}<span>${nm(x)}<br><span class="mini">${esc(roleOf(x))}</span></span></span>${folBtn(x,true)}</li>`).join('')||'<li class="empty">Hələ heç kim yoxdur.</li>'}</ul><div class="row end"><button class="btn ghost" data-x>Bağla</button></div>`)}
+
+/* redraw whatever shows social things */
+const mdlOpen=()=>{const m=$('#mdl');return m&&m.classList.contains('on')};
+let lastProf=null;
+function redraw(){const v=P.cabOf&&S.role?P.cabOf(S.role):null;if(v&&P.curH===v&&['lent','follow','paylas'].includes(S.tab[v]))P.R[v]();
+  if(lastProf&&mdlOpen()&&$('#mdlCard .uprof'))profile(lastProf)}
+A.onData&&A.onData(ks=>{if(ks.some(k=>['posts','fol','likes','cmts'].includes(k))){const a=document.activeElement;if(a&&a.closest&&a.closest('form')&&a.value)return;redraw()}});
+
+function toggleFol(n){const v=me();if(!v){A.toast('İzləmək üçün daxil olun');return}if(n===v||!exists(n))return;
+  const i=fl().findIndex(f=>f.s===v&&f.t===n);if(i>=0){fl().splice(i,1);A.toast(`${n} artıq izlənmir`)}else{fl().push({s:v,t:n,ts:Date.now()});A.toast(`${n} izlənir`)}
+  A.save();redraw()}
+
+/* tabs: the same «Lent» for students, teachers and admins */
+const tab=(list,after,item,fns,fn)=>{const i=list.findIndex(t=>t[0]===item[0]);if(i>=0)list[i]=item;else{const j=list.findIndex(t=>t[0]===after);list.splice(j<0?list.length:j+1,0,item)}fns[item[0]]=fn};
+tab(P.ST,'kurs',['follow','Lent'],P.SF,feed);
+tab(P.MT,'mesaj',['paylas','Lent'],P.MF,feed);
+tab(P.AT,'umumi',['lent','Lent'],P.AF,feed);
+
+/* notifications: new followers, likes and comments on my posts */
+const prevN=A.moreNotifs;A.moreNotifs=(add,r,n,out)=>{if(prevN)prevN(add,r,n,out);const v=P.cabOf(r),t=r==='sagird'?'follow':r==='muellim'?'paylas':'lent';
+  if(r!=='muellim')followersOf(n).forEach(f=>add(f.ts,'⭐',`${f.s} sizi izləməyə başladı`,v,t));
+  const mine=new Set(posts().filter(p=>p.by===n).map(p=>p.id));
+  (A.likes||[]).filter(l=>mine.has(l.p)&&l.w!==n).forEach(l=>add(l.ts,'❤️',`${l.w} paylaşımınızı bəyəndi`,v,t));
+  (A.cmts||[]).filter(c=>mine.has(c.p)&&c.w!==n).forEach(c=>add(c.ts,'💬',`${c.w}: ${String(c.x).slice(0,60)}`,v,t))};
+
+/* actions */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-uprof],[data-ufol],[data-slike],[data-sdel],[data-scdel],[data-smore],[data-sfilt],[data-ulist]');if(!b)return;const d=b.dataset;
+  if(d.uprof!=null){e.preventDefault();e.stopPropagation();lastProf=d.uprof;profile(d.uprof);return}
+  if(d.ufol!=null){e.preventDefault();e.stopPropagation();toggleFol(d.ufol);if(mdlOpen()&&$('#mdlCard .sugg')&&!$('#mdlCard .uprof'))b.outerHTML=folBtn(d.ufol,true);return}
+  if(d.ulist!=null){lastProf=null;userList(d.ulist,d.uof);return}
+  if(d.sfilt!=null){filt=d.sfilt;redraw();return}
+  if(d.smore!=null){openC.add(d.smore);redraw();return}
+  const v=me();if(!v)return;
+  if(d.slike!=null){const i=(A.likes||[]).findIndex(l=>l.p===d.slike&&l.w===v);if(i>=0)A.likes.splice(i,1);else A.likes.push({p:d.slike,w:v,ts:Date.now()});A.save();redraw();return}
+  if(d.sdel!=null){const p=posts().find(x=>x.id===d.sdel);if(!p||!(p.by===v||isAdm(v)))return;A.ask('Paylaşım silinsin?','Paylaşım hamıda silinəcək.','Sil',()=>{A.posts=A.posts.filter(x=>x.id!==p.id);A.likes=(A.likes||[]).filter(l=>l.p!==p.id);A.cmts=(A.cmts||[]).filter(c=>c.p!==p.id);A.save();A.close();redraw()},true);return}
+  if(d.scdel!=null){const c=(A.cmts||[]).find(x=>x.id===d.scdel);if(!c)return;const p=posts().find(x=>x.id===c.p);if(!(c.w===v||(p&&p.by===v)||isAdm(v)))return;A.cmts=A.cmts.filter(x=>x.id!==c.id);A.save();redraw()}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='sPoImg')return;const f=t.files[0];if(!f)return;if(!/^image\//.test(f.type)){A.toast('Yalnız şəkil seçin');return}
+  A.readFile(f,u=>{poImg=u;const s=$('#sPoImgN');if(s)s.textContent='✓ '+f.name})});
+document.addEventListener('submit',e=>{const f=e.target,v=me();
+  if(f.id==='sPoF'){e.preventDefault();e.stopPropagation();if(!v)return;const x=f.x.value.trim();if(!x&&!poImg)return;const vis=VIS[f.vis.value]?f.vis.value:'all';
+    A.posts=A.posts||[];A.posts.unshift({id:uid(),by:v,x,img:poImg,vis,ts:Date.now()});poImg=null;A.logA&&A.logA(`${v} yeni paylaşım etdi`);A.save();
+    A.toast(vis==='all'?'Paylaşıldı: hamı görür':vis==='fol'?`Paylaşıldı: ${followersOf(v).length} izləyiciyə görünür`:'Paylaşıldı: dostlarınız görür');filt='me';redraw();return}
+  if(f.dataset.scf!=null){e.preventDefault();e.stopPropagation();if(!v)return;const x=f.x.value.trim();if(!x)return;A.cmts=A.cmts||[];A.cmts.push({id:uid(),p:f.dataset.scf,w:v,x:x.slice(0,500),ts:Date.now()});openC.add(f.dataset.scf);A.save();f.x.value='';redraw()}},true);
+document.addEventListener('input',e=>{if(e.target.id!=='sFind')return;const q=e.target.value.trim().toLowerCase(),r=$('#sFindR');if(!r)return;if(q.length<2){r.innerHTML='';return}
+  const v=me(),ns=[...new Set([...A.ADMINS,...A.teachers.map(t=>t.n),...A.stus.map(s=>s.n)])].filter(n=>n!==v&&n.toLowerCase().includes(q)).slice(0,10);
+  r.innerHTML=ns.map(n=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap">${ava(n)}<span>${nm(n)}<br><span class="mini">${esc(roleOf(n))}</span></span></span>${folBtn(n,true)}</li>`).join('')||'<li class="empty">Tapılmadı</li>'});
+})();
+</script>
+
 </body>
 </html>
