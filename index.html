@@ -1451,6 +1451,56 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 
 </script>
 <script>
+/* supabase.js: connects the site to the shared Supabase database, so every device sees the same data and live lessons.
+   It gives net.js the same db (doc / collection) and room (on / emit) that it already knows how to use. */
+(()=>{'use strict';
+const SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co',SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
+if(window.claude&&window.claude.use)return;
+const H={apikey:SB_KEY,'Content-Type':'application/json'};
+const rest=(q,o={})=>fetch(SB_URL+'/rest/v1/'+q,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{if(!r.ok){const e=new Error('db '+r.status);e.status=r.status;throw e}return r.status===204||r.status===201?null:r.json()});
+const collOf=p=>p.split('/')[0],idOf=p=>p.slice(p.indexOf('/')+1);
+const snap=(row,path)=>({exists:!!row,id:idOf(path),data:()=>row?row.data:undefined,metadata:{fromCache:false}});
+
+/* ---- realtime socket (Phoenix protocol): database changes + live-lesson broadcast ---- */
+let ws=null,ref=0,joined=false,hb=0,retry=0;const outbox=[],docSubs=new Map(),collSubs=new Map(),roomSubs=new Map();
+const TOPIC='realtime:osa-live';
+function send(o){if(ws&&ws.readyState===1&&(joined||o.event==='phx_join'||o.topic==='phoenix'))ws.send(JSON.stringify(o));else if(o.event==='broadcast')outbox.push(o)}
+function onRow(row){if(!row||!row.path)return;const p=row.path;(docSubs.get(p)||[]).forEach(f=>{try{f(snap(row,p))}catch(e){}});
+  const c=row.coll;if(collSubs.has(c))collSubs.get(c).forEach(s=>{s.rows.set(p,row);s.fire()});seenAt(row.updated_at)}
+function connect(){try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0')}catch(e){return}
+  ws.onopen=()=>{retry=0;send({topic:TOPIC,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs'}]}}});
+    clearInterval(hb);hb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}),25000)};
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.event==='phx_reply'&&m.topic===TOPIC&&m.payload&&m.payload.status==='ok'&&!joined){joined=true;while(outbox.length)send(outbox.shift());catchUp()}
+    else if(m.event==='broadcast'&&m.payload){const p=m.payload;(roomSubs.get(p.event)||[]).forEach(f=>{try{f({data:p.payload,sameTab:false})}catch(x){}})}
+    else if(m.event==='postgres_changes'&&m.payload&&m.payload.data){onRow(m.payload.data.record)}};
+  ws.onclose=()=>{joined=false;clearInterval(hb);setTimeout(connect,Math.min(15000,1000*(2**retry++)))};ws.onerror=()=>{try{ws.close()}catch(e){}}}
+
+/* safety net: every few seconds fetch anything changed since the last look (covers a dropped socket) */
+let since=null;const seenAt=t=>{if(t&&(!since||t>since))since=t};
+async function catchUp(){if(!since)return;try{const rows=await rest('docs?select=path,coll,data,updated_at&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc&limit=500');(rows||[]).forEach(onRow)}catch(e){}}
+setInterval(catchUp,8000);
+
+const db={
+  doc(path){return{
+    async set(data){await rest('docs?on_conflict=path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({path,coll:collOf(path),data})})},
+    async get(){const r=await rest('docs?select=path,data,updated_at&path=eq.'+encodeURIComponent(path));const row=r&&r[0];if(row)seenAt(row.updated_at);return snap(row,path)},
+    onSnapshot(cb,err){if(!docSubs.has(path))docSubs.set(path,[]);docSubs.get(path).push(cb);
+      this.get().then(cb).catch(e=>err&&err(e));return()=>{const a=docSubs.get(path)||[];a.splice(a.indexOf(cb),1)}}}},
+  collection(name){return{
+    onSnapshot(cb,err){const s={rows:new Map(),t:0,fire(){clearTimeout(this.t);this.t=setTimeout(()=>{try{cb({docs:[...this.rows.values()].map(r=>snap(r,r.path))})}catch(e){}},50)}};
+      if(!collSubs.has(name))collSubs.set(name,[]);collSubs.get(name).push(s);
+      rest('docs?select=path,coll,data,updated_at&coll=eq.'+encodeURIComponent(name)).then(rows=>{(rows||[]).forEach(r=>{s.rows.set(r.path,r);seenAt(r.updated_at)});s.fire()}).catch(e=>err&&err(e));
+      return()=>{}}}}};
+const room={on(ev,fn){if(!roomSubs.has(ev))roomSubs.set(ev,[]);roomSubs.get(ev).push(fn);return()=>{}},
+  async emit(ev,payload){send({topic:TOPIC,event:'broadcast',ref:String(++ref),payload:{type:'broadcast',event:ev,payload}})}};
+
+/* only use the server once it answers; otherwise the site keeps working on this device alone */
+const ready=rest('docs?select=path&limit=1').then(()=>{connect();return true}).catch(()=>{console.warn('Supabase əlçatan deyil: sayt yalnız bu cihazda işləyir');return false});
+window.claude={use:async n=>(await ready)?(n==='db'?db:n==='room'?room:null):null};
+})();
+</script>
+<script>
 /* net.js: keeps the site's data and carries live messages.
    - Saves everything in the browser (localStorage) so a reload loses nothing; other tabs on the same device update at once.
    - Where the page runs with a shared database (the published artifact), the same data is stored there and every viewer sees it live.
