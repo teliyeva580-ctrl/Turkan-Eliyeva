@@ -2985,7 +2985,7 @@ function quietRedraw(now){if(!dataDirty||document.visibilityState==='hidden')ret
   if(!now&&Date.now()-lastAct<45000)return;
   if($('#mdl').classList.contains('on'))return;const ae=document.activeElement;if(ae&&ae.matches&&ae.matches('input,textarea,select,[contenteditable]'))return;
   if($('.view.on canvas:not(#season)')||$('.view.on iframe')||$('.view.on .game,.view.on [data-game],.view.on .pdfv'))return;
-  if((S.tab[cabOf(S.role)]||'')==='oyun'&&v===cabOf(S.role))return;
+  if(['oyun','yaris'].includes(S.tab[cabOf(S.role)]||'')&&v===cabOf(S.role))return;
   dataDirty=false;const y=scrollY;
   if(v==='home'){R.home();$$('.rv').forEach(e=>e.classList.add('in'))}else if(R[v])R[v]();
   progScroll=Date.now();scrollTo(0,y);header()}
@@ -4921,6 +4921,121 @@ const oyun=()=>{if(!G.cur)return`<h2>İnkişaf etdirici oyunlar</h2><p class="mi
   const g=GAMES.find(x=>x[0]===G.cur.k);return`<div class="gbar"><button type="button" class="btn s ghost" data-game="">← Oyunlar</button><h2 style="margin:0">${g[1]} ${g[2]}</h2><span class="mini" style="flex-basis:100%">${g[3]}</span>
    <select id="gLvl" aria-label="Çətinlik">${['Asan','Orta','Çətin'].map((x,i)=>`<option value="${i}" ${G.cur.lvl===i?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="btn s y" data-gnew>Yeni oyun</button><button type="button" class="btn s" data-gcheck>Yoxla</button></div><div id="gBox">${G.cur.html()}</div><div class="gwin" id="gMsg" role="status"></div>`};
 addTab(P.ST,'netice',['oyun','🧩 Oyunlar'],P.SF,oyun);
+/* ========== live competitions: children answer the same questions at the same time, the fastest correct answers win ========== */
+const YR={code:null,host:false,st:null,me:null,ans:{},lastDraw:''};
+const BANK=[
+ ['Azərbaycanın paytaxtı hansı şəhərdir?',['Bakı','Gəncə','Sumqayıt','Şəki']],
+ ['Dünyanın ən böyük gölü hansıdır?',['Xəzər dənizi','Baykal','Viktoriya','Ladoqa']],
+ ['Suyun kimyəvi formulu hansıdır?',['H₂O','CO₂','O₂','NaCl']],
+ ['Yerə ən yaxın ulduz hansıdır?',['Günəş','Sirius','Qütb ulduzu','Veqa']],
+ ['Bir ildə neçə ay var?',['12','10','11','13']],
+ ['Üçbucağın daxili bucaqlarının cəmi neçə dərəcədir?',['180°','90°','360°','270°']],
+ ['Günəş sisteminin ən böyük planeti hansıdır?',['Yupiter','Saturn','Yer','Mars']],
+ ['«Xəmsə»nin müəllifi kimdir?',['Nizami Gəncəvi','Məhəmməd Füzuli','İmadəddin Nəsimi','Molla Pənah Vaqif']],
+ ['«Leyli və Məcnun» operasının bəstəkarı kimdir?',['Üzeyir Hacıbəyli','Qara Qarayev','Fikrət Əmirov','Müslüm Maqomayev']],
+ ['Azərbaycanın ən hündür dağı hansıdır?',['Bazardüzü','Şahdağ','Tufandağ','Babadağ']],
+ ['Azərbaycanın ən uzun çayı hansıdır?',['Kür','Araz','Qanıx','Qabırrı']],
+ ['1 kilometr neçə metrdir?',['1000','100','10000','500']],
+ ['İnsan bədənində qanı vuran orqan hansıdır?',['Ürək','Ağciyər','Qaraciyər','Böyrək']],
+ ['Bitkilərin günəş işığı ilə qida hazırlamasına nə deyilir?',['Fotosintez','Tənəffüs','Buxarlanma','Həzm']],
+ ['İngilis dilində «kitab» necədir?',['book','pen','table','door']],
+ ['«apple» sözü nə deməkdir?',['alma','armud','üzüm','nar']],
+ ['Azərbaycan müstəqilliyini hansı ildə bərpa etdi?',['1991','1918','1995','2001']],
+ ['Azərbaycan Xalq Cümhuriyyəti hansı ildə qurulub?',['1918','1920','1991','1905']],
+ ['Dünyanın ən böyük okeanı hansıdır?',['Sakit okean','Atlantik okeanı','Hind okeanı','Şimal Buzlu okeanı']],
+ ['Su normal təzyiqdə neçə dərəcədə qaynayır?',['100 °C','90 °C','80 °C','120 °C']],
+ ['π ədədinin təxmini qiyməti hansıdır?',['3,14','2,71','1,41','3,41']],
+ ['Ən kiçik sadə ədəd hansıdır?',['2','1','0','3']],
+ ['Göy qurşağında neçə rəng var?',['7','5','6','8']],
+ ['Bunlardan hansı məməlidir?',['Delfin','Köpəkbalığı','Qurbağa','Tısbağa']],
+ ['Səs hansı mühitdə yayılmır?',['Vakuumda','Suda','Havada','Dəmirdə']],
+ ['«Kitabi-Dədə Qorqud» hansı janrdadır?',['Dastan','Roman','Pyes','Təmsil']],
+ ['Azərbaycan bayrağında neçə rəng var?',['3','2','4','5']],
+ ['Ən sürətli quru heyvanı hansıdır?',['Gepard','Aslan','At','Ceyran']],
+ ['Kompüterin «beyni» adlanan hissəsi hansıdır?',['Prosessor','Monitor','Klaviatura','Siçan']],
+ ['«O» hansı kimyəvi elementin işarəsidir?',['Oksigen','Qızıl','Gümüş','Dəmir']],
+ ['«Fe» hansı elementin işarəsidir?',['Dəmir','Flüor','Fosfor','Qurğuşun']],
+ ['Bir saatda neçə dəqiqə var?',['60','100','30','90']],
+ ['Düzbucaqlının sahəsi necə tapılır?',['uzunluq × en','uzunluq + en','2 × (uzunluq + en)','uzunluq × uzunluq']],
+ ['Həftədə neçə gün var?',['7','5','6','8']],
+ ['Kvadratın neçə tərəfi var?',['4','3','5','6']]
+];
+const yshuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const yr=(a,b)=>a+(Math.random()*(b-a+1)|0);
+function mathQ(lvl){let q,a;
+  if(lvl===0){const x=yr(2,50),y=yr(2,50);if(Math.random()<.5){q=`${x} + ${y} = ?`;a=x+y}else{const [m,n]=x>y?[x,y]:[y,x];q=`${m} − ${n} = ?`;a=m-n}}
+  else if(lvl===1){const x=yr(2,12),y=yr(2,12);const t=yr(0,2);if(t===0){q=`${x} × ${y} = ?`;a=x*y}else if(t===1){q=`${x*y} : ${x} = ?`;a=y}else{const z=yr(2,20);q=`${x} × ${y} + ${z} = ?`;a=x*y+z}}
+  else{const t=yr(0,3);if(t===0){const p=[10,20,25,50][yr(0,3)],n=yr(1,20)*20;q=`${n} ədədinin ${p}%-i neçədir?`;a=n*p/100}else if(t===1){const n=yr(11,25);q=`${n}² = ?`;a=n*n}
+    else if(t===2){const x=yr(2,12),k=yr(2,9),b=yr(1,30);q=`${k}x + ${b} = ${k*x+b} olarsa, x = ?`;a=x}else{const x=yr(12,40),y=yr(12,40);q=`${x} × ${y} = ?`;a=x*y}}
+  const o=new Set([a]);while(o.size<4){const d=a+(yr(1,Math.max(3,Math.round(Math.abs(a)*.15)))*(Math.random()<.5?-1:1));if(d>=0)o.add(d)}
+  const opts=yshuf([...o]).map(String);return{q,o:opts,a:opts.indexOf(String(a))}}
+function makeQs(src,n){if(src==='bilik')return yshuf(BANK).slice(0,n).map(([q,o])=>{const s=yshuf(o);return{q,o:s,a:s.indexOf(o[0])}});
+  const lvl=+src.slice(-1)||0;return Array.from({length:n},()=>mathQ(lvl))}
+const SRC=[['riyaziyyat0','➕ Riyaziyyat · asan'],['riyaziyyat1','✖️ Riyaziyyat · orta'],['riyaziyyat2','🧮 Riyaziyyat · çətin'],['bilik','🌍 Ümumi bilik']];
+const ysend=(k,d)=>A.bus.emit('game',{code:YR.code,k,...d});
+/* what everyone sees: the answer of the current question only after it closes */
+const pubSt=st=>({...st,qs:undefined,q:st.qs[st.i]?{q:st.qs[st.i].q,o:st.qs[st.i].o,a:st.phase==='q'?null:st.qs[st.i].a}:null});
+const yBroadcast=()=>{if(YR.host&&YR.st)ysend('state',{st:pubSt(YR.st)})};
+function yNext(){const st=YR.st;st.i++;if(st.i>=st.qs.length){st.phase='end';st.endAt=Date.now()}else{st.phase='q';st.qAt=Date.now();st.qEnd=st.qAt+st.sec*1000;st.got={}}yBroadcast();yDraw()}
+function yReveal(){const st=YR.st;if(st.phase!=='q')return;st.phase='reveal';st.revEnd=Date.now()+4000;yBroadcast();yDraw()}
+setInterval(()=>{if(!YR.host||!YR.st)return;const st=YR.st,now=Date.now();
+  if(st.phase==='q'&&(now>=st.qEnd||Object.keys(st.players).length&&Object.keys(st.got).length>=Object.keys(st.players).length))yReveal();
+  else if(st.phase==='reveal'&&now>=st.revEnd)yNext();
+  if(now-(YR.lastB||0)>2000){YR.lastB=now;yBroadcast()}},400);
+setInterval(()=>{if(YR.code&&YR.st&&(YR.st.phase==='q'||YR.st.phase==='reveal'))yTick()},250);
+A.bus.on('game',m=>{if(!m||!YR.code||m.code!==YR.code)return;
+  if(YR.host){const st=YR.st;if(!st)return;
+    if(m.k==='hello'&&m.n){if(!st.players[m.n]){if(st.phase!=='lobby'&&st.phase!=='q'&&st.phase!=='reveal')return;st.players[m.n]={s:0,ok:0}}yBroadcast();yDraw()}
+    if(m.k==='ans'&&st.phase==='q'&&m.i===st.i&&st.players[m.n]&&!(m.n in st.got)){const q=st.qs[st.i],ok=m.c===q.a,left=Math.max(0,Math.min(1,(st.qEnd-Date.now())/(st.sec*1000)));
+      const pts=ok?500+Math.round(500*left):0;st.got[m.n]={c:m.c,pts};st.players[m.n].s+=pts;if(ok)st.players[m.n].ok++;yBroadcast();yDraw()}
+    if(m.k==='bye'&&m.n&&st.phase==='lobby'){delete st.players[m.n];yBroadcast();yDraw()}}
+  else if(m.k==='state'&&m.st){const was=YR.st;YR.st=m.st;if(!was||was.i!==m.st.i||was.phase!==m.st.phase)YR.picked=was&&was.i===m.st.i?YR.picked:null;yDraw()}});
+const board=st=>Object.entries(st.players||{}).sort((a,b)=>b[1].s-a[1].s);
+const yTimer=st=>{const left=Math.max(0,(st.qEnd-Date.now())/1000);return`<div class="ytime"><i style="width:${Math.min(100,left/st.sec*100)}%"></i></div><p class="mini" style="text-align:center;margin:4px 0 0"><b id="yLeft">${Math.ceil(left)}</b> saniyə</p>`};
+function yTick(){const st=YR.st,bar=document.querySelector('.ytime i'),l=$('#yLeft');if(!st||st.phase!=='q'||!bar)return;const left=Math.max(0,(st.qEnd-Date.now())/1000);bar.style.width=Math.min(100,left/st.sec*100)+'%';if(l)l.textContent=Math.ceil(left)}
+const COL=['#e74c3c','#3498db','#f1c40f','#2ecc71'],SH=['▲','◆','●','■'];
+function yaris(){const st=YR.st,me=P.meT?S.user:S.user;
+  if(!YR.code)return`<h2>⚡ Canlı yarış</h2><p class="mini">Dostlarınla eyni anda eyni suallara cavab ver: kim daha tez və düz cavab versə, o qalib gəlir.</p>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+    <form class="card" id="yJoin"><h3>Yarışa qoşul</h3><p class="mini">Yarışı yaradan adamın verdiyi 6 rəqəmli kodu yaz.</p><input name="c" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required aria-label="Yarış kodu" style="font:800 28px 'Inter Tight',sans-serif;letter-spacing:.2em;text-align:center"><button class="btn y" style="margin-top:10px;width:100%">Qoşul</button></form>
+    <form class="card" id="yNew"><h3>Yarış yarat</h3><label class="f">Suallar<select name="src">${SRC.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label>
+     <div class="row" style="gap:10px"><label class="f" style="flex:1">Sual sayı<select name="n"><option>5</option><option selected>10</option><option>15</option></select></label><label class="f" style="flex:1">Hər sual<select name="sec"><option value="10">10 san</option><option value="15" selected>15 san</option><option value="20">20 san</option><option value="30">30 san</option></select></label></div>
+     <button class="btn" style="width:100%">Yarat və kodu al</button></form></div>`;
+  if(!st)return`<div class="card"><p>⏳ Yarışa qoşulursan… Kod: <b>${esc(YR.code)}</b></p><p class="mini">Yarışı yaradan adam səhifədən çıxmayıbsa, bir neçə saniyəyə açılacaq.</p><button type="button" class="btn s ghost" data-yleave>Çıx</button></div>`;
+  const pl=board(st),n=pl.length,top=`<div class="ybar"><span>Kod: <b class="ycode">${esc(st.code)}</b></span><span class="mini">${esc(st.src)} · ${st.qs?st.qs.length:st.total} sual · ${n} iştirakçı</span><button type="button" class="btn s ghost" data-yleave>Çıx</button></div>`;
+  const lead=(k=5)=>`<ol class="ylead">${pl.slice(0,k).map(([nm,p],i)=>`<li class="${nm===me?'me':''}"><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(nm)}</span><b>${p.s}</b></li>`).join('')||'<li class="mini">Hələ iştirakçı yoxdur.</li>'}</ol>`;
+  if(st.phase==='lobby')return top+`<div class="card" style="text-align:center"><p class="mini">Bu kodu dostlarına göndər: onlar «Canlı yarış» bölməsində «Yarışa qoşul» yazıb kodu daxil etsinlər.</p><p class="ybig">${esc(st.code)}</p>
+    <a class="btn s ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Onlayn Sınaq Akademiyasında canlı yarışa qoşul! Kod: '+st.code)}">WhatsApp ilə göndər</a>
+    <h3 style="margin-top:18px">Qoşulanlar (${n})</h3><div class="ypl">${pl.map(([nm])=>`<span>${esc(nm)}</span>`).join('')||'<span class="mini">Gözlənilir…</span>'}</div>
+    ${YR.host?`<button type="button" class="btn y" data-ystart ${n?'':'disabled'} style="margin-top:16px">▶ Yarışı başlat</button>`:'<p class="mini" style="margin-top:16px">Yarışı yaradan adam başladanda suallar burada görünəcək.</p>'}</div>`;
+  if(st.phase==='end')return top+`<div class="card" style="text-align:center"><h2>🏆 Yarış bitdi</h2><div class="ypod">${[1,0,2].map(i=>pl[i]?`<div class="p${i}"><b>${['🥇','🥈','🥉'][i]}</b><span>${esc(pl[i][0])}</span><em>${pl[i][1].s} xal · ${pl[i][1].ok} düz</em></div>`:'').join('')}</div>${lead(50)}
+    ${YR.host?'<button type="button" class="btn y" data-yagain>Yeni yarış</button>':''}</div>`;
+  const q=YR.host?{...st.qs[st.i],a:st.phase==='q'?null:st.qs[st.i].a}:st.q,i=st.i,total=st.total;
+  if(YR.host)return top+`<div class="card"><p class="mini">Sual ${i+1} / ${total}</p><h2 class="yq">${esc(q.q)}</h2>${st.phase==='q'?yTimer(st):''}
+    <div class="yopts">${q.o.map((o,k)=>`<div class="yopt ${st.phase!=='q'?(k===q.a?'ok':'no'):''}" style="--c:${COL[k]}"><span>${SH[k]}</span>${esc(o)}${st.phase!=='q'?` <em>${Object.values(st.got||{}).filter(g=>g.c===k).length}</em>`:''}</div>`).join('')}</div>
+    <p class="mini">Cavab verən: ${Object.keys(st.got||{}).length} / ${n}</p>${st.phase==='reveal'?lead():''}<button type="button" class="btn s" data-ynext>${st.phase==='q'?'Cavabı göstər':'Növbəti sual →'}</button></div>`;
+  const mine=(st.got||{})[me],picked=YR.picked;
+  return top+`<div class="card"><p class="mini">Sual ${i+1} / ${total}</p><h2 class="yq">${esc(q.q)}</h2>${st.phase==='q'?yTimer(st):''}
+    <div class="yopts">${q.o.map((o,k)=>`<button type="button" class="yopt ${st.phase!=='q'?(k===q.a?'ok':(k===picked?'bad':'no')):(picked===k?'sel':'')}" style="--c:${COL[k]}" data-ypick="${k}" ${st.phase!=='q'||picked!=null?'disabled':''}><span>${SH[k]}</span>${esc(o)}</button>`).join('')}</div>
+    ${st.phase==='q'?(picked!=null?'<p class="banner" style="margin:0">✅ Cavabın qəbul edildi. Digərlərini gözləyirik…</p>':''):`<p class="banner ${mine&&mine.pts?'':'err'}" style="margin:0">${mine?(mine.pts?`🎉 Düzdür! +${mine.pts} xal`:'❌ Səhv cavab'):'⌛ Vaxt bitdi'}</p>${lead()}`}</div>`}
+function yDraw(){const box=$('#yBox');if(!box)return;const h=yaris();if(h!==YR.lastDraw){box.innerHTML=h;YR.lastDraw=h}}
+const yWrap=()=>`<div id="yBox">${yaris()}</div>`;
+addTab(P.ST,'oyun',['yaris','⚡ Canlı yarış'],P.SF,()=>{YR.lastDraw='';return yWrap()});
+addTab(P.MT,'quiz',['yaris','⚡ Canlı yarış'],P.MF,()=>{YR.lastDraw='';return yWrap()});
+document.addEventListener('submit',e=>{const f=e.target;
+  if(f.id==='yJoin'){e.preventDefault();if(!S.user){A.toast('Əvvəlcə daxil olun');return}const c=String(f.c.value).trim();if(!/^\d{6}$/.test(c))return;Object.assign(YR,{code:c,host:false,st:null,picked:null});yDraw();
+    let n=0;const hi=()=>{if(YR.code!==c||YR.st&&YR.st.players&&YR.st.players[S.user])return;ysend('hello',{n:S.user});if(++n<10)setTimeout(hi,1500)};hi()}
+  if(f.id==='yNew'){e.preventDefault();if(!S.user){A.toast('Əvvəlcə daxil olun');return}const src=f.src.value,cnt=+f.n.value,sec=+f.sec.value;
+    const code=String(100000+(Math.random()*900000|0));Object.assign(YR,{code,host:true,picked:null});
+    YR.st={code,host:S.user,src:(SRC.find(x=>x[0]===src)||[,''])[1],qs:makeQs(src,cnt),total:cnt,sec,phase:'lobby',i:-1,players:{},got:{}};yBroadcast();yDraw()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ystart],[data-ynext],[data-yagain],[data-yleave],[data-ypick]');if(!t)return;
+  if(t.matches('[data-ystart]')&&YR.host){yNext()}
+  else if(t.matches('[data-ynext]')&&YR.host){YR.st.phase==='q'?yReveal():yNext()}
+  else if(t.matches('[data-yagain]')&&YR.host){Object.assign(YR,{code:null,host:false,st:null});yDraw()}
+  else if(t.matches('[data-yleave]')){if(YR.code&&!YR.host)ysend('bye',{n:S.user});Object.assign(YR,{code:null,host:false,st:null,picked:null});yDraw()}
+  else if(t.matches('[data-ypick]')&&!YR.host&&YR.st&&YR.st.phase==='q'&&YR.picked==null){const c=+t.dataset.ypick;YR.picked=c;ysend('ans',{n:S.user,i:YR.st.i,c});
+    let k=0;const again=()=>{if(!YR.st||YR.st.i===undefined||YR.st.phase!=='q'||(YR.st.got&&S.user in YR.st.got)||++k>4)return;ysend('ans',{n:S.user,i:YR.st.i,c});setTimeout(again,1500)};setTimeout(again,1500);yDraw()}});
+
 const redrawG=()=>{const b=$('#gBox');if(b&&G.cur)b.innerHTML=G.cur.html()};
 const msg=(t,ok)=>{const m=$('#gMsg');if(m)m.innerHTML=t?`<p class="banner ${ok?'':'err'}" style="margin:0">${t}</p>`:''};
 /* Sudoku */
@@ -5109,6 +5224,18 @@ document.addEventListener('click',e=>{if(e.target.closest('#jBig')){const b=docu
 .vup .row{gap:8px;justify-content:flex-start;flex-wrap:wrap}
 .vids{display:grid;gap:10px;margin-bottom:14px}.vids .vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .vids iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vids .vwait{padding:16px;border:1px dashed var(--line);border-radius:14px}
+.ybar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.ycode{font:800 20px 'Inter Tight',sans-serif;letter-spacing:.12em;color:var(--acc)}
+.ybig{font:900 clamp(44px,12vw,72px) 'Inter Tight',sans-serif;letter-spacing:.15em;color:var(--acc);margin:6px 0 12px}
+.ypl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ypl span{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.yq{font-size:clamp(22px,5vw,34px);margin:6px 0 14px;text-align:center}
+.ytime{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.ytime i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+.yopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:16px 0}
+.yopt{display:flex;gap:12px;align-items:center;min-height:64px;padding:12px 16px;border-radius:14px;border:0;background:var(--c);color:#fff;font:700 18px 'Inter Tight',sans-serif;text-align:left;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.yopt span{font-size:22px;opacity:.85}.yopt em{margin-left:auto;font-style:normal;background:rgba(0,0,0,.25);padding:2px 10px;border-radius:99px}
+.yopt:disabled{cursor:default}.yopt.sel{outline:4px solid #fff;outline-offset:2px}.yopt.no{opacity:.35}.yopt.bad{opacity:.55;outline:3px dashed #fff}.yopt.ok{outline:4px solid #fff;box-shadow:0 0 0 8px rgba(46,204,113,.35)}
+.ylead{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}.ylead li{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05)}.ylead li.me{outline:2px solid var(--acc)}
+.ypod{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:14px 0}.ypod div{display:grid;gap:4px;justify-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);min-width:90px}
+.ypod .p0{padding-bottom:34px;background:rgba(241,196,15,.18)}.ypod b{font-size:34px}.ypod em{font-style:normal;font-size:12px;opacity:.8}
 .vban{flex:1 1 100%;width:100%;box-sizing:border-box;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;background:rgba(255,107,91,.12);border:1px solid rgba(255,107,91,.5);border-radius:12px;margin:8px 0;font-size:14px}.vban[hidden]{display:none}
 .qzr li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.qzr li:last-child{border:0}
 </style>
