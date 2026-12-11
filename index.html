@@ -1551,10 +1551,14 @@ let polling=false;
 async function catchUp(){if(!since||polling)return;polling=true;try{
     const from=new Date(new Date(since).getTime()-4000).toISOString();
     for(let off=0;off<20000;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=neq.osabig&updated_at=gt.'+enc(from)+'&order=updated_at.asc&limit=1000&offset='+off);
-      (rows||[]).forEach(onRow);if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
+      let fresh=0;(rows||[]).forEach(r=>{if(r.updated_at&&got.get(r.path)!==r.updated_at&&Date.now()-Date.parse(r.updated_at)>2500)fresh++;onRow(r)});
+      /* the socket is connected but did not bring these changes: until it does, check often */
+      if(fresh&&joined[T_DB])missUntil=Date.now()+300000;
+      if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
+let missUntil=0;
 let liveUntil=0;
 /* the socket brings changes at once; polling is only a safety net, so it runs often only when the socket is down */
-let lastPoll=0;setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||(document.visibilityState==='visible'&&Date.now()-lastPoll>15000)){lastPoll=Date.now();catchUp()}},2500);
+let lastPoll=0;setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||(missUntil>Date.now()&&document.visibilityState==='visible')||(document.visibilityState==='visible'&&Date.now()-lastPoll>15000)){lastPoll=Date.now();catchUp()}},2500);
 setInterval(()=>{if(liveUntil>Date.now()&&!joined[T_LIVE])catchUp()},1200);
 addEventListener('focus',catchUp);addEventListener('online',catchUp);
 
