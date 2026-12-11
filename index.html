@@ -1533,10 +1533,11 @@ function connect(){try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime
 let polling=false;
 async function catchUp(){if(!since||polling)return;polling=true;try{
     const from=new Date(new Date(since).getTime()-4000).toISOString();
-    for(let off=0;off<20000;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&updated_at=gt.'+enc(from)+'&order=updated_at.asc&limit=1000&offset='+off);
+    for(let off=0;off<20000;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=neq.osabig&updated_at=gt.'+enc(from)+'&order=updated_at.asc&limit=1000&offset='+off);
       (rows||[]).forEach(onRow);if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
 let liveUntil=0;
-setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||document.visibilityState==='visible')catchUp()},2500);
+/* the socket brings changes at once; polling is only a safety net, so it runs often only when the socket is down */
+let lastPoll=0;setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||(document.visibilityState==='visible'&&Date.now()-lastPoll>15000)){lastPoll=Date.now();catchUp()}},2500);
 setInterval(()=>{if(liveUntil>Date.now()&&!joined[T_LIVE])catchUp()},1200);
 addEventListener('focus',catchUp);addEventListener('online',catchUp);
 
@@ -2346,8 +2347,9 @@ R.home=()=>{
   const fl=$('#floaters');if(!fl.children.length){const sy='π ∑ √ ∫ ∞ △ x² α β ∠ ≈ ½ θ Δ ƒ(x) ∈ ⊥ %'.split(' '),co=['#f6b93b','#3fd0a0','#ff7a59','#6cc3ff','#f3f0e6'];
     fl.innerHTML=sy.map((s,i)=>{const h=A.hash(s+i);/* symbols stay at the left and right edges so they never sit on the text */return`<span style="left:${i%2?h%9:87+h%9}%;top:${(h>>5)%90}%;--fs:${22+(h>>3)%40}px;--c:${co[i%5]};--t:${10+(h%9)}s;--dl:-${h%7}s;--dx:${(h%80)-40}px;--dy:${((h>>4)%80)-40}px;--r:${(h%60)-30}deg">${s}</span>`}).join('')}
   const st=[[A.SUBJ.length,'fənn'],[A.teachers.length,'müəllim'],[A.tests.filter(t=>t.pub).length,'sınaq']];
-  $('#stats').innerHTML=st.map(s=>`<div class="stat"><b data-count="${s[0]}">0</b><span>${s[1]}</span></div>`).join('');
-  const sio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;sio.disconnect();$$('[data-count]').forEach(b=>{const n=+b.dataset.count,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}));sio.observe($('#stats'));
+  /* the numbers count up once per visit; later redraws show them as they are */
+  $('#stats').innerHTML=st.map(s=>`<div class="stat"><b ${A._cnted?'':`data-count="${s[0]}"`}>${A._cnted?s[0]:0}</b><span>${s[1]}</span></div>`).join('');
+  const sio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;sio.disconnect();A._cnted=1;$$('[data-count]').forEach(b=>{const n=+b.dataset.count,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}));sio.observe($('#stats'));
   slides();
   $('#bookVid').innerHTML=A.bookVid?`<video controls playsinline preload="metadata" src="${A.bookVid}"></video>`:`<div><div class="play"></div><p style="font:700 20px 'Inter Tight',sans-serif;margin:0">Təqdimat videosu</p><p class="mini" style="margin:4px 0 0">Video admin panelindən yüklənəndə burada oynayacaq.</p></div>`;
   $('#achList').innerHTML=A.ach.map((a,i)=>stag(`<div class="card hov"><div class="ava" style="cursor:default;aspect-ratio:16/9">🏆</div><h3>${esc(a.n)}</h3><p class="k">${esc(a.r)} · ${esc(a.w)}</p></div>`,i)).join('');
@@ -2736,7 +2738,7 @@ A.bus.on('lesson',(m,from)=>{
       if(p)Object.assign(p,{j:p.j!=null?p.j:late,late:p.late!=null?p.late:late,at:p.at||Date.now(),out:false,real:true,cam:false});else RM.ppl.push(p={n:m.n,late,j:late,at:Date.now(),cam:false,mic:false,hand:false,out:false,real:true,invited:true});
       sys(m.n+' dərsə qoşuldu');ppl();cams();sendState()}break;
    case 'bye':if(host){const p=RM.ppl.find(x=>x.n===m.n);if(p){p.real=false;sys(m.n+' dərsdən çıxdı');ppl()}}break;
-   case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,rec:r.rec!==false,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);if(A.toolRecv)A.toolRecv(m.tool);R.ders();A.toast('Müəllimin canlı dərsinə qoşuldunuz')}break;
+   case 'state':if(!host){const r=m.rm;Object.assign(RM,{remote:true,name:r.name,start:r.start,dur:r.dur,spen:r.spen,rec:r.rec!==false,notes:r.notes||[],chat:r.chat||[],teacher:r.teacher,ppl:r.ppl||RM.ppl});A.B.load(m.board);if(A.quizRecv)A.quizRecv(m.quiz);if(A.toolRecv)A.toolRecv(m.tool);R.ders();if(!RM._joinT){RM._joinT=1;A.toast('Müəllimin canlı dərsinə qoşuldunuz')}}break;
    case 'op':A.B.applyRemote(m.op);break;
    case 'chat':if(!RM.chat.some(x=>x.id&&x.id===m.m.id)){RM.chat.push(m.m);chat()}break;
    case 'rm':if(!host){Object.assign(RM,m.p);R.ders()}break;
@@ -2823,7 +2825,7 @@ $('#invF').onsubmit=e=>{e.preventDefault();const n=$('#invSel').value;if(!n)retu
 $('#bEnd').onclick=()=>{const cut0=recCut(),has=cut0.total>=1000;
   const c=A.dlg(`<h3>Dərsi bitir</h3><form id="endF" style="display:grid;gap:12px"><label>Bu dərsin mövzusu<input id="endT" required placeholder="Məs.: Kvadrat tənliklər, 3-cü hissə"></label><p class="mini" style="margin:0">${has?`Yazılan hissə (${Math.max(1,Math.round(cut0.total/60000))} dəq), lövhə, qeydlər və çat qrupun bütün şagirdlərinin kabinetinə düşəcək. Yazı dayandırılan hissələr yazıya düşmür.`:'Bu dərsdə yazı aparılmayıb: dərs yazısı saxlanmayacaq. Yazmaq istəyirsinizsə, «Davam et» basıb «⏺ Yazını başlat» düyməsindən istifadə edin.'}</p><div class="row end"><button type="button" class="btn ghost" data-x>Davam et</button><button class="btn r">${has?'Bitir və yadda saxla':'Yazısız bitir'}</button></div></form>`);
   c.querySelector('#endF').onsubmit=e=>{e.preventDefault();const d=new Date(),cut=recCut(),mins=Math.max(1,Math.round(cut.total/60000));
-    if(cut.total>=1000)A.recs.unshift({id:'r'+Date.now(),g:RM.g,d:A.today(),wd:A.WD[d.getDay()],t:c.querySelector('#endT').value.trim(),m:mins,aj:A.hm(new Date(RM.start)),ops:cut.ops,dur:Math.max(3000,cut.total),notes:RM.notes.slice(),chat:cut.chat,live:1,jn:Object.fromEntries(RM.ppl.filter(p=>p.at&&!p.out).map(p=>[p.n,A.hm(new Date(p.at))]))});
+    if(cut.total>=1000)A.recs.unshift({id:'r'+Date.now(),g:RM.g,d:A.today(),wd:A.WD[d.getDay()],t:c.querySelector('#endT').value.trim(),m:mins,aj:A.hm(new Date(RM.start)),ops:cut.ops,dur:Math.max(3000,cut.total),notes:RM.notes.slice(),chat:cut.chat,qz:(RM.quiz||[]).slice(),vp:A.vrecOn&&A.vrecOn(RM.g)?1:0,live:1,jn:Object.fromEntries(RM.ppl.filter(p=>p.at&&!p.out).map(p=>[p.n,A.hm(new Date(p.at))]))});
     const saved=cut.total>=1000,l=A.lessons.find(x=>x.g===RM.g);if(l)l.st='Bitib';LV('end');stopMedia();RM=null;A.B.onRec=null;A.close();A.toast(saved?'Dərs yadda saxlanıldı: şagird kabinetlərində görünür':'Dərs bitdi. Yazı aparılmadığı üçün dərs yazısı saxlanmadı.');const v=cabOf(S.role);S.tab[v]='yazi';go(v)}};
 $$('.stabs button').forEach(b=>b.onclick=()=>{$$('.stabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.side2 .sp').forEach(p=>p.classList.toggle('on',p.id==='sp-'+b.dataset.sp))});
 $('#emo').onclick=e=>{const b=e.target.closest('[data-e]');if(!b||!RM)return;const em=b.dataset.e;flyEmo(em,S.user);LV('emo',{em,n:S.user});
@@ -2837,14 +2839,14 @@ R.izle=()=>{const r=A.recs.find(x=>x.id===S.rec);if(!r){$('#izMain').innerHTML='
   const fmt=ms=>{const s=Math.round(ms/1000);return((s/60)|0)+':'+A.p2(s%60)};
   $('#izMain').innerHTML=`<a class="btn s ghost" href="#${S.role==='sagird'||S.viewStu?'sagird':cabOf(S.role)}">← Geri</a>
    <div class="izgrid" style="margin-top:16px"><div><h1 class="sm">${esc(r.t)}</h1><p class="mini" style="margin:6px 0 14px">${esc(r.g)} · ${esc(r.d)}, ${esc(r.wd)} · ${r.m} dəqiqəlik dərs</p>
-    <div class="pboard"><canvas id="pc" aria-label="Dərsin lövhəsi"></canvas></div>
+    ${A.vidHTML?A.vidHTML(r):''}<div class="pboard"><canvas id="pc" aria-label="Dərsin lövhəsi"></canvas></div>
     <div class="pctl"><button class="pplay" id="pPlay" aria-label="Oynat">▶</button><input type="range" id="pSeek" min="0" max="${r.dur}" step="100" value="0" aria-label="Yazının yeri"><span id="pTime" class="nw">0:00 / ${fmt(r.dur)}</span>
      <select id="pSpd" aria-label="Sürət"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><span class="tag" id="pPg">Səhifə 1</span></div>
-    <p class="note">Yazıda dərs zamanı lövhədə edilənlər, qeydlər və çat var. Müəllimin səsi və kamerası hələ yazılmır: bunun üçün ayrıca video xidməti qoşulmalıdır.</p></div>
+    <p class="note">${(r.vids&&r.vids.length)?'Yuxarıda dərsin tam videosudur: kamera, səs, ekran, PDF və quiz. Bu isə lövhənin ayrıca yazısıdır: sürətini dəyişib istədiyiniz yerə keçə bilərsiniz.':'Bu, lövhənin yazısıdır: dərsdə lövhədə edilənlər, qeydlər və çat. Müəllim dərsi «🎥 Videonu yaz» ilə yazanda tam video da burada görünür.'}</p></div>
    <div style="display:grid;gap:16px"><div class="card"><h3>Dərsin qeydləri</h3><ul class="notes" style="margin-top:10px">${(r.notes||[]).map(n=>`<li class="${n.imp?'imp':''}"><time>${n.t}${n.imp?' · ★ vacib':''}</time>${esc(n.x)}</li>`).join('')||'<li class="mini">Qeyd yoxdur.</li>'}</ul></div>
-    <div class="card"><h3>Çat</h3><ul class="chat" style="margin-top:10px">${(r.chat||[]).map(m=>`<li class="${m.tch?'tch':''}"><b>${esc(m.w)}<time>${m.t}</time></b>${esc(m.x)}</li>`).join('')}</ul></div></div></div>`;
+    ${A.qzHTML?A.qzHTML(r):''}<div class="card"><h3>Çat</h3><ul class="chat" style="margin-top:10px">${(r.chat||[]).map(m=>`<li class="${m.tch?'tch':''}"><b>${esc(m.w)}<time>${m.t}</time></b>${esc(m.x)}</li>`).join('')}</ul></div></div></div>`;
   const sk=$('#pSeek');A._pl&&A._pl.stop();
-  A._pl=A.player($('#pc'),r.ops,r.dur,(T,on,pg,n)=>{sk.value=T;$('#pTime').textContent=fmt(T)+' / '+fmt(r.dur);$('#pPlay').textContent=on?'❚❚':'▶';$('#pPlay').setAttribute('aria-label',on?'Dayandır':'Oynat');$('#pPg').textContent=`Səhifə ${pg} / ${n}`});
+  A._pl=A.player($('#pc'),r.ops,r.dur,(T,on,pg,n)=>{if(!$('#pTime'))return;sk.value=T;$('#pTime').textContent=fmt(T)+' / '+fmt(r.dur);$('#pPlay').textContent=on?'❚❚':'▶';$('#pPlay').setAttribute('aria-label',on?'Dayandır':'Oynat');$('#pPg').textContent=`Səhifə ${pg} / ${n}`});
   $('#pPlay').onclick=()=>A._pl.toggle();sk.oninput=()=>A._pl.seek(+sk.value);$('#pSpd').onchange=e=>A._pl.speed(+e.target.value);
   new ResizeObserver(()=>A._pl.draw()).observe($('.pboard'));setTimeout(()=>A._pl.draw(),30)};
 document.addEventListener('osa-img',()=>{if(curH==='izle'&&A._pl)A._pl.draw()});
@@ -2949,7 +2951,9 @@ if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion: r
   addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;const t=e.target;ring.classList.add('on');
     ring.classList.toggle('big',!!(t.closest&&t.closest('a,button,[role=button],label,select,.card.hov')));ring.classList.toggle('hide',!!(t.closest&&t.closest('.boardwrap,.pboard,input,textarea,[contenteditable]')))},{passive:true});
   document.documentElement.addEventListener('mouseleave',()=>ring.classList.remove('on'));
-  const loop=()=>{rx+=(x-rx)*.2;ry+=(y-ry)*.2;ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;requestAnimationFrame(loop)};loop();
+  /* the cursor ring moves only while the mouse moves, and rests in the lesson room */
+  let lr=0;const loop=()=>{const dx=x-rx,dy=y-ry;rx+=dx*.2;ry+=dy*.2;ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;lr=Math.abs(dx)+Math.abs(dy)>.5&&document.body.dataset.view!=='ders'?requestAnimationFrame(loop):0};
+  addEventListener('pointermove',()=>{if(!lr)lr=requestAnimationFrame(loop)},{passive:true});
   addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||(e.target.closest&&e.target.closest('.boardwrap')))return;const s=document.createElement('span');s.className='ripple';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.append(s);setTimeout(()=>s.remove(),650)})}
 
 /* the header wraps to two rows on phones: keep sticky offsets in step with its real height */
@@ -4814,7 +4818,7 @@ const sU=P.SF.umumi;P.SF.umumi=()=>A.igHead(P.who())+sU();
 
 /* ========== lesson recordings: delete ========== */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-recdel]');if(!b)return;e.preventDefault();e.stopPropagation();const r=A.recs.find(x=>x.id===b.dataset.recdel);if(!r)return;
-  A.ask('Dərs yazısı silinsin?',`«${esc(r.t)}» (${esc(r.g)}, ${esc(r.d)}) hamının kabinetindən silinəcək.`,'Sil',()=>{A.recs=A.recs.filter(x=>x.id!==r.id);A.logA(`${S.user} dərs yazısını sildi: ${r.t} (${r.g})`);A.save();rer();A.toast('Dərs yazısı silindi')},true)},true);
+  A.ask('Dərs yazısı silinsin?',`«${esc(r.t)}» (${esc(r.g)}, ${esc(r.d)}) hamının kabinetindən silinəcək.`,'Sil',()=>{A.recs=A.recs.filter(x=>x.id!==r.id);(r.vids||[]).forEach(v=>window.SB&&window.SB.fn&&window.SB.fn('bunny-video',{action:'delete',group:r.g,name:S.user,videoId:v.id}).catch(()=>{}));A.logA(`${S.user} dərs yazısını sildi: ${r.t} (${r.g})`);A.save();rer();A.toast('Dərs yazısı silindi')},true)},true);
 
 /* ========== admin: pause or delete a teacher ========== */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tban],[data-tdelx]');if(!b||S.role!=='admin')return;e.preventDefault();e.stopPropagation();
@@ -5010,7 +5014,8 @@ function mkPart(init){const W=innerWidth,H=innerHeight;const p={x:Math.random()*
   if(th==='winter'||th==='newyear'){p.s=1.5+Math.random()*3;p.vy=.4+Math.random()*1.1;p.vx=(Math.random()-.5)*.4}
   else if(th==='spring'){p.s=5+Math.random()*5;p.vy=.6+Math.random()*.9;p.vx=.3+Math.random()*.6;p.flower=Math.random()<.12}
   else{p.s=8+Math.random()*8;p.vy=.7+Math.random()*1;p.vx=(Math.random()-.5)*.8;p.hue=30+Math.random()*25}return p}
-function draw(){ctx.clearRect(0,0,cv.width,cv.height);const dpr=devicePixelRatio||1;
+const busy=()=>['ders','sinaq','izle','sinaq-hazirla'].includes(document.body.dataset.view);
+function draw(){if(busy()){ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';raf=0;return}cv.style.display='';ctx.clearRect(0,0,cv.width,cv.height);const dpr=devicePixelRatio||1;
   for(const p of parts){p.ph+=.02;p.x+=p.vx+Math.sin(p.ph)*.3;p.y+=p.vy;p.r+=p.vr;if(p.y>innerHeight+20||p.x>innerWidth+30||p.x<-30)Object.assign(p,mkPart(false));
     ctx.save();ctx.translate(p.x*dpr,p.y*dpr);ctx.rotate(p.r);ctx.scale(dpr,dpr);
     if(th==='winter'||th==='newyear'){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(0,0,p.s,0,7);ctx.fill()}
@@ -5027,6 +5032,7 @@ function applyTheme(){const t=curTheme();if(t===th)return;th=t;document.body.cla
   if(t==='spring'){tree=document.createElement('div');tree.id='seasonTree';tree.setAttribute('aria-hidden','true');tree.textContent='🌷🌼';document.body.appendChild(tree)}
   if(reduce){draw();cancelAnimationFrame(raf);raf=0}else raf=requestAnimationFrame(draw)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cv&&!raf&&!reduce)raf=requestAnimationFrame(draw)});
+addEventListener('hashchange',()=>setTimeout(()=>{if(cv&&!raf&&!reduce&&!document.hidden)raf=requestAnimationFrame(draw)},50));
 A.onData(ks=>{if(ks.includes('cfg'))applyTheme()});setTimeout(applyTheme,300);setInterval(applyTheme,36e5);
 const gorunus=()=>{const cur=(A.cfg&&A.cfg.theme)||'auto';return`<h2>Görünüş: mövsüm temaları</h2><p class="lock">Saytın hamı üçün görünüşü. «Avtomatik» seçilsə, tarixə görə özü dəyişir: dekabrın 20-dən yanvarın 14-dək Yeni il (yolka və qar), qışda qar, yazda sakura və çiçəklər, payızda qızılı yarpaqlar, yayda tema yoxdur. Dəyişiklik dərhal bütün istifadəçilərdə görünür. Canlı dərsdə və sınaqda tema göstərilmir.</p>
   <div class="card"><div class="thopts">${THEMES.map(([k,n])=>`<label><input type="radio" name="thm" value="${k}" ${cur===k?'checked':''}> ${n}</label>`).join('')}</div><p class="mini" style="margin:10px 0 0">İndi göstərilən: <b>${esc((THEMES.find(x=>x[0]===curTheme())||['','Tema yoxdur'])[1])}</b></p></div>`};
@@ -5039,6 +5045,7 @@ document.addEventListener('change',e=>{if(e.target.name!=='thm'||S.role!=='admin
 /* live lesson video (JaaS) */
 .jaas{height:250px;display:flex;flex-direction:column;border-bottom:1px solid var(--line);background:#000}
 .jaas[hidden]{display:none}
+body[data-view=ders] .cur-ring{display:none}
 .jaas .jbar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;background:#0c1814;color:var(--mut)}
 .jaas .jbar,.jaas .jfr{width:100%;box-sizing:border-box;align-self:stretch}.jaas .jfr{flex:1;min-height:0}.jaas iframe{border:0;display:block;width:100%;height:100%}
 .jaas.big{position:fixed;right:16px;bottom:16px;width:min(960px,94vw);height:min(600px,72vh);z-index:49;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -10px rgba(0,0,0,.7)}
@@ -5072,6 +5079,114 @@ const check=()=>{const inRoom=document.body.dataset.view==='ders'&&!!gidNow()&&!
 addEventListener('hashchange',()=>setTimeout(check,300));setInterval(check,1500);addEventListener('pagehide',stop);
 document.addEventListener('click',e=>{if(e.target.closest('#jBig')){const b=document.getElementById('jaas');b.classList.toggle('big');e.target.closest('#jBig').textContent=b.classList.contains('big')?'⤡ Kiçilt':'⛶ Böyüt';return}
   if(e.target.closest('#jRe')){cur=null;start()}});
+})();
+</script>
+<style>
+#bVid.on{background:linear-gradient(135deg,#ff8a7a,var(--red));color:#fff;border-color:transparent}
+#bVid.hint{animation:vpulse 1.6s ease-in-out 4}
+@keyframes vpulse{50%{box-shadow:0 0 0 6px rgba(255,107,91,.35)}}
+.vup{position:fixed;left:16px;bottom:16px;z-index:60;width:min(380px,calc(100vw - 32px));background:var(--card,#132a23);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 20px 50px -10px rgba(0,0,0,.6);display:grid;gap:10px;font-size:14px}
+.vup .bar{height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.vup .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.vup .row{gap:8px;justify-content:flex-start;flex-wrap:wrap}
+.vids{display:grid;gap:10px;margin-bottom:14px}.vids .vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.vids iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vids .vwait{padding:16px;border:1px dashed var(--line);border-radius:14px}
+.qzr li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.qzr li:last-child{border:0}
+</style>
+<script>
+/* vrec.js: the lesson as a video. The teacher's computer records the lesson tab (camera tiles, voice, shared screen, board,
+   PDF, pictures, quiz) with the teacher's microphone, and after the lesson the video goes straight to Bunny Stream.
+   The Bunny key stays in Supabase Secrets: the Edge Function «bunny-video» only hands out a one-time upload signature. */
+(()=>{'use strict';
+const A=window.A,S=A.S,P=A.app,$=A.$,esc=A.esc||(s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+const V={gid:null,t0:0,ds:null,mic:null,ac:null,rec:null,mime:'',chunks:[],parts:[],stopping:false,ending:false};
+const can=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder);
+const active=()=>!!(V.rec&&V.rec.state!=='inactive');
+A.vrecOn=g=>V.gid===g&&(active()||V.parts.length>0);
+const isHost=()=>P.curH==='ders'&&P.RM&&!P.RM.remote;
+
+/* ---- the button in the room ---- */
+function btn(){let b=document.getElementById('bVid');if(!b){const r=document.getElementById('bRec');if(!r)return null;b=document.createElement('button');b.id='bVid';b.type='button';b.className='btn s t-only';r.parentNode.insertBefore(b,r)}return b}
+function ui(){const b=btn();if(!b)return;const on=active();b.classList.toggle('on',on);b.textContent=on?(V.rec.state==='paused'?'🎥 Video: fasilə':'⏹ Videonu dayandır'):'🎥 Videonu yaz';
+  b.title=on?'Video yazılır. Dərsi bitirəndə avtomatik yüklənəcək':'Dərsi tam video kimi yazın: kamera, səs, ekran, lövhə, PDF və quiz'}
+let hinted=null;
+setInterval(()=>{if(!isHost()){return}const b=btn();if(!b)return;ui();if(hinted!==P.RM.g&&!active()&&can()){hinted=P.RM.g;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),7000)}},1000);
+
+document.addEventListener('click',e=>{if(!e.target.closest('#bVid'))return;if(active()){V.stopping=true;V.rec.stop();A.toast('Video dayandırıldı. Yenidən başlada bilərsiniz: dərs bitəndə hamısı yüklənəcək');return}
+  if(!can()){A.info('Video yazısı bu cihazda işləmir','<p>Dərsi video kimi yazmaq üçün kompüterdə <b>Google Chrome</b> və ya <b>Microsoft Edge</b> ilə daxil olun. Telefon brauzerləri ekranı yazmağa icazə vermir.</p><p class="mini">Şagirdlər yazılmış dərsi telefonda da izləyə bilər.</p>');return}
+  A.ask('Dərs video ilə yazılsın?','<p>İndi açılan pəncərədə <b>«Bu tab»</b> (This tab) seçin və <b>«Tab səsini də paylaş»</b> işarəsini açıq saxlayın. Mikrofon icazəsi soruşulsa, <b>icazə verin</b>.</p><p class="mini">Video bu tabda görünən hər şeyi yazır: kameraları, ekran paylaşımını, lövhəni, PDF-i, quizi və səsləri. Videonun yaxşı görünməsi üçün video pəncərəsini «⛶ Böyüt» ilə böyüdə bilərsiniz. Dərs bitəndə video özü yüklənəcək.</p>','Başlat',start)},true);
+
+async function start(){const gid=P.RM&&P.RM.g;if(!gid)return;
+  if(V.gid&&V.gid!==gid){V.parts=[];V.chunks=[]}
+  let ds;try{ds=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:24},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:true,selfBrowserSurface:'include',surfaceSwitching:'exclude',systemAudio:'include'})}
+  catch(e){A.toast('Video yazısı başlamadı: icazə verilmədi');return}
+  let mic=null;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){}
+  const ac=new (window.AudioContext||window.webkitAudioContext)(),dest=ac.createMediaStreamDestination();
+  if(ds.getAudioTracks().length)ac.createMediaStreamSource(new MediaStream(ds.getAudioTracks())).connect(dest);
+  if(mic)ac.createMediaStreamSource(mic).connect(dest);
+  const ms=new MediaStream([...ds.getVideoTracks(),...dest.stream.getAudioTracks()]);
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let rec;try{rec=new MediaRecorder(ms,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:1200000,audioBitsPerSecond:64000})}catch(e){ds.getTracks().forEach(t=>t.stop());mic&&mic.getTracks().forEach(t=>t.stop());A.toast('Video yazısı başlamadı: '+(e.message||e));return}
+  Object.assign(V,{gid,ds,mic,ac,rec,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
+  rec.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];
+    [V.ds,V.mic].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));try{V.ac&&V.ac.close()}catch(e){}V.ds=V.mic=V.ac=null;V.rec=null;ui();if(V.ending)finish()};
+  ds.getVideoTracks()[0].addEventListener('ended',()=>{if(active()){V.rec.stop();if(!V.ending&&!V.stopping)A.toast('Ekran paylaşımı dayandı, video yazısı da dayandı. «🎥 Videonu yaz» ilə yenidən başlada bilərsiniz')}});
+  rec.start(4000);ui();
+  const sv=ds.getVideoTracks()[0].getSettings&&ds.getVideoTracks()[0].getSettings();
+  A.toast(sv&&sv.displaySurface&&sv.displaySurface!=='browser'?'Video yazılır. Diqqət: tab yox, başqa pəncərə seçildi':(ds.getAudioTracks().length?'🎥 Dərs video ilə yazılır':'🎥 Video yazılır, amma tab səsi seçilmədi: şagirdlərin səsi düşməyəcək'))}
+
+/* the lesson's own «stop recording» button pauses the video too */
+setInterval(()=>{if(!active()||!P.RM||P.RM.g!==V.gid)return;const want=P.RM.rec!==false;
+  if(!want&&V.rec.state==='recording'){V.rec.pause();ui()}else if(want&&V.rec.state==='paused'){V.rec.resume();ui()}},800);
+
+/* the lesson ended: finish the video and send it */
+setInterval(()=>{if(!V.gid||V.ending)return;if(P.RM&&P.RM.g===V.gid)return;if(!active()&&!V.parts.length){V.gid=null;return}
+  V.ending=true;if(active())V.rec.stop();else finish()},700);
+
+let panel=null;
+function show(html){if(!panel){panel=document.createElement('div');panel.className='vup';panel.setAttribute('role','status');document.body.appendChild(panel)}panel.innerHTML=html;panel.hidden=false}
+const hide=()=>{if(panel)panel.hidden=true};
+let uploading=false;
+addEventListener('beforeunload',e=>{if(uploading||active()){e.preventDefault();e.returnValue=''}});
+
+async function finish(){const gid=V.gid,parts=V.parts.splice(0),t0=V.t0;Object.assign(V,{gid:null,ending:false,t0:0});if(!parts.length)return;
+  const r=A.recs.find(x=>x.g===gid&&+String(x.id).slice(1)>=t0-60000);
+  if(!r){const url=URL.createObjectURL(new Blob(parts,{type:parts[0].type}));
+    show(`<b>🎥 Dərs yazısız bitdi</b><span class="mini">Dərs yadda saxlanmadığı üçün video saytda saxlanmadı. İstəsəniz kompüterə yükləyin.</span><div class="row"><a class="btn s y" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a><button type="button" class="btn s ghost" data-vupx>Bağla</button></div>`);return}
+  upload(r.id,gid,parts,0)}
+
+async function upload(rid,gid,parts,from){uploading=true;const total=parts.reduce((s,b)=>s+b.size,0);let done=parts.slice(0,from).reduce((s,b)=>s+b.size,0);
+  const rec=()=>A.recs.find(x=>x.id===rid);
+  const draw=(f)=>show(`<b>🎥 Dərs videosu yüklənir: ${Math.round(f*100)}%</b><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div><span class="mini">${(total/1048576).toFixed(0)} MB · Yüklənmə bitənə qədər bu səhifəni bağlamayın.</span>`);
+  draw(done/total);
+  for(let i=from;i<parts.length;i++){const b=parts[i],r0=rec();
+    try{const title=`${r0?r0.t:'Dərs'} · ${gid} · ${r0?r0.d:A.today()}${parts.length>1?' · hissə '+(i+1):''}`;
+      const c=await window.SB.fn('bunny-video',{action:'create',group:gid,name:S.user,title});
+      await tus(b,c,title,f=>draw((done+f*b.size)/total));done+=b.size;
+      const r=rec();if(r){r.vids=(r.vids||[]).concat({lib:String(c.libraryId),id:c.videoId});if(i===parts.length-1)delete r.vp;A.save()}}
+    catch(e){uploading=false;const url=URL.createObjectURL(new Blob(parts.slice(i),{type:b.type}));
+      show(`<b>⚠️ Video yüklənmədi</b><span class="mini">${esc(e.message||String(e))}</span><div class="row"><button type="button" class="btn s y" data-vupre>↻ Yenidən cəhd et</button><a class="btn s ghost" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a></div>`);
+      panel.querySelector('[data-vupre]').onclick=()=>upload(rid,gid,parts,i);return}}
+  uploading=false;show('<b>✅ Dərs videosu yükləndi</b><span class="mini">Video bir neçə dəqiqəyə hazır olacaq və qrupun şagirdləri onu «Dərs yazıları» bölməsində izləyəcək.</span>');setTimeout(hide,9000)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-vupx]'))hide()});
+
+/* resumable upload straight to Bunny (tus protocol) */
+const b64=s=>btoa(unescape(encodeURIComponent(s)));const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function tus(blob,c,title,onp){const EP='https://video.bunnycdn.com/tusupload',TR={'Tus-Resumable':'1.0.0'};
+  const r=await fetch(EP,{method:'POST',headers:{...TR,AuthorizationSignature:c.signature,AuthorizationExpire:String(c.expire),VideoId:c.videoId,LibraryId:String(c.libraryId),'Upload-Length':String(blob.size),'Upload-Metadata':`filetype ${b64(blob.type||'video/webm')},title ${b64(title)}`}});
+  if(r.status!==201&&r.status!==200)throw new Error('Bunny yükləməni qəbul etmədi ('+r.status+')');
+  const loc=new URL(r.headers.get('Location')||'',EP+'/').href;let off=0,tries=0;const CH=8*1048576;
+  while(off<blob.size){try{const p=await fetch(loc,{method:'PATCH',headers:{...TR,'Upload-Offset':String(off),'Content-Type':'application/offset+octet-stream'},body:blob.slice(off,off+CH)});
+      if(!p.ok)throw new Error('yükləmə xətası '+p.status);const o=+p.headers.get('Upload-Offset');off=Number.isFinite(o)&&o>off?o:Math.min(blob.size,off+CH);tries=0;onp(off/blob.size)}
+    catch(e){if(++tries>6)throw new Error('İnternet kəsildi, yükləmə dayandı');await wait(1500*tries);
+      try{const h=await fetch(loc,{method:'HEAD',headers:TR});const o=+h.headers.get('Upload-Offset');if(h.ok&&Number.isFinite(o))off=o}catch(x){}}}}
+
+/* ---- what the recording page shows ---- */
+A.vidHTML=r=>{const vs=r.vids||[];
+  if(!vs.length)return r.vp?'<div class="vids"><p class="vwait mini">🎥 Dərsin videosu yüklənir. Bir az sonra səhifəni yeniləyin.</p></div>':'';
+  return`<div class="vids">${vs.map((v,i)=>`${vs.length>1?`<b class="mini">Hissə ${i+1}</b>`:''}<div class="vbox"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(v.lib)}/${encodeURIComponent(v.id)}?autoplay=false&amp;preload=false&amp;responsive=true" loading="lazy" title="Dərsin videosu${vs.length>1?' · hissə '+(i+1):''}" allow="accelerometer;gyroscope;encrypted-media;picture-in-picture;fullscreen" allowfullscreen></iframe></div>`).join('')}${r.vp?'<p class="mini">Videonun qalan hissəsi yüklənir…</p>':''}</div>`};
+A.qzHTML=r=>{const rs=(r.qz||[]).map(id=>(A.qruns||[]).find(q=>q.id===id)).filter(Boolean);if(!rs.length)return'';
+  return`<div class="card"><h3>Dərsdəki quizlər</h3>${rs.map(q=>`<p style="margin:10px 0 4px"><b>${esc(q.n)}</b> <span class="mini">· ${q.rows.length} iştirakçı</span></p><ul class="qzr">${q.rows.map(x=>`<li><span>${esc(x.n)}</span><b>${x.ok}/${q.total}</b></li>`).join('')||'<li class="mini">İştirakçı olmayıb.</li>'}</ul>`).join('')}</div>`};
 })();
 </script>
 
