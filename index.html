@@ -1477,8 +1477,6 @@ A.hws=[];
 A.dms={};
 A.convId=(a,b)=>'c'+A.hash([a,b].sort().join('|')).toString(36)+A.hash([b,a].sort().join('#')).toString(36);
 A.safeUrl=u=>typeof u==='string'&&/^(https:|data:(image\/(png|jpe?g|gif|webp)|video\/|audio\/|application\/)[^,<>"']*,)/i.test(u)?u:null;
-/* a registration counts as placed in a group once a teacher accepted that student's course request into a group */
-A.regSt=r=>r&&r.st==='Yeni'&&(A.creqs||[]).some(q=>q.s===r.ad&&q.st==='Təsdiqləndi'&&q.g)?'Qrupa əlavə edilib':r&&r.st;
 A.qCount=t=>(t.items||[]).filter(i=>i.k!=='psg').length;
 A.access=(t,n)=>t.p===0||A.reqs.some(r=>r.s===n&&r.tid===t.id&&r.st==='Təsdiqlənib');
 A.pending=(t,n)=>A.reqs.some(r=>r.s===n&&r.tid===t.id&&r.st==='Gözləyir');
@@ -1496,20 +1494,8 @@ const SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co',SB_KEY='sb_publishable_0
 if(window.claude&&window.claude.use)return;
 const TABID=Math.random().toString(36).slice(2,10);
 const H={apikey:SB_KEY,'Content-Type':'application/json'};
-/* the signed-in person's Supabase session: the database checks it before showing or saving anything private */
-let sess=null;try{sess=JSON.parse(localStorage.getItem('osa3:sess')||'null')}catch(e){}
-const authH=()=>sess&&sess.access_token?{Authorization:'Bearer '+sess.access_token}:{};
-const saveSess=()=>{try{sess?localStorage.setItem('osa3:sess',JSON.stringify(sess)):localStorage.removeItem('osa3:sess')}catch(e){}};
-let refreshing=null;
-async function fresh(){if(!sess||!sess.refresh_token)return;if(sess.expires_at&&sess.expires_at*1000-Date.now()>90000)return;
-  if(refreshing)return refreshing;
-  refreshing=fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:sess.refresh_token})})
-    .then(async r=>{if(r.ok){const s=await r.json();sess={...sess,access_token:s.access_token,refresh_token:s.refresh_token||sess.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)};saveSess();reauth()}
-      else if(r.status===400||r.status===401){sess=null;saveSess();try{window.dispatchEvent(new Event('osa-signedout'))}catch(e){}}})
-    .catch(()=>{}).finally(()=>{refreshing=null});return refreshing}
-setInterval(fresh,30000);
-const rest=async(q,o={})=>{await fresh();return fetch(SB_URL+'/rest/v1/'+q,{...o,headers:{...H,...authH(),...(o.headers||{})}}).then(async r=>{const t=await r.text().catch(()=>'');
-  if(!r.ok){const e=new Error('db '+r.status+' '+t.slice(0,200));e.status=r.status;e.rls=r.status===401||r.status===403||/row-level security/i.test(t);e.dup=r.status===409||/duplicate key/i.test(t);throw e}return t?JSON.parse(t):null})};
+const rest=(q,o={})=>fetch(SB_URL+'/rest/v1/'+q,{...o,headers:{...H,...(o.headers||{})}}).then(async r=>{const t=await r.text().catch(()=>'');
+  if(!r.ok){const e=new Error('db '+r.status+' '+t.slice(0,200));e.status=r.status;throw e}return t?JSON.parse(t):null});
 const enc=encodeURIComponent,collOf=p=>p.split('/')[0],idOf=p=>p.slice(p.indexOf('/')+1);
 const snap=(row,path)=>({exists:!!row,id:idOf(path),data:()=>row?row.data:undefined,metadata:{fromCache:false}});
 
@@ -1528,13 +1514,10 @@ const T_LIVE='realtime:osa-live',T_DB='realtime:osa-db';
 let ws=null,ref=0,hb=0,retry=0;const joined={},outbox=[];
 function send(o){if(ws&&ws.readyState===1&&(o.topic==='phoenix'||o.event==='phx_join'||joined[o.topic])){ws.send(JSON.stringify(o));return true}
   if(o.event==='broadcast'){outbox.push(o);if(outbox.length>300)outbox.shift()}return false}
-function reauth(){if(ws&&ws.readyState===1&&sess&&sess.access_token)[T_LIVE,T_DB].forEach(topic=>{if(joined[topic])ws.send(JSON.stringify({topic,event:'access_token',payload:{access_token:sess.access_token},ref:String(++ref)}))})}
-function rejoin(){try{ws&&ws.close()}catch(e){}}
 function connect(){try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime/v1/websocket?apikey='+enc(SB_KEY)+'&vsn=1.0.0')}catch(e){return}
   ws.onopen=()=>{retry=0;
-    const at=sess&&sess.access_token?{access_token:sess.access_token}:{};
-    send({topic:T_LIVE,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false},...at}});
-    send({topic:T_DB,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs'}],private:false},...at}});
+    send({topic:T_LIVE,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}}});
+    send({topic:T_DB,event:'phx_join',ref:String(++ref),payload:{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'docs'}],private:false}}});
     clearInterval(hb);hb=setInterval(()=>send({topic:'phoenix',event:'heartbeat',payload:{},ref:String(++ref)}),25000)};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.event==='phx_reply'){if((m.topic!==T_LIVE&&m.topic!==T_DB)||joined[m.topic])return;
@@ -1551,14 +1534,10 @@ let polling=false;
 async function catchUp(){if(!since||polling)return;polling=true;try{
     const from=new Date(new Date(since).getTime()-4000).toISOString();
     for(let off=0;off<20000;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=neq.osabig&updated_at=gt.'+enc(from)+'&order=updated_at.asc&limit=1000&offset='+off);
-      let fresh=0;(rows||[]).forEach(r=>{if(r.updated_at&&got.get(r.path)!==r.updated_at&&Date.now()-Date.parse(r.updated_at)>2500)fresh++;onRow(r)});
-      /* the socket is connected but did not bring these changes: until it does, check often */
-      if(fresh&&joined[T_DB])missUntil=Date.now()+300000;
-      if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
-let missUntil=0;
+      (rows||[]).forEach(onRow);if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
 let liveUntil=0;
 /* the socket brings changes at once; polling is only a safety net, so it runs often only when the socket is down */
-let lastPoll=0;setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||(missUntil>Date.now()&&document.visibilityState==='visible')||(document.visibilityState==='visible'&&Date.now()-lastPoll>15000)){lastPoll=Date.now();catchUp()}},2500);
+let lastPoll=0;setInterval(()=>{const fast=liveUntil>Date.now()&&!joined[T_LIVE];if(fast||!joined[T_DB]||(document.visibilityState==='visible'&&Date.now()-lastPoll>15000)){lastPoll=Date.now();catchUp()}},2500);
 setInterval(()=>{if(liveUntil>Date.now()&&!joined[T_LIVE])catchUp()},1200);
 addEventListener('focus',catchUp);addEventListener('online',catchUp);
 
@@ -1571,15 +1550,10 @@ function liveIn(d){if(!d||d.from===TABID||!Array.isArray(d.m)||Date.now()-(d.at|
 
 /* ---- the interface ---- */
 const up=rows=>rest('docs?on_conflict=path',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
-/* rows only the admin may read can still be sent by others, but only as new rows */
-const ins=row=>rest('docs',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify([row])});
-const SB={tab:TABID,onRow:f=>rowSubs.push(f),upsert:up,insert:ins,
-  session:()=>sess,
-  setSession(s){sess=s&&s.access_token?{access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at,role:s.role,name:s.name}:null;saveSess();got.clear();rejoin()},
-  me:()=>sess&&sess.name?{name:sess.name,role:sess.role}:null,
+const SB={tab:TABID,onRow:f=>rowSubs.push(f),upsert:up,
   /* call one of the project's Edge Functions (secrets stay on the server) */
-  fn:async(name,body)=>{await fresh();return fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+(sess&&sess.access_token||SB_KEY),'Content-Type':'application/json'},body:JSON.stringify(body||{})})
-    .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||(r.status===404?'funksiya tapılmadı':'xəta '+r.status));e.status=r.status;e.body=j;throw e}return j})},
+  fn:(name,body)=>fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+    .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||(r.status===404?'funksiya tapılmadı':'xəta '+r.status));e.status=r.status;throw e}return j}),
   live:()=>!!joined[T_DB],
   async loadColl(coll){const out=[];for(let off=0;;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=eq.'+enc(coll)+'&order=path.asc&limit=1000&offset='+off);
       (rows||[]).forEach(r=>{seenAt(r.updated_at);got.set(r.path,r.updated_at);out.push(r)});if(!rows||rows.length<1000)break}return out},
@@ -1641,32 +1615,7 @@ function applyKey(k,json){let v;try{v=JSON.parse(json)}catch(e){return false}if(
 /* load what this browser saved before */
 for(const k of KEYS){const s=LS.get(k);if(s)applyKey(k,s)}
 A.prune&&A.prune();
-const SBme=()=>(window.SB&&window.SB.me&&window.SB.me())||null;
-const legacyOn=()=>{try{return sessionStorage.getItem(VER+':legacy')==='1'}catch(e){return false}};
-try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null'),s=SBme(),ses=window.SB&&window.SB.session&&window.SB.session();
-  if(s&&me&&me.role&&me.user===s.name){A.S.role=me.role;A.S.user=me.user}
-  else if(s&&ses){A.S.role=ses.ui||(s.role==='admin'?'admin':s.role);A.S.user=s.name}
-  else if(me&&me.role&&legacyOn()){A.S.role=me.role;A.S.user=me.user}}catch(e){}
-/* what this device keeps from before must not show other people's private data */
-function purgeLocal(){const m=SBme(),adm=!!m&&m.role==='admin';let own=null;try{own=localStorage.getItem(VER+':owner')}catch(e){}
-  const nowOwner=m?m.name:'';
-  if(!adm)for(const k of ['pw','pwreqs','logins','journal','tapps','regs']){if(A[k]==null)continue;const empty=Array.isArray(A[k])?[]:{};if(JSON.stringify(A[k])===JSON.stringify(empty))continue;A[k]=empty;last[k]=JSON.stringify(A[k]);LS.set(k,last[k])}
-  if(Array.isArray(A.stus)){let ch=false;for(const it of A.stus){if(!it||typeof it!=='object'||adm||(m&&it.n===m.name))continue;for(const fl of ['tel','vn','vt','vr'])if(fl in it){delete it[fl];ch=true}}if(ch){last.stus=JSON.stringify(A.stus,rep);LS.set('stus',last.stus)}}
-  if(A.dms&&typeof A.dms==='object'){let ch=false;for(const id in A.dms){const c=A.dms[id];if(!c||typeof c!=='object')continue;const mine=m&&(c.room?own===nowOwner:(c.a===m.name||c.b===m.name));if(!mine){delete A.dms[id];ch=true}}if(ch){last.dms=JSON.stringify(A.dms,rep);LS.set('dms',last.dms)}}
-  try{localStorage.setItem(VER+':owner',nowOwner)}catch(e){}}
-purgeLocal();A.purgeLocal=purgeLocal;
-/* sign-in helpers the login form uses */
-A.authOn=()=>!!(window.SB&&window.SB.fn&&A.server&&A.server());
-A.hasSession=()=>!!SBme();
-A.signedIn=(s,uiRole,legacy)=>{try{legacy?sessionStorage.setItem(VER+':legacy','1'):sessionStorage.removeItem(VER+':legacy')}catch(e){}
-  /* the admin sees at once whether the new, server-checked sign-in is working */
-  setTimeout(()=>{if(!A.toast)return;const adm=s?s.role==='admin':A.ADMINS&&A.ADMINS.includes(A.S.user);if(!adm)return;
-    A.toast(s?'🔒 Təhlükəsiz giriş işləyir (Supabase)':'⚠️ Köhnə giriş işlədi: '+(A._authWhy||'osa-auth funksiyası hələ qurulmayıb'))},900);
-  if(s&&window.SB&&window.SB.setSession){window.SB.setSession({...s,ui:uiRole});const ses=window.SB.session();if(ses)ses.ui=uiRole;try{localStorage.setItem('osa3:sess',JSON.stringify(ses))}catch(e){}
-    /* what the sign-in itself records (the login line, a new profile) is queued first, then everything is loaded again with the new key */
-    setTimeout(()=>{saveNow();A.resync&&A.resync()},0)}};
-A.signedOut=()=>{try{sessionStorage.removeItem(VER+':legacy')}catch(e){}if(window.SB&&window.SB.setSession&&SBme()){window.SB.setSession(null);A.resync&&A.resync()}};
-addEventListener('osa-signedout',()=>{if(!A.S.role)return;A.S.role=null;A.S.user=null;A.save();A.toast&&A.toast('Giriş müddəti bitdi: zəhmət olmasa yenidən daxil olun');A.app&&A.app.go&&A.app.go('home');A.resync&&A.resync()});
+try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');if(me&&me.role){A.S.role=me.role;A.S.user=me.user}}catch(e){}
 
 /* save what changed; called after every action */
 let tSave=0;
@@ -1689,31 +1638,11 @@ let tCh=0,chKeys=new Set();function changed(k){chKeys.add(k);clearTimeout(tCh);t
 const IDK={teachers:x=>x.n,stus:x=>x.n,tapps:x=>x.n+'|'+(x.ts||x.t),regs:x=>x.ad+'|'+(x.ts||x.t)};
 const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 const DBK=KEYS.filter(k=>k!=='dms'),KIND={};DBK.forEach(k=>KIND[k]=Array.isArray(A[k])?'a':'o');
-/* ---- who may see what (the database enforces it; the page only labels its rows) ----
-   ADMIN_R: only the admin reads these; others may add new ones (a request, a log line) but not read or change them.
-   ACL: rows only the people named may read and change.   OWN: a profile only its owner (or the admin) may change.
-   PRIV: fields kept apart in a hidden row only the person and the admin can read (phone numbers, parent contact). */
-const ADMIN_R=['pw','pwreqs','logins','journal','tapps','regs'];
-const ACL={reqs:x=>[x.s,x.to],pays:x=>[x.s],spam:x=>[x.by,x.w],bills:x=>[x.t],drops:x=>[x.t]};
-const OWN={stus:1,teachers:1};
-const PRIV={stus:['tel','vn','vt','vr']};
-const strip=(k,it)=>{if(!PRIV[k]||!it||typeof it!=='object')return it;const o={...it};PRIV[k].forEach(f=>delete o[f]);return o};
-const privOf=(k,it)=>{const o={};let any=false;for(const f of PRIV[k]){if(it&&it[f]!=null&&it[f]!==''){o[f]=it[f];any=true}}return any?o:null};
-const privSrv={},privRev={};Object.keys(PRIV).forEach(k=>{privSrv[k]=new Map();privRev[k]=new Map()});
-const who=()=>(window.SB&&window.SB.me&&window.SB.me())||null;
-const isAdm=()=>{const m=who();return!!m&&m.role==='admin'};
-const labels=(k,it)=>{const o={};if(!it||typeof it!=='object')return o;if(ACL[k])o.acl=ACL[k](it).filter(x=>typeof x==='string'&&x);if(OWN[k]&&it.n)o.own=it.n;return o};
-const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
-const sortK=v=>Array.isArray(v)?v.map(sortK):v&&typeof v==='object'?Object.keys(v).sort().reduce((o,k)=>(o[k]=sortK(v[k]),o),{}):v;
-const canon=s=>{const x=parse(s);return x==null?s:JSON.stringify(sortK(x))};
-const pubOf=(k,s)=>{const x=parse(s);return who()&&x&&typeof x==='object'?JSON.stringify(strip(k,x),rep):s};
-/* a change the database refused (not this person's to make): remember it so it is not sent again and again */
-const refused=new Map();
 function entries(k,v){const out=[];
   if(KIND[k]==='a'){if(!Array.isArray(v))return out;const cnt={};
-    const sp=PRIV[k]&&who();for(const it of v){const j=JSON.stringify(sp?strip(k,it):it,rep);if(j===undefined)continue;let id=null;
+    for(const it of v){const j=JSON.stringify(it,rep);if(j===undefined)continue;let id=null;
       if(it&&typeof it==='object'){if(it.id!=null)id='i'+it.id;else if(IDK[k]){const x=IDK[k](it);if(x!=null)id='n'+x}}
-      if(id==null)id='h'+fnv(j);const c=cnt[id]=(cnt[id]||0)+1;if(c>1)id+='#'+c;out.push([id,j,it])}}
+      if(id==null)id='h'+fnv(j);const c=cnt[id]=(cnt[id]||0)+1;if(c>1)id+='#'+c;out.push([id,j])}}
   else if(v&&typeof v==='object')for(const p in v){const j=JSON.stringify(v[p],rep);if(j!==undefined)out.push(['p'+p,j])}
   return out}
 const gz=async s=>{const b=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let o='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o)};
@@ -1727,7 +1656,7 @@ const savePend=k=>{try{localStorage.setItem(VER+':pend:'+k,JSON.stringify([...pe
 const base={};DBK.forEach(k=>base[k]=last[k]);
 function view(k){const m=new Map();for(const [id,r] of srv[k])if(!r.del)m.set(id,r);for(const [id,p] of pend[k]){if(p.j==null)m.delete(id);else m.set(id,p)}return m}
 function build(k){const es=[...view(k)].sort((a,b)=>(a[1].o||0)-(b[1].o||0)||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
-  if(KIND[k]==='a'){const out=[];for(const [id,r] of es){try{const x=JSON.parse(r.j);if(PRIV[k]&&x&&typeof x==='object'){const pv=privSrv[k].get(id);if(pv)Object.assign(x,pv)}out.push(x)}catch(e){}}return out}
+  if(KIND[k]==='a'){const out=[];for(const [,r] of es){try{out.push(JSON.parse(r.j))}catch(e){}}return out}
   const out={};for(const [id,r] of es){try{out[id.slice(1)]=JSON.parse(r.j)}catch(e){}}return out}
 /* compare what the page holds with what the server (plus waiting changes) holds; queue the difference */
 const gone=(k,id)=>{const r=srv[k].get(id);return!!(r&&r.del)&&!pend[k].has(id)};
@@ -1735,44 +1664,26 @@ function diffInto(k,ent,vw){let n=0;const ids=new Set(ent.map(e=>e[0]));
   if(KIND[k]==='a'){const o=ent.map(([id])=>vw.has(id)?vw.get(id).o||0:null);
     for(let i=0;i<o.length;i++){if(o[i]!=null)continue;let p=null,q=null;for(let a=i-1;a>=0;a--)if(o[a]!=null){p=o[a];break}for(let b=i+1;b<o.length;b++)if(o[b]!=null&&vw.has(ent[b][0])){q=o[b];break}
       o[i]=p==null&&q==null?0:p==null?q-1:q==null?p+1:(p+q)/2}
-    ent.forEach(([id,j],i)=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(refused.get(PATH(k,id))===j)return;
-      if(PRIV[k]&&cur){/* compare what is public only, and keep hidden fields the server row still carries (before the SQL step moved them) */
-        if(canon(pubOf(k,cur.j))===canon(j))return;const old=privOf(k,parse(cur.j));if(old&&who()){const x=parse(j);if(x){j=JSON.stringify({...x,...old},rep)}}}
-      if(!cur||cur.j!==j){pend[k].set(id,{j,o:cur?cur.o:o[i]});n++}})}
-  else ent.forEach(([id,j])=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(refused.get(PATH(k,id))===j)return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:0});n++}});
-  for(const id of vw.keys())if(!ids.has(id)&&refused.get(PATH(k,id))!==null){pend[k].set(id,{j:null,o:0});n++}
+    ent.forEach(([id,j],i)=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:cur?cur.o:o[i]});n++}})}
+  else ent.forEach(([id,j])=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:0});n++}});
+  for(const id of vw.keys())if(!ids.has(id)){pend[k].set(id,{j:null,o:0});n++}
   if(n){savePend(k);flushSoon()}return n}
 let ready=false;
 const CH=90000;
 const remote={db:null,q:Promise.resolve(),
-  push(k){if(!ready||k==='dms'||!KIND[k])return;const ent=entries(k,A[k]);diffInto(k,ent,view(k));if(PRIV[k])privPush(k,ent)}};
-/* the hidden part (phone numbers): only for one's own profile, or by the admin */
-function privPush(k,ent){const m=who();if(!m)return;for(const [id,,it] of ent){if(!it||typeof it!=='object'||!(m.role==='admin'||it.n===m.name))continue;
-    const pv=privOf(k,it),j=pv?JSON.stringify(pv):null,had=privRev[k].has(id);if(j===(had?privRev[k].get(id):null))continue;if(j==null&&!had)continue;privRev[k].set(id,j);
-    window.SB.upsert([{path:'osaq/'+k+'~'+encodeURIComponent(id),coll:'osaq',data:j?{k,j,acl:[it.n]}:{k,del:1,acl:[it.n]}}]).then(()=>{privSrv[k].set(id,pv)}).catch(e=>{if(!e.rls)privRev[k].delete(id)})}}
-function privTake(row){const t=row.path.indexOf('~');const k=row.path.slice(5,t),id=decodeURIComponent(row.path.slice(t+1));if(!PRIV[k])return;const d=row.data||{};
-  privSrv[k].set(id,d.del?null:parse(d.j));privRev[k].set(id,d.del?null:d.j);dirty.add(k);clearTimeout(tRb);tRb=setTimeout(rebuild,60)}
+  push(k){if(!ready||k==='dms'||!KIND[k])return;diffInto(k,entries(k,A[k]),view(k))}};
 /* sending: batches of rows; anything that fails stays waiting and is sent again */
 let tFl=0,flying=false,failN=0;const inflight=new Set();
 function flushSoon(d){clearTimeout(tFl);tFl=setTimeout(flush,d==null?300:d)}
 async function flush(){if(!ready||flying)return;const rows=[];let size=0;
   for(const k of DBK)for(const [id,p] of pend[k]){const path=PATH(k,id);if(inflight.has(path))continue;
     let data;if(p.j==null)data={k,del:1,o:p.o||0};else if(p.j.length>60000&&canZ){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
-    if(ACL[k]||OWN[k]){const was=srv[k].get(id);Object.assign(data,labels(k,parse(p.j!=null?p.j:was&&was.j)))}
     const sz=(data.j||data.z||'').length+200;if(rows.length&&size+sz>900000)break;rows.push({path,coll:'osai',data,_k:k,_id:id,_p:p});size+=sz;if(rows.length>=200)break}
   if(!rows.length){syncUI();return}
   flying=true;rows.forEach(r=>inflight.add(r.path));syncUI();
-  const done=r=>{const cur=pend[r._k].get(r._id);srv[r._k].set(r._id,{j:r._p.j,o:r._p.o||0,del:r._p.j==null});if(cur===r._p)pend[r._k].delete(r._id)};
-  const drop=(r,e)=>{console.warn('Bu dəyişikliyə icazə yoxdur:',r.path,e&&e.message);refused.set(r.path,r._p.j);if(pend[r._k].get(r._id)===r._p)pend[r._k].delete(r._id);back.add(r._k)};
-  const back=new Set();
-  try{const solo=isAdm()?[]:rows.filter(r=>ADMIN_R.includes(r._k)),many=rows.filter(r=>!solo.includes(r));
-    for(const r of solo){if(r._p.j==null){done(r);continue}try{await window.SB.insert({path:r.path,coll:r.coll,data:r.data});done(r)}catch(e){if(e.dup)done(r);else if(e.rls)drop(r,e);else throw e}}
-    if(many.length){try{await window.SB.upsert(many.map(({path,coll,data})=>({path,coll,data})));many.forEach(done)}
-      catch(e){if(!e.rls)throw e;
-        /* one refused row must not hold back the others: send them one by one */
-        for(const r of many){try{await window.SB.upsert([{path:r.path,coll:r.coll,data:r.data}]);done(r)}catch(e2){if(e2.rls)drop(r,e2);else throw e2}}}}
-    failN=0;new Set(rows.map(r=>r._k)).forEach(savePend);
-    for(const k of back){const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)}}
+  try{await window.SB.upsert(rows.map(({path,coll,data})=>({path,coll,data})));failN=0;
+    for(const r of rows){const cur=pend[r._k].get(r._id);srv[r._k].set(r._id,{j:r._p.j,o:r._p.o||0,del:r._p.j==null});if(cur===r._p)pend[r._k].delete(r._id)}
+    new Set(rows.map(r=>r._k)).forEach(savePend)}
   catch(e){failN++;console.warn('Saxlanma alınmadı, yenidən cəhd ediləcək',e&&e.message)}
   finally{rows.forEach(r=>inflight.delete(r.path));flying=false;syncUI();const more=DBK.some(k=>pend[k].size);if(more)flushSoon(failN?Math.min(30000,2000*failN):50)}}
 /* receiving */
@@ -1793,7 +1704,6 @@ A.syncPending=()=>DBK.reduce((a,k)=>a+pend[k].size,0);
 A.server=()=>ready;
 (async()=>{if(!window.SB)return;let ok=false;try{ok=await window.SB.ready}catch(e){}if(!ok)return;
   let rows=[];try{rows=await window.SB.loadColl('osai')}catch(e){console.warn(e);return}
-  try{(await window.SB.loadColl('osaq')).forEach(privTake)}catch(e){}
   const db=await claude.use('db');remote.db=db;
   const init=rows.some(r=>r.path==='osai/_init~1');
   for(const r of rows){if(r.path==='osai/_init~1')continue;await takeRow(r)}dirty.clear();clearTimeout(tRb);
@@ -1813,7 +1723,7 @@ A.server=()=>ready;
         for(const id of b.keys())if(!c.some(e=>e[0]===id))pend[k].set(id,{j:null,o:0});savePend(k)}catch(e){}}
       const v=build(k),s=JSON.stringify(v,rep);if(s!==JSON.stringify(A[k],rep)){applyKey(k,s);changed(k)}LS.set(k,last[k])}
     if(A.prune&&A.prune())DBK.forEach(k=>remote.push(k));flushSoon(0)}
-  syncUI();window.SB.onRow(r=>{if(r.coll==='osai')takeRow(r);else if(r.coll==='osaq')privTake(r)});
+  syncUI();window.SB.onRow(r=>{if(r.coll==='osai')takeRow(r)});
   /* conversations keep their own rows */
   db.collection('osadm').onSnapshot(qs=>{const add={};for(const d of qs.docs){try{add[d.id]=JSON.parse(d.data().j);dmRev[d.id]=d.data().j}catch(e){}}
     const before=JSON.stringify(A.dms||{});A.dms=mergeDms(A.dms||{},add);const s=JSON.stringify(A.dms,rep);if(s!==before){last.dms=s;LS.set('dms',s);changed('dms')}
@@ -1821,19 +1731,8 @@ A.server=()=>ready;
     dmPush()},()=>{});
   dmPush()})();
 const dmRev={};let dmQ=Promise.resolve();
-function dmPush(){if(!remote.db)return;const d=A.dms||{},db=remote.db;dmQ=dmQ.then(async()=>{for(const id in d){const c=d[id],j=JSON.stringify(c);if(dmRev[id]===j)continue;dmRev[id]=j;
-    try{await db.doc('osadm/'+id).set(c.room?{j,room:c.room}:{j,acl:[c.a,c.b].filter(Boolean)})}catch(e){dmRev[id]=e&&e.rls?j:null}}})}
+function dmPush(){if(!remote.db)return;const d=A.dms||{},db=remote.db;dmQ=dmQ.then(async()=>{for(const id in d){const j=JSON.stringify(d[id]);if(dmRev[id]===j)continue;dmRev[id]=j;try{await db.doc('osadm/'+id).set({j})}catch(e){dmRev[id]=null}}})}
 const push0=remote.push.bind(remote);remote.push=k=>{if(k==='dms'){dmPush();return}push0(k)};
-/* someone signed in or out: the database now shows a different set of rows, so load them again with the new key */
-let resyncing=null;
-A.resync=()=>resyncing||(resyncing=(async()=>{purgeLocal();if(!ready||!window.SB)return;
-  try{const rows=await window.SB.loadColl('osai');DBK.forEach(k=>{srv[k]=new Map()});for(const r of rows){if(r.path!=='osai/_init~1')await takeRow(r)}
-    Object.keys(PRIV).forEach(k=>{privSrv[k]=new Map();privRev[k]=new Map()});try{(await window.SB.loadColl('osaq')).forEach(privTake)}catch(e){}
-    dirty.clear();clearTimeout(tRb);
-    for(const k of DBK){const v=build(k),s=JSON.stringify(v,rep);if(s!==JSON.stringify(A[k],rep)){applyKey(k,s);LS.set(k,last[k]);changed(k)}}
-    const ds=await window.SB.loadColl('osadm'),add={};for(const r of ds){try{const id=r.path.slice(6);add[id]=JSON.parse(r.data.j);dmRev[id]=r.data.j}catch(e){}}
-    const before=JSON.stringify(A.dms||{});A.dms=mergeDms(A.dms||{},add);const s=JSON.stringify(A.dms,rep);if(s!==before){last.dms=s;LS.set('dms',s);changed('dms')}}
-  catch(e){console.warn('Yenidən yükləmə alınmadı',e&&e.message)}})().finally(()=>{resyncing=null}));
 addEventListener('pagehide',()=>{saveNow();flush()});
 addEventListener('online',()=>{failN=0;flushSoon(0)});
 
@@ -2525,19 +2424,11 @@ function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teache
   let r=role,fails=0;const fill=()=>{c.querySelector('#lgN').innerHTML=names[r].map(n=>`<option>${esc(n)}</option>`).join('');c.querySelector('#lgE').hidden=true};fill();
   c.querySelector('.roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;r=b.dataset.r;$$('[data-r]',c).forEach(x=>x.classList.toggle('on',x===b));fill()};
   c.querySelector('#lgForgot').onclick=()=>forgotPw(r,c.querySelector('#lgN').value);
-  c.querySelector('#lgF').onsubmit=async e=>{e.preventDefault();const n=c.querySelector('#lgN').value,p=c.querySelector('#lgP'),er=c.querySelector('#lgE'),sb=c.querySelector('#lgF .btn.y');
-    const banned=()=>{er.hidden=false;er.innerHTML=`Bu hesab admin tərəfindən bloklanıb. Ətraflı məlumat üçün WhatsApp-a yazın: <a href="${A.waLink('Salam! Hesabım bloklanıb: '+n)}" target="_blank" rel="noopener">${A.WA_SHOW}</a>`;p.value=''};
-    if(r!=='admin'&&A.isBanned&&A.isBanned(n)){banned();return}
-    /* the server checks the password (Supabase Auth); the old in-page check is only a fallback while the server part is not set up */
-    A._authWhy='';if(A.authOn()){sb.disabled=true;try{const s=await window.SB.fn('osa-auth',{action:'login',role:r,name:n,password:p.value});A.signedIn(s,r);login(r,n);return}
-      catch(err){const st=err.status,known=err.body&&err.body.error;
-        if(st===403&&err.body&&err.body.banned){banned();return}
-        if(st===401||st===403||(st===404&&known)){fails++;er.hidden=false;er.innerHTML=st===401?`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`:esc(known);p.value='';p.focus();if(fails>=2)c.querySelector('#lgForgot').classList.add('pulse');if(fails===3)A.logA(`${n} (${ROLE[r]}): 3 dəfə yanlış şifrə ilə giriş cəhdi`);return}
-        A._authWhy=err.message||String(err);console.warn('Server girişi işləmədi, köhnə yoxlama ilə davam edilir:',A._authWhy)}
-      finally{sb.disabled=false}}
-    if(A.pw[A.pwKey(r,n)]!==A.pwHash(p.value)){fails++;const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=A._authWhy?`Giriş alınmadı: server cavab vermədi.<br><span class="mini">Səbəb: ${esc(A._authWhy)}</span>`:`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`;p.value='';p.focus();
+  c.querySelector('#lgF').onsubmit=e=>{e.preventDefault();const n=c.querySelector('#lgN').value,p=c.querySelector('#lgP');
+    if(r!=='admin'&&A.isBanned&&A.isBanned(n)){const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=`Bu hesab admin tərəfindən bloklanıb. Ətraflı məlumat üçün WhatsApp-a yazın: <a href="${A.waLink('Salam! Hesabım bloklanıb: '+n)}" target="_blank" rel="noopener">${A.WA_SHOW}</a>`;p.value='';return}
+    if(A.pw[A.pwKey(r,n)]!==A.pwHash(p.value)){fails++;const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`;p.value='';p.focus();
       if(fails>=2)c.querySelector('#lgForgot').classList.add('pulse');if(fails===3)A.logA(`${n} (${ROLE[r]}): 3 dəfə yanlış şifrə ilə giriş cəhdi`);return}
-    A.signedIn(null,r,true);login(r,n)}}
+    login(r,n)}}
 /* what a user's cabinet holds, written into password requests so the admin can identify them */
 function cabInfo(role,n){const L=[`Ad, soyad: ${n}`,`Rol: ${ROLE[role]}`];
   if(role==='sagird'){const s=A.stus.find(x=>x.n===n)||{},gs=A.myGroups(n);L.push(`Sinif: ${s.c||'—'}`,`Telefon: ${s.tel||'—'}`,`Valideyn: ${A.vp(s)||'qeyd olunmayıb'}`);
@@ -2589,12 +2480,9 @@ function openReg(kind='sagird'){
       <label class="f full">Şifrə (ən azı 6 simvol)<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label>
       <p class="mini full" style="margin:0">Müəllim müraciəti adminə gedir. Admin təsdiqləyəndən sonra müəllim kabinetiniz açılır və profiliniz saytda görünür.</p>
       <label class="sw full consent"><input type="checkbox" name="ok" required> <span> <button type="button" class="tname" data-privacy>Məxfilik qaydası</button> ilə tanış oldum və razıyam.</span></label><div class="row end full"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Müraciət göndər</button></div></form>`;
-    const f=body.querySelector('#rgF');f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const ad=d.ad.trim();
-      if(k==='sagird'){if(A.stus.some(s=>s.n===ad)){A.toast('Bu adla şagird artıq var');return}
-        let viaServer=false;if(A.authOn()){const sb=f.querySelector('.btn.y');sb.disabled=true;try{const s=await window.SB.fn('osa-auth',{action:'register',name:ad,password:d.pw});A.signedIn(s,'sagird');viaServer=true}
-          catch(err){if(err.body&&err.body.error&&err.status!==500){A.toast(err.body.error);sb.disabled=false;return}console.warn('Server qeydiyyatı işləmədi:',err.message)}finally{sb.disabled=false}}
-        const vp={vn:d.vn.trim(),vt:d.vt.trim(),vr:d.vr};A.regs.unshift({ts:Date.now(),ad,tel:d.tel,sinif:d.sinif,fenn:d.fenn,...vp,t:A.nowStr(),st:'Yeni'});A.stus.push({n:ad,c:d.sinif,tel:d.tel,fenn:d.fenn,...vp});
-        if(!viaServer){A.pw[A.pwKey('sagird',ad)]=A.pwHash(d.pw);A.signedIn(null,'sagird',true)}A.logA(`${ad} şagird kimi qeydiyyatdan keçdi (${d.sinif}, ${d.fenn})`);
+    const f=body.querySelector('#rgF');f.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));const ad=d.ad.trim();
+      if(k==='sagird'){if(A.stus.some(s=>s.n===ad)){A.toast('Bu adla şagird artıq var');return}const vp={vn:d.vn.trim(),vt:d.vt.trim(),vr:d.vr};A.regs.unshift({ts:Date.now(),ad,tel:d.tel,sinif:d.sinif,fenn:d.fenn,...vp,t:A.nowStr(),st:'Yeni'});A.stus.push({n:ad,c:d.sinif,tel:d.tel,fenn:d.fenn,...vp});
+        A.pw[A.pwKey('sagird',ad)]=A.pwHash(d.pw);A.logA(`${ad} şagird kimi qeydiyyatdan keçdi (${d.sinif}, ${d.fenn})`);
         S.role='sagird';S.user=ad;A.logins.unshift({w:ad,r:'Şagird',t:A.nowStr(),d:device()});A.close();A.toast('Qeydiyyat tamamlandı. Məlumatınız adminə çatdı.');go('sagird')}
       else{if(A.teachers.some(t=>t.n===ad)||A.tapps.some(t=>t.n===ad&&t.st==='Gözləyir')){A.toast('Bu adla müəllim və ya müraciət artıq var');return}
         const save=ph=>{A.tapps.unshift({ts:Date.now(),n:ad,f:d.f,y:d.y,e:d.e,b:d.b,tel:d.tel,t:A.nowStr(),st:'Gözləyir',ph,pwh:A.pwHash(d.pw),planOk:offerOk||Date.now()});A.logA(`${ad} müəllim kimi müraciət etdi (${d.f})`);A.info('Müraciətiniz göndərildi','<p>Admin müraciətinizi yoxlayıb təsdiqləyəndən sonra müəllim kabinetinə daxil ola biləcəksiniz.</p>')};
@@ -2652,7 +2540,7 @@ function cab(v,side,main,tabs,fns,top=''){const cur=S.tab[v]&&tabs.some(t=>t[0]=
   sd.innerHTML=`<button type="button" class="sidet" data-sidet aria-expanded="false"><span class="hb" aria-hidden="true"><i></i><i></i><i></i></span><span>Bölmə: <b>${curT[1]}</b></span>${tot?`<em>${tot}</em>`:''}</button><div class="sidel">`+tabs.map(t=>`<button data-tab="${t[0]}" data-v="${v}" class="${t[0]===cur?'on':''}" ${t[0]===cur?'aria-current="page"':''}>${t[1]}<em>${badge(t)}</em></button>`).join('')+'</div>';
   $(main).innerHTML=top+`<div class="tab on">${fns[cur]()}</div>`;const b=$(side+' .sidel .on');b&&!matchMedia('(max-width:820px)').matches&&b.scrollIntoView({block:'nearest',inline:'nearest'})}
 const pend=()=>A.reqs.filter(r=>r.st==='Gözləyir').length;
-const newRegs=()=>A.regs.filter(r=>A.regSt(r)==='Yeni').length+A.tapps.filter(t=>t.st==='Gözləyir').length;
+const newRegs=()=>A.regs.filter(r=>r.st==='Yeni').length+A.tapps.filter(t=>t.st==='Gözləyir').length;
 
 /* admin */
 const kPend=()=>A.creqs.filter(r=>r.st==='Gözləyir').length,pwPend=()=>A.pwreqs.filter(r=>r.st==='Gözləyir').length;
@@ -2705,7 +2593,7 @@ const AF={
  tesdiq:()=>{const p=A.reqs.filter(r=>r.st==='Gözləyir');return`<h2>Ödəniş təsdiqi</h2><p class="lock">Şagird ödənişi edir və çeki WhatsApp-a göndərir. Çeki yoxlayıb burada təsdiqləyin: sınaq, kurs və ya kitab sifarişi avtomatik aktivləşir.</p>
   <div class="card"><h3>Gözləyənlər</h3><ul class="wait">${p.map(r=>`<li><div><b>${A.stuLink(r.s)}</b> · <span class="code">${r.id}</span>${r.to?' '+tg('Müəllimə: '+r.to,'b'):''}<br>${esc(r.w)}${r.extra?`<br><span class="mini">${esc(r.extra)}</span>`:''}<br><span class="mini">${esc(r.t)}</span></div><div class="acts"><span class="m">${A.money(r.m)}</span>${r.to&&!A.ADMINS.includes(r.to)?tg('Müəllim təsdiqləyir','b'):`<button class="btn s m" data-ap="${r.id}">Təsdiqlə</button><button class="btn s ghost" data-rj="${r.id}">Rədd et</button>`}</div></li>`).join('')||'<li class="empty">Gözləyən ödəniş yoxdur.</li>'}</ul></div>
   <div class="card"><h3>Tarixçə</h3>${tbl(['Kod','Şagird','Nə üçün','Vaxt','Məbləğ, ₼','Status'],A.reqs.filter(r=>r.st!=='Gözləyir').map(r=>`<tr><td class="code">${r.id}</td><td>${esc(r.s)}</td><td>${esc(r.w)}</td><td class="nw">${esc(r.t)}</td><td class="n">${A.money(r.m)}</td><td>${stTag(r.st)}</td></tr>`))}</div>`},
- qeyd:()=>`<h2>Qeydiyyatlar</h2><div class="card"><h3>Şagird qeydiyyatları</h3><p class="mini">Saytda qeydiyyatdan keçən hər kəs burada görünür. Şagirdi qrupa yalnız müəllim əlavə edir: şagird müəllimi seçib sorğu göndərir, müəllim qəbul edib öz qrupuna salır.</p>${tbl(['Ad','Telefon','Sinif','Fənn','Vaxt','Status',''],A.regs.map((r,i)=>`<tr><td><b>${esc(r.ad)}</b></td><td class="nw">${esc(r.tel)}${r.vn?`<br><span class="mini">${esc(A.vp(r))}</span>`:''}</td><td>${esc(r.sinif)}</td><td>${esc(r.fenn)}</td><td class="nw">${esc(r.t)}</td><td>${stTag(A.regSt(r))}</td><td>${A.regSt(r)==='Yeni'?'<span class="mini">Müəllim seçməsini gözləyir</span>':''}</td></tr>`))}</div>
+ qeyd:()=>`<h2>Qeydiyyatlar</h2><div class="card"><h3>Şagird qeydiyyatları</h3><p class="mini">Saytda qeydiyyatdan keçən hər kəs burada görünür. Şagirdi qrupa yalnız müəllim əlavə edir: şagird müəllimi seçib sorğu göndərir, müəllim qəbul edib öz qrupuna salır.</p>${tbl(['Ad','Telefon','Sinif','Fənn','Vaxt','Status',''],A.regs.map((r,i)=>`<tr><td><b>${esc(r.ad)}</b></td><td class="nw">${esc(r.tel)}${r.vn?`<br><span class="mini">${esc(A.vp(r))}</span>`:''}</td><td>${esc(r.sinif)}</td><td>${esc(r.fenn)}</td><td class="nw">${esc(r.t)}</td><td>${stTag(r.st)}</td><td>${r.st==='Yeni'?'<span class="mini">Müəllim seçməsini gözləyir</span>':''}</td></tr>`))}</div>
   <div class="card"><h3>Müəllim müraciətləri</h3><ul class="wait">${A.tapps.map((t,i)=>`<li><div class="stu" style="grid-template-columns:auto minmax(0,1fr)">${t.ph?`<img src="${t.ph}" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">`:uava(t.n)}<div><b>${esc(t.n)}</b> · ${esc(A.tF(t))} · ${esc(t.y)} ${t.planOk?tg('✓ Tarif şərtlərini qəbul edib','g'):''}<br><span class="mini">${esc(t.e)} · ${esc(t.tel)} · ${esc(t.t)}</span><br><span class="mini">${esc(t.b)}</span></div></div><div class="acts">${t.st==='Gözləyir'?`<button class="btn s m" data-tap="${i}">Təsdiqlə</button><button class="btn s ghost" data-tapr="${i}">Rədd et</button>`:stTag(t.st)}</div></li>`).join('')||'<li class="empty">Müraciət yoxdur.</li>'}</ul></div>`,
  giris:()=>`<h2>Girişlər</h2><p class="mini">Sayta daxil olan hər kəs. Şifrələr burada görünmür.</p><div class="card">${tbl(['Kim','Rol','Vaxt','Cihaz'],A.logins.map(l=>`<tr><td><b>${esc(l.w)}</b></td><td>${esc(l.r)}</td><td class="nw">${esc(l.t)}</td><td>${esc(l.d)}</td></tr>`))}</div>`,
  odenis:()=>{const s=A.pays.filter(p=>p.st==='Ödənilib').reduce((a,p)=>a+p.m,0);return`<h2>Aylıq ödənişlər</h2><div class="stats"><div class="stat"><b>${A.money(s)}</b><span>dekabrda daxil olub</span></div><div class="stat"><b>${A.pays.filter(p=>p.st==='Gecikir').length}</b><span>gecikən</span></div></div><div class="card">${tbl(['Şagird','Nə üçün','Tarix','Məbləğ, ₼','Status'],A.pays.map(p=>`<tr><td><b>${esc(p.s)}</b></td><td>${esc(p.w)}</td><td>${p.d}</td><td class="n">${A.money(p.m)}</td><td>${stTag(p.st)}</td></tr>`))}</div>`},
@@ -2738,7 +2626,7 @@ function teacherEdit(i){const isNew=i==='new',t=isNew?{n:'',f:'',y:'',e:'',b:'',
    <label class="f full">Önizləmə izahı (şagird müəllimi seçəndə görür)<textarea name="pi" maxlength="1500">${esc(t.pi||'')}</textarea></label><label class="f full">Önizləmə videosu: YouTube və ya https linki<input name="pvl" type="url" value="${esc(t.pvl||'')}" placeholder="https://youtu.be/..."></label>
    <div class="row end full"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Yadda saxla</button></div></form>`,true);
   c.querySelector('#tePhIn').onchange=e=>A.readFile(e.target.files[0],u=>{ph=u;c.querySelector('#tePh').innerHTML=`<img src="${u}" alt="">`});
-  c.querySelector('#teF').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(d.pvl&&!/^https:\/\//.test(d.pvl.trim())){A.toast('Video linki https:// ilə başlamalıdır');return}d.pvl=(d.pvl||'').trim();if(d.f2===d.f)d.f2='';const o={...t,...d,ph};if(isNew){A.teachers.push(o);const ip=String(100000+Math.floor(Math.random()*900000));if(A.hasSession())window.SB.fn('osa-auth',{action:'setpw',role:'muellim',name:o.n,password:ip}).catch(()=>{A.pw[A.pwKey('muellim',o.n)]=A.pwHash(ip);A.save()});else A.pw[A.pwKey('muellim',o.n)]=A.pwHash(ip);A.logA(`Admin yeni müəllim əlavə etdi: ${o.n} (${o.f})`);setTimeout(()=>A.info('Müəllimin ilkin şifrəsi',`<p><b>${esc(o.n)}</b> üçün ilkin şifrə: <b class="code">${ip}</b></p><p class="mini">Bu şifrə yalnız indi, yalnız sizə göstərilir və heç yerdə yazılmır. Müəllimə özünüz çatdırın: daxil olandan sonra «Profil və şifrə» bölməsində dəyişsin.</p>`),300)}else{A.teachers[i]=o;A.logA(`Admin ${o.n} müəllimin məlumatlarını dəyişdi`)}A.close();A.toast('Saxlanıldı: ön səhifədə yeniləndi');R.admin()}}
+  c.querySelector('#teF').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(d.pvl&&!/^https:\/\//.test(d.pvl.trim())){A.toast('Video linki https:// ilə başlamalıdır');return}d.pvl=(d.pvl||'').trim();if(d.f2===d.f)d.f2='';const o={...t,...d,ph};if(isNew){A.teachers.push(o);const ip=String(100000+Math.floor(Math.random()*900000));A.pw[A.pwKey('muellim',o.n)]=A.pwHash(ip);A.logA(`Admin yeni müəllim əlavə etdi: ${o.n} (${o.f})`);setTimeout(()=>A.info('Müəllimin ilkin şifrəsi',`<p><b>${esc(o.n)}</b> üçün ilkin şifrə: <b class="code">${ip}</b></p><p class="mini">Bu şifrə yalnız indi, yalnız sizə göstərilir və heç yerdə yazılmır. Müəllimə özünüz çatdırın: daxil olandan sonra «Profil və şifrə» bölməsində dəyişsin.</p>`),300)}else{A.teachers[i]=o;A.logA(`Admin ${o.n} müəllimin məlumatlarını dəyişdi`)}A.close();A.toast('Saxlanıldı: ön səhifədə yeniləndi');R.admin()}}
 
 /* recordings list (used by admin, teacher and student) */
 function recList(rs,who){if(!rs.length)return'<p class="empty">Hələ dərs yazısı yoxdur.</p>';
@@ -2975,7 +2863,7 @@ document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
   if(b=c('[data-sidet]')){const sd=b.closest('.side'),o=!sd.classList.contains('open');sd.classList.toggle('open',o);b.setAttribute('aria-expanded',o);return}
   if(c('[data-login]')){openLogin('sagird');return}
   if(c('[data-reg]')){openReg();return}
-  if(c('[data-logout]')){if(RM&&curH==='ders-sagird')LV('bye',{n:S.user});S.role=null;S.user=null;S.viewStu=null;RM=null;A.B.onRec=null;A.signedOut();A.toast('Çıxış edildi');go('home');return}
+  if(c('[data-logout]')){if(RM&&curH==='ders-sagird')LV('bye',{n:S.user});S.role=null;S.user=null;S.viewStu=null;RM=null;A.B.onRec=null;A.toast('Çıxış edildi');go('home');return}
   if(b=c('[data-teach]')){teacherCard(+b.dataset.teach);return}
   if(b=c('[data-tsubj]')){tSubj=b.dataset.tsubj;teachList();reveal();return}
   if(b=c('[data-tscroll]')){/* turn by as many whole cards as fit on the screen */const el=b.parentElement.querySelector(':scope>.tlist');if(!el)return;const card=el.querySelector('.card'),w=card?card.getBoundingClientRect().width+16:el.clientWidth;el.scrollBy({left:+b.dataset.tscroll*Math.max(1,Math.floor((el.clientWidth+16)/w))*w,behavior:'smooth'});return}
@@ -2992,7 +2880,7 @@ document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
     const d=A.dlg(`<h3>Kurs sorğusu</h3><p><b>${esc(course)}</b> · ${esc(S.ck.s)}<br>Müəllim: <b>${esc(t2.n)}</b></p><label>Müəllimə qeyd (istəyə görə)<textarea id="crM" placeholder="Məs.: hansı günlər uyğundur, hazırlıq səviyyəniz"></textarea></label><div class="row end"><button class="btn ghost" data-x>Ləğv et</button><button class="btn y" id="crGo">Sorğu göndər</button></div>`);
     d.querySelector('#crGo').onclick=()=>{const r={ts:Date.now(),id:'K-'+(202+A.creqs.length),s:S.user,course,subj:S.ck.s,t:t2.n,msg:d.querySelector('#crM').value.trim(),at:A.nowStr(),st:'Gözləyir',g:null};A.creqs.unshift(r);A.logA(`${S.user} ${t2.n} müəllimə kurs sorğusu göndərdi (${course}, ${S.ck.s})`);A.close();A.toast('Sorğu müəllimə göndərildi. Təsdiqləyəndə qrupa əlavə olunacaqsınız.');R.sagird()};return}
   if(b=c('[data-capp]')){if(S.role!=='muellim'){A.toast('Sorğunu müəllim özü qəbul edir və şagirdi öz qrupuna əlavə edir');return}const r=A.creqs.find(x=>x.id===b.dataset.capp);if(!r||r.st!=='Gözləyir')return;const sel=$('#cg-'+r.id),g=sel&&sel.value?A.grp(sel.value):null;
-    if(g&&!g.s.includes(r.s))g.s.push(r.s);r.st='Təsdiqləndi';r.ats=Date.now();r.g=g?g.id:null;if(g&&S.role==='admin')A.regs.forEach(x=>{if(x.ad===r.s)x.st='Qrupa əlavə edilib'});
+    if(g&&!g.s.includes(r.s))g.s.push(r.s);r.st='Təsdiqləndi';r.ats=Date.now();r.g=g?g.id:null;if(g)A.regs.forEach(x=>{if(x.ad===r.s)x.st='Qrupa əlavə edilib'});
     A.logA(`${r.t} ${r.s}-in kurs sorğusunu təsdiqlədi`+(g?`: ${g.id} qrupuna əlavə olundu (${g.days}, ${g.time})`:' (hələ qrupsuz)'));
     /* the student gets a message from the teacher at once, and the chat is ready for both */
     const msg=`Salam, ${r.s}! «${r.course}» kursu üzrə ${r.subj} sorğunuzu qəbul etdim.`+(g?` Siz ${g.id} qrupuna əlavə olundunuz: dərslər ${g.days}, saat ${g.time}, ${+g.dur||60} dəqiqə. Dərslər kabinetinizdə «Dərslərim və yazılar» bölməsində görünəcək.`:' Qrup və dərs saatını tezliklə buradan yazacağam.')+' Sualınız olsa, mənə burada yaza bilərsiniz.';
@@ -3040,15 +2928,11 @@ document.addEventListener('submit',e=>{const f=e.target;
   if(f.matches('[data-rega]')){e.preventDefault();return;const r=A.regs[+f.dataset.rega],g=A.grp(f.querySelector('select').value);if(!g.s.includes(r.ad))g.s.push(r.ad);r.st='Qrupa əlavə edilib';A.logA(`${S.user} ${r.ad}-i ${g.id} qrupuna əlavə etdi`);A.toast(`${r.ad} ${g.id} qrupuna əlavə olundu`);R.admin();return}
   if(f.id==='pwF'){e.preventDefault();const d=Object.fromEntries(new FormData(f)),er=$('#pwE'),k=A.pwKey(S.role,S.user);
     const bad=m=>{er.hidden=false;er.textContent=m};
-    if(d.n!==d.r)return bad('Yeni şifrələr eyni deyil.');if(d.n===d.o)return bad('Yeni şifrə köhnə şifrədən fərqli olmalıdır.');if(String(d.n).length<6)return bad('Yeni şifrə ən azı 6 simvol olmalıdır.');
-    const ok=()=>{A.logA(`${S.user} (${ROLE[S.role]}) öz şifrəsini dəyişdi`);f.reset();er.hidden=true;A.toast('Şifrə dəyişdirildi');A.save()};
-    if(A.hasSession()){window.SB.fn('osa-auth',{action:'changepw',old:d.o,new:d.n}).then(ok).catch(err=>bad(err.status===401?'Hazırkı şifrə yanlışdır.':(err.message||'Şifrə dəyişmədi')));return}
-    if(A.pw[k]!==A.pwHash(d.o))return bad('Hazırkı şifrə yanlışdır.');
-    A.pw[k]=A.pwHash(d.n);ok();return}
+    if(A.pw[k]!==A.pwHash(d.o))return bad('Hazırkı şifrə yanlışdır.');if(d.n!==d.r)return bad('Yeni şifrələr eyni deyil.');if(d.n===d.o)return bad('Yeni şifrə köhnə şifrədən fərqli olmalıdır.');
+    A.pw[k]=A.pwHash(d.n);A.logA(`${S.user} (${ROLE[S.role]}) öz şifrəsini dəyişdi`);f.reset();er.hidden=true;A.toast('Şifrə dəyişdirildi');return}
   if(f.id==='abF'){e.preventDefault();const t=A.teachers.find(x=>x.n===S.user);if(t){t.e=f.e.value.trim();t.y=f.y.value.trim();t.b=f.b.value.trim();t.a=f.a.value.trim();A.logA(`${t.n} «Haqqımda» məlumatını yenilədi`);A.save();A.toast('Haqqımda yadda saxlanıldı');R.muellim()}return}
   if(f.id==='tfF'){e.preventDefault();const t=A.teachers.find(x=>x.n===S.user);if(t){t.f=f.f.value;t.f2=f.f2.value&&f.f2.value!==t.f?f.f2.value:'';A.logA(`${t.n} fənnini seçdi: ${A.tF(t)}`);A.toast('Fənn yadda saxlanıldı');R.muellim()}return}
-  if(f.matches('[data-pwset]')){e.preventDefault();const r=A.pwreqs.find(x=>x.id===f.dataset.pwset),np=f.np.value;
-    if(A.hasSession())window.SB.fn('osa-auth',{action:'setpw',role:r.role,name:r.n,password:np}).catch(err=>A.info('Şifrə serverdə dəyişmədi','<p>'+esc(err.message||'Xəta')+'</p>'));else A.pw[A.pwKey(r.role,r.n)]=A.pwHash(np);r.st='Həll olundu';
+  if(f.matches('[data-pwset]')){e.preventDefault();const r=A.pwreqs.find(x=>x.id===f.dataset.pwset),np=f.np.value;A.pw[A.pwKey(r.role,r.n)]=A.pwHash(np);r.st='Həll olundu';
     const num=A.waNum(r.tel||(A.stus.find(x=>x.n===r.n)||{}).tel);r.wa=num?A.waLink(`Salam, ${r.n}! Onlayn Sınaq Akademiyasında yeni şifrəniz: ${np}\nDaxil olandan sonra «Profil və şifrə» bölməsində öz şifrənizi qoyun.`,num):null;
     A.logA(`${S.user} ${r.n} (${ROLE[r.role]}) üçün yeni şifrə təyin etdi`);A.toast('Yeni şifrə təyin olundu. İndi WhatsApp-da istifadəçiyə göndərin.');R.admin();return}
   if(f.matches('[data-bk]')){e.preventDefault();const b=A.book(f.dataset.bk),d=Object.fromEntries(new FormData(f));const old=b.p;Object.assign(b,{kind:d.kind,n:d.n.trim(),a:d.a.trim(),p:Math.max(0,+d.p||0),x:d.x.trim()});
@@ -3205,9 +3089,7 @@ function msgsHTML(){if(!S.role)return'';const own=S.role==='sagird'?A.app.who()=
     ${!isRoom(S.dm)&&blockedPair(S.user,S.dm)?`<p class="blkn">${A.blocked(S.user,S.dm)?'🚫 Siz bu istifadəçini əngəlləmisiniz. Yazışmaq üçün yuxarıdan «Əngəli aç» düyməsini basın.':'Bu istifadəçi ilə yazışmaq mümkün deyil.'}</p>`:needFol(S.dm)?`<p class="blkn">⭐ Bu müəllimə yazmaq üçün əvvəlcə onu izləyin. <button type="button" class="btn s y" data-fol="${esc(S.dm)}">＋ İzlə</button></p>`:`<div class="emop" id="emoP" hidden>${EMO.map(e=>`<button type="button" data-emoi="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
     <form id="dmF"><div class="rpbar" id="rpBar" ${S.rp&&S.rp.k===S.dm?'':'hidden'}><span>↩ <b>${S.rp&&S.rp.k===S.dm?esc(S.rp.w):''}</b>: ${S.rp&&S.rp.k===S.dm?esc(String(S.rp.x).slice(0,90)):''}</span><button type="button" class="btn s ghost" data-rpx aria-label="Cavabı ləğv et">✕</button></div><button type="button" class="btn s ghost emob" data-emo aria-label="Emoji əlavə et" aria-expanded="false">😊</button><textarea id="dmIn" placeholder="Mesaj yazın… (Enter: göndər, Shift+Enter: yeni sətir)" aria-label="Mesaj" maxlength="2000"></textarea><button class="btn y">Göndər</button></form>`}`
    :'<p class="empty">Soldan kimə yazacağınızı seçin.</p>'}</div></div>`}
-/* «seen» only when the person really has the chat in front of them: not in a hidden tab, a locked phone or another window */
-function markRead(){if(!S.dm||document.visibilityState!=='visible'||(document.hasFocus&&!document.hasFocus()))return;const c=getConv(S.dm);if(c&&unreadIn(c,S.user)){c.r=c.r||{};c.r[S.user]=Date.now();A.save();badges()}}
-addEventListener('focus',()=>setTimeout(markRead,300));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(markRead,300)});
+function markRead(){if(!S.dm)return;const c=getConv(S.dm);if(c&&unreadIn(c,S.user)){c.r=c.r||{};c.r[S.user]=Date.now();A.save();badges()}}
 function scrollBody(){const b=$('#dmBody');if(b)b.scrollTop=b.scrollHeight}
 function refreshMsgs(){const box=$('#msgs');if(!box)return;const q=$('#dmQ'),L=$('#dmList'),lh=listHTML(q?q.value:'');if(L&&L._h!==lh){L.innerHTML=lh;L._h=lh}const b=$('#dmBody');if(b){const bh=bodyHTML();if(b._h!==bh){const at=b.scrollHeight-b.scrollTop-b.clientHeight<60;b.innerHTML=bh;b._h=bh;if(at)scrollBody()}}markRead()}
 /* the «Mesajlar» tab in all three cabinets, with an unread count */
@@ -3581,7 +3463,7 @@ function notifs(){const n=S.user,r=S.role,out=[];if(!n)return out;const add=(ts,
     (A.hw||[]).filter(h=>h.by===me).forEach(h=>(A.hws||[]).filter(s=>s.hid===h.id&&s.st!=='Yoxlanıldı').forEach(s=>add(s.ts,'📝',`${s.w} ev tapşırığını göndərdi: ${h.t}`,'muellim','ev')));
     A.results.filter(x=>x.by===me&&x.st==='Yoxlanılır').forEach(x=>add(x.ts,'🧾',`${x.w} sınaqda ətraflı həll yazdı: ${x.n}`,'muellim','yoxla'))}
   if(r==='admin'){A.reqs.filter(x=>x.st==='Gözləyir').forEach(x=>add(x.ts,'💳',`Ödəniş təsdiq gözləyir: ${x.s} · ${x.w}`,'admin','tesdiq'));
-    A.regs.filter(x=>A.regSt(x)==='Yeni').forEach(x=>add(x.ts,'🆕',`Yeni qeydiyyat: ${x.ad}`,'admin','qeyd'));
+    A.regs.filter(x=>x.st==='Yeni').forEach(x=>add(x.ts,'🆕',`Yeni qeydiyyat: ${x.ad}`,'admin','qeyd'));
     A.tapps.filter(x=>x.st==='Gözləyir').forEach(x=>add(x.ts,'👩‍🏫',`Müəllim müraciəti: ${x.n} (${x.f})`,'admin','qeyd'));
     A.pwreqs.filter(x=>x.st==='Gözləyir').forEach(x=>add(x.ts,'🔑',`Şifrə sorğusu: ${x.n}`,'admin','sifre'))}
   if(A.moreNotifs)A.moreNotifs(add,r,n,out);
@@ -4960,7 +4842,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tban],[dat
     A.save();rer();return}
   const n=b.dataset.tdelx,gs=A.groups.filter(g=>g.t===n);
   A.ask('Müəllim silinsin?',`<b>${esc(n)}</b> saytdan silinəcək. ${gs.length?`Onun ${gs.length} qrupu (${gs.map(g=>esc(g.id)).join(', ')}) sizə keçəcək.`:''} Sınaqları və PDF-ləri qalır, sonra ayrıca silə bilərsiniz.`,'Sil',()=>{
-    A.teachers=A.teachers.filter(t=>t.n!==n);gs.forEach(g=>g.t=S.user);if(A.hasSession&&A.hasSession())window.SB.fn('osa-auth',{action:'remove',role:'muellim',name:n}).catch(()=>{});for(const k in A.pw||{})if(k.endsWith('|'+n)||k.endsWith(':'+n))delete A.pw[k];A.bans=(A.bans||[]).filter(x=>x.n!==n);
+    A.teachers=A.teachers.filter(t=>t.n!==n);gs.forEach(g=>g.t=S.user);for(const k in A.pw||{})if(k.endsWith('|'+n)||k.endsWith(':'+n))delete A.pw[k];A.bans=(A.bans||[]).filter(x=>x.n!==n);
     A.logA(`${S.user}: müəllim silindi: ${n}`);A.save();rer();A.toast(n+' silindi')},true)},true);
 
 /* ========== tests: share link, delete, admin list ========== */
