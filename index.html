@@ -2525,13 +2525,13 @@ function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teache
     const banned=()=>{er.hidden=false;er.innerHTML=`Bu hesab admin tərəfindən bloklanıb. Ətraflı məlumat üçün WhatsApp-a yazın: <a href="${A.waLink('Salam! Hesabım bloklanıb: '+n)}" target="_blank" rel="noopener">${A.WA_SHOW}</a>`;p.value=''};
     if(r!=='admin'&&A.isBanned&&A.isBanned(n)){banned();return}
     /* the server checks the password (Supabase Auth); the old in-page check is only a fallback while the server part is not set up */
-    if(A.authOn()){sb.disabled=true;try{const s=await window.SB.fn('osa-auth',{action:'login',role:r,name:n,password:p.value});A.signedIn(s,r);login(r,n);return}
+    A._authWhy='';if(A.authOn()){sb.disabled=true;try{const s=await window.SB.fn('osa-auth',{action:'login',role:r,name:n,password:p.value});A.signedIn(s,r);login(r,n);return}
       catch(err){const st=err.status,known=err.body&&err.body.error;
         if(st===403&&err.body&&err.body.banned){banned();return}
         if(st===401||st===403||(st===404&&known)){fails++;er.hidden=false;er.innerHTML=st===401?`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`:esc(known);p.value='';p.focus();if(fails>=2)c.querySelector('#lgForgot').classList.add('pulse');if(fails===3)A.logA(`${n} (${ROLE[r]}): 3 dəfə yanlış şifrə ilə giriş cəhdi`);return}
         A._authWhy=err.message||String(err);console.warn('Server girişi işləmədi, köhnə yoxlama ilə davam edilir:',A._authWhy)}
       finally{sb.disabled=false}}
-    if(A.pw[A.pwKey(r,n)]!==A.pwHash(p.value)){fails++;const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`;p.value='';p.focus();
+    if(A.pw[A.pwKey(r,n)]!==A.pwHash(p.value)){fails++;const er=c.querySelector('#lgE');er.hidden=false;er.innerHTML=A._authWhy?`Giriş alınmadı: server cavab vermədi.<br><span class="mini">Səbəb: ${esc(A._authWhy)}</span>`:`Şifrə yanlışdır, hesaba giriş verilmədi.${fails>=2?' Şifrəni unutmusunuzsa, aşağıdakı «Şifrəni dəyişin» düyməsini basın.':''}`;p.value='';p.focus();
       if(fails>=2)c.querySelector('#lgForgot').classList.add('pulse');if(fails===3)A.logA(`${n} (${ROLE[r]}): 3 dəfə yanlış şifrə ilə giriş cəhdi`);return}
     A.signedIn(null,r,true);login(r,n)}}
 /* what a user's cabinet holds, written into password requests so the admin can identify them */
