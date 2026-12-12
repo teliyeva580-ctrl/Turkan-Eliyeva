@@ -1672,12 +1672,14 @@ function diffInto(k,ent,vw,had){let n=0;const ids=new Set(ent.map(e=>e[0]));
       o[i]=p==null&&q==null?0:p==null?q-1:q==null?p+1:(p+q)/2}
     ent.forEach(([id,j],i)=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:cur?cur.o:o[i]});n++}})}
   else ent.forEach(([id,j])=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:0});n++}});
-  for(const id of vw.keys())if(!ids.has(id)){if(had&&!had.has(id)){continue}if((k==='stus'||k==='teachers')&&!(A.S.role==='admin'&&A.delOk&&A.delOk(k,id))){console.warn('Hesab silinməsi dayandırıldı:',k,id);setTimeout(()=>{const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)},0);continue}pend[k].set(id,{j:null,o:0});n++}
+  for(const id of vw.keys())if(!ids.has(id)){if(had&&!had.has(id)){continue}if(((k==='stus'||k==='teachers')&&!(A.S.role==='admin'&&A.delOk&&A.delOk(k,id)))||((k==='tests'||k==='quizzes')&&!(A.delOk&&A.delOk(k,id)))){console.warn('İcazəsiz silinmə dayandırıldı:',k,id);setTimeout(()=>{const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)},0);continue}pend[k].set(id,{j:null,o:0});n++}
   if(n){savePend(k);flushSoon()}return n}
 let ready=false;
 const CH=90000;
 /* the admin's delete buttons say which accounts they meant to remove */
-const delOK=new Set();A.allowDel=(k,n)=>{delOK.add(k+'|n'+n);setTimeout(()=>delOK.delete(k+'|n'+n),60000)};A.delOk=(k,id)=>delOK.has(k+'|'+String(id).replace(/#\d+$/,''));
+const delOK=new Set();A.allowDel=(k,n)=>{delOK.add(k+'|n'+n);setTimeout(()=>delOK.delete(k+'|n'+n),60000)};
+/* a test or quiz is deleted only from its own «Sil» button */
+A.allowDelId=(k,id)=>{const x=k+'|i'+id;delOK.add(x);setTimeout(()=>delOK.delete(x),60000)};A.delOk=(k,id)=>delOK.has(k+'|'+String(id).replace(/#\d+$/,''));
 const remote={db:null,q:Promise.resolve(),
   push(k,before){if(!ready||k==='dms'||!KIND[k])return;const b=before!==undefined?before:last[k];let had=null;
     /* «had»: what this page showed before the change. Only those rows can be deleted by it */
@@ -1726,7 +1728,7 @@ A.server=()=>ready;
       for(let i=0;i<v.n;i++){const d=await db.doc(`osac/${k}-${i}`).get();const x=d.exists&&d.data();if(!x||x.rev!==v.rev){ps.length=0;break}ps.push(x.s)}
       if(ps.length)applyKey(k,ps.join(''))}catch(e){}}
     A.prune&&A.prune();ready=true;
-    for(const k of DBK){const ent=entries(k,A[k]);diffInto(k,ent,view(k));last[k]=JSON.stringify(A[k],rep);LS.set(k,last[k])}
+    for(const k of DBK){const ent=entries(k,A[k]);diffInto(k,ent,view(k),new Set(ent.map(e=>e[0])));last[k]=JSON.stringify(A[k],rep);LS.set(k,last[k])}
     await flush();try{await window.SB.upsert([{path:'osai/_init~1',coll:'osai',data:{at:Date.now()}}])}catch(e){}}
   else{ready=true;
     for(const k of DBK){
@@ -3252,7 +3254,7 @@ function rerenderBank(){collect();const y=scrollY;P.R.muellim();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qznew],[data-qzedit],[data-qzdel],[data-qzcancel],[data-qzsave],[data-qadd],[data-qdel],[data-qup],[data-qoadd],[data-qodel],[data-qfig],[data-qimgdel],[data-qrun]');if(!b)return;const d=b.dataset;
   if(d.qznew!=null){S.qe={id:null,n:'',subj:(A.teachers.find(t=>t.n===P.meT())||{}).f||'Riyaziyyat',sec:40,by:P.meT(),items:[blankQ()]};P.R.muellim();scrollTo(0,0);return}
   if(d.qzedit){S.qe=JSON.parse(JSON.stringify(A.quizzes.find(q=>q.id===d.qzedit)));P.R.muellim();scrollTo(0,0);return}
-  if(d.qzdel){const q=A.quizzes.find(x=>x.id===d.qzdel);A.ask('Quiz silinsin?',`«${esc(q.n)}» silinəcək. Keçirilmiş quizlərin nəticələri qalır.`,'Sil',()=>{A.quizzes=A.quizzes.filter(x=>x!==q);A.logA(`${P.meT()} «${q.n}» quizini sildi`);P.R.muellim()},true);return}
+  if(d.qzdel){const q=A.quizzes.find(x=>x.id===d.qzdel);A.ask('Quiz silinsin?',`«${esc(q.n)}» silinəcək. Keçirilmiş quizlərin nəticələri qalır.`,'Sil',()=>{A.allowDelId('quizzes',q.id);A.quizzes=A.quizzes.filter(x=>x!==q);A.logA(`${P.meT()} «${q.n}» quizini sildi`);P.R.muellim()},true);return}
   if(d.qzcancel!=null){S.qe=null;P.R.muellim();return}
   if(d.qrun){const r=A.qruns.find(x=>x.id===d.qrun);if(r)A.info(r.n,runHTML(r));return}
   if(!S.qe)return;
@@ -4919,7 +4921,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tlink],[da
   const id=b.dataset.testdel||b.dataset.tpub,t=A.test(id);if(!t)return;
   if(!(S.role==='admin'||(S.role==='muellim'&&t.by===S.user))){A.toast('Yalnız öz sınağınızı dəyişə bilərsiniz');return}
   if(b.dataset.tpub){t.pub=!t.pub;A.save();rer();return}
-  A.ask('Sınaq silinsin?',`«${esc(t.n)}» silinəcək. Nəticələr qalır.`,'Sil',()=>{A.tests=A.tests.filter(x=>x.id!==id);A.logA(`${S.user} sınağı sildi: ${t.n}`);A.save();rer();A.toast('Sınaq silindi')},true)},true);
+  A.ask('Sınaq silinsin?',`«${esc(t.n)}» silinəcək. Nəticələr qalır.`,'Sil',()=>{A.allowDelId('tests',id);A.tests=A.tests.filter(x=>x.id!==id);A.logA(`${S.user} sınağı sildi: ${t.n}`);A.save();rer();A.toast('Sınaq silindi')},true)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-drcont],[data-drdel],[data-trest]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.dataset.drcont){A.openDraft(b.dataset.drcont);return}
   if(b.dataset.drdel){const d=A.drafts().find(x=>x.did===b.dataset.drdel);A.ask('Qaralama silinsin?',`«${esc(d&&d.bd.n||'adsız sınaq')}» qaralaması həmişəlik silinəcək.`,'Sil',()=>{A.draftDrop(b.dataset.drdel);rer();A.toast('Qaralama silindi')},true);return}
