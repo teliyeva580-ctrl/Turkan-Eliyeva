@@ -1152,7 +1152,7 @@ label.sw input[type=checkbox],label.sw input[type=radio]{flex:none}
 <!-- ========== TEST BUILDER (own page) ========== -->
 <section class="view" id="v-sinaq-hazirla"><div class="bld">
   <aside class="bside">
-    <div class="row"><h2 id="bTitle">Yeni sınaq</h2><span class="mini" id="bDraftSt" role="status" aria-live="polite"></span><button type="button" class="btn s ghost" data-bact="cancel">← Geri</button></div>
+    <div class="row"><h2 id="bTitle">Yeni sınaq</h2><button type="button" class="btn s ghost" data-bact="cancel">← Geri</button></div>
     <label class="f">Sınağın adı<input data-s="n" placeholder="Məs.: Riyaziyyat: buraxılış sınağı №2"></label>
     <div class="fgrid">
       <label class="f">Fənn<select data-s="subj"><option>Riyaziyyat</option><option>Azərbaycan dili</option><option>İngilis dili</option><option>Fizika</option><option>Kimya</option><option>Biologiya</option><option>Tarix</option><option>Məntiq</option></select></label>
@@ -1622,7 +1622,7 @@ try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');if(me&&me.rol
 let tSave=0;
 A.save=()=>{clearTimeout(tSave);tSave=setTimeout(saveNow,250)};
 function saveNow(){try{sessionStorage.setItem(VER+':me',JSON.stringify({role:A.S.role,user:A.S.user}))}catch(e){}
-  for(const k of KEYS){if(A[k]===undefined)continue;const s=JSON.stringify(A[k],rep);if(s===last[k])continue;const b=last[k];last[k]=s;LS.set(k,s);remote.push(k,b)}}
+  for(const k of KEYS){if(A[k]===undefined)continue;const s=JSON.stringify(A[k],rep);if(s===last[k])continue;last[k]=s;LS.set(k,s);remote.push(k,s)}}
 ['click','submit','change'].forEach(t=>document.addEventListener(t,A.save));
 document.addEventListener('keyup',e=>{if(e.key==='Enter')A.save()});
 setInterval(saveNow,4000);addEventListener('pagehide',saveNow);
@@ -1651,13 +1651,12 @@ const gunz=async b=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return 
 const canZ=typeof CompressionStream!=='undefined';
 const PATH=(k,id)=>'osai/'+k+'~'+encodeURIComponent(id);
 const srv={},pend={};DBK.forEach(k=>{srv[k]=new Map();pend[k]=new Map()});
-/* content that goes to the bin when deleted, so it can be brought back */
-const TRASH=['tests','quizzes','books','news','mats','hw','recs','lessons','posts'];
-A.trash=k=>{const out=[];for(const [id,r] of srv[k]||[]){if(!r.del||!r.prev||pend[k].has(id))continue;if(Date.now()-(r.at||0)>30*864e5)continue;try{out.push({id,v:JSON.parse(r.prev),at:r.at})}catch(e){}}return out.sort((a,b)=>b.at-a.at)};
-A.restore=(k,id)=>{const r=srv[k]&&srv[k].get(id);if(!r||!r.prev)return false;pend[k].set(id,{j:r.prev,o:r.o||-Date.now()/1e6});savePend(k);
-  const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k);flushSoon(0);return true};
 /* changes not yet confirmed by the server survive a reload */
 DBK.forEach(k=>{try{const p=JSON.parse(localStorage.getItem(VER+':pend:'+k)||'[]');p.forEach(([id,v])=>pend[k].set(id,v))}catch(e){}});
+/* lists that keep real work; a waiting change that would remove many of them at once is a broken copy, not a choice: drop it */
+const KEEP=new Set(['tests','quizzes','books','groups','lessons','news','results','mats','hw','posts','regs','pays','bills','ach','recs','stus','teachers']);
+KEEP.forEach(k=>{if(!pend[k])return;const d=[...pend[k]].filter(([,p])=>p.j==null);if(d.length>2){d.forEach(([id])=>pend[k].delete(id));try{localStorage.setItem(VER+':pend:'+k,JSON.stringify([...pend[k]]))}catch(e){}console.warn('Köhnə toplu silinmə atıldı:',k,d.length)}});
+if(pend.tests){const d=[...pend.tests].filter(([,p])=>p.j==null);if(d.length){d.forEach(([id])=>pend.tests.delete(id));try{localStorage.setItem(VER+':pend:tests',JSON.stringify([...pend.tests]))}catch(e){}console.warn('Köhnə sınaq silinməsi atıldı:',d.length)}}
 const savePend=k=>{try{localStorage.setItem(VER+':pend:'+k,JSON.stringify([...pend[k]]))}catch(e){}};
 const base={};DBK.forEach(k=>base[k]=last[k]);
 function view(k){const m=new Map();for(const [id,r] of srv[k])if(!r.del)m.set(id,r);for(const [id,p] of pend[k]){if(p.j==null)m.delete(id);else m.set(id,p)}return m}
@@ -1666,32 +1665,32 @@ function build(k){const es=[...view(k)].sort((a,b)=>(a[1].o||0)-(b[1].o||0)||(a[
   const out={};for(const [id,r] of es){try{out[id.slice(1)]=JSON.parse(r.j)}catch(e){}}return out}
 /* compare what the page holds with what the server (plus waiting changes) holds; queue the difference */
 const gone=(k,id)=>{const r=srv[k].get(id);return!!(r&&r.del)&&!pend[k].has(id)};
-function diffInto(k,ent,vw,had){let n=0;const ids=new Set(ent.map(e=>e[0]));
+function diffInto(k,ent,vw){let n=0;const ids=new Set(ent.map(e=>e[0]));
   if(KIND[k]==='a'){const o=ent.map(([id])=>vw.has(id)?vw.get(id).o||0:null);
     for(let i=0;i<o.length;i++){if(o[i]!=null)continue;let p=null,q=null;for(let a=i-1;a>=0;a--)if(o[a]!=null){p=o[a];break}for(let b=i+1;b<o.length;b++)if(o[b]!=null&&vw.has(ent[b][0])){q=o[b];break}
       o[i]=p==null&&q==null?0:p==null?q-1:q==null?p+1:(p+q)/2}
     ent.forEach(([id,j],i)=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:cur?cur.o:o[i]});n++}})}
   else ent.forEach(([id,j])=>{const cur=vw.get(id);if(!cur&&gone(k,id))return;if(!cur||cur.j!==j){pend[k].set(id,{j,o:0});n++}});
-  for(const id of vw.keys())if(!ids.has(id)){if(had&&!had.has(id)){continue}if(((k==='stus'||k==='teachers')&&!(A.S.role==='admin'&&A.delOk&&A.delOk(k,id)))||((k==='tests'||k==='quizzes')&&!(A.delOk&&A.delOk(k,id)))){console.warn('İcazəsiz silinmə dayandırıldı:',k,id);setTimeout(()=>{const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)},0);continue}pend[k].set(id,{j:null,o:0});n++}
+  /* a page that suddenly misses many items (an empty or broken copy in this browser) must never wipe them from the server: one action removes one item */
+  if(KEEP.has(k)){const miss=[...vw.keys()].filter(id=>!ids.has(id));if(miss.length>2){console.warn('Toplu silinmə dayandırıldı:',k,miss.length);setTimeout(()=>{const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)},0);if(n){savePend(k);flushSoon()}return n}}
+  for(const id of vw.keys())if(!ids.has(id)){if(k==='tests'&&!(A.delOk&&A.delOk(k,id))){console.warn('Sınaq silinməsi dayandırıldı (düymə ilə deyil):',id);setTimeout(()=>{const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)},0);continue}
+    if((k==='stus'||k==='teachers')&&!(A.S.role==='admin'&&A.delOk&&A.delOk(k,id))){console.warn('Hesab silinməsi dayandırıldı:',k,id);setTimeout(()=>{const v=build(k);applyKey(k,JSON.stringify(v,rep));LS.set(k,last[k]);changed(k)},0);continue}pend[k].set(id,{j:null,o:0});n++}
   if(n){savePend(k);flushSoon()}return n}
 let ready=false;
 const CH=90000;
 /* the admin's delete buttons say which accounts they meant to remove */
-const delOK=new Set();A.allowDel=(k,n)=>{delOK.add(k+'|n'+n);setTimeout(()=>delOK.delete(k+'|n'+n),60000)};
-/* a test or quiz is deleted only from its own «Sil» button */
-A.allowDelId=(k,id)=>{const x=k+'|i'+id;delOK.add(x);setTimeout(()=>delOK.delete(x),60000)};A.delOk=(k,id)=>delOK.has(k+'|'+String(id).replace(/#\d+$/,''));
+const delOK=new Set();A.allowDel=(k,n)=>{delOK.add(k+'|n'+n);setTimeout(()=>delOK.delete(k+'|n'+n),60000)};A.delOk=(k,id)=>delOK.has(k+'|'+String(id).replace(/#\d+$/,''));
+A.allowDelTest=id=>{const x='tests|i'+id;delOK.add(x);setTimeout(()=>delOK.delete(x),60000)};
+/* «Qaytar»: a test deleted on the server may be sent again, only by this button */
+A.unGone=(k,id)=>{const r=srv[k]&&srv[k].get(id);if(r&&r.del)srv[k].delete(id)};
 const remote={db:null,q:Promise.resolve(),
-  push(k,before){if(!ready||k==='dms'||!KIND[k])return;const b=before!==undefined?before:last[k];let had=null;
-    /* «had»: what this page showed before the change. Only those rows can be deleted by it */
-    if(b!=null){try{had=new Set(entries(k,JSON.parse(b)).map(e=>e[0]))}catch(e){had=new Set()}}else had=new Set();
-    diffInto(k,entries(k,A[k]),view(k),had)}};
+  push(k){if(!ready||k==='dms'||!KIND[k])return;diffInto(k,entries(k,A[k]),view(k))}};
 /* sending: batches of rows; anything that fails stays waiting and is sent again */
 let tFl=0,flying=false,failN=0;const inflight=new Set();
 function flushSoon(d){clearTimeout(tFl);tFl=setTimeout(flush,d==null?300:d)}
 async function flush(){if(!ready||flying)return;const rows=[];let size=0;
   for(const k of DBK)for(const [id,p] of pend[k]){const path=PATH(k,id);if(inflight.has(path))continue;
-    let data;if(p.j==null){data={k,del:1,o:p.o||0,at:Date.now()};const was=srv[k].get(id);const pj=was&&!was.del?was.j:(was&&was.prev)||null;
-      if(pj&&TRASH.includes(k)){if(pj.length>60000&&canZ){try{data.pz=await gz(pj)}catch(e){data.pj=pj}}else data.pj=pj}}else if(p.j.length>60000&&canZ){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
+    let data;if(p.j==null)data={k,del:1,o:p.o||0};else if(p.j.length>60000&&canZ){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
     const sz=(data.j||data.z||'').length+200;if(rows.length&&size+sz>900000)break;rows.push({path,coll:'osai',data,_k:k,_id:id,_p:p});size+=sz;if(rows.length>=200)break}
   if(!rows.length){syncUI();return}
   flying=true;rows.forEach(r=>inflight.add(r.path));syncUI();
@@ -1704,11 +1703,10 @@ async function flush(){if(!ready||flying)return;const rows=[];let size=0;
 const dirty=new Set();let tRb=0;
 async function takeRow(row){const path=row.path;if(!path.startsWith('osai/'))return;const t=path.indexOf('~');const k=path.slice(5,t),id=decodeURIComponent(path.slice(t+1));if(!KIND[k])return;
   const d=row.data||{};let j=null;if(!d.del){j=d.j;if(d.z){try{j=await gunz(d.z)}catch(e){return}}if(j==null)return}
-  let prev=null;if(d.del){prev=d.pj||null;if(d.pz){try{prev=await gunz(d.pz)}catch(e){}}}
-  srv[k].set(id,{j,o:d.o||0,del:!!d.del,prev,at:d.at||Date.parse(row.updated_at)||0});const p=pend[k].get(id);if(p&&(p.j===j||(p.j==null&&d.del))){pend[k].delete(id);savePend(k)}
+  srv[k].set(id,{j,o:d.o||0,del:!!d.del});const p=pend[k].get(id);if(p&&(p.j===j||(p.j==null&&d.del))){pend[k].delete(id);savePend(k)}
   dirty.add(k);clearTimeout(tRb);tRb=setTimeout(rebuild,60)}
 function rebuild(){const ks=[...dirty];dirty.clear();for(const k of ks){
-  const cur=JSON.stringify(A[k],rep);if(cur!==last[k])remote.push(k,last[k]); /* keep a change made a moment ago; rows that just arrived are not deleted */
+  const cur=JSON.stringify(A[k],rep);if(cur!==last[k])remote.push(k); /* keep a change made a moment ago */
   const v=build(k);const s=JSON.stringify(v,rep);if(s===cur)continue;applyKey(k,s);LS.set(k,last[k]);changed(k)}}
 /* status corner: saving / saved / offline */
 let sEl=null;function syncUI(){if(!sEl){sEl=document.createElement('div');sEl.id='syncSt';sEl.setAttribute('role','status');document.body.appendChild(sEl)}
@@ -1728,16 +1726,16 @@ A.server=()=>ready;
       for(let i=0;i<v.n;i++){const d=await db.doc(`osac/${k}-${i}`).get();const x=d.exists&&d.data();if(!x||x.rev!==v.rev){ps.length=0;break}ps.push(x.s)}
       if(ps.length)applyKey(k,ps.join(''))}catch(e){}}
     A.prune&&A.prune();ready=true;
-    for(const k of DBK){const ent=entries(k,A[k]);diffInto(k,ent,view(k),new Set(ent.map(e=>e[0])));last[k]=JSON.stringify(A[k],rep);LS.set(k,last[k])}
+    for(const k of DBK){const ent=entries(k,A[k]);diffInto(k,ent,view(k));last[k]=JSON.stringify(A[k],rep);LS.set(k,last[k])}
     await flush();try{await window.SB.upsert([{path:'osai/_init~1',coll:'osai',data:{at:Date.now()}}])}catch(e){}}
   else{ready=true;
     for(const k of DBK){
       /* something done in the first moment, before the server answered, is kept */
       if(base[k]!=null&&JSON.stringify(A[k],rep)!==base[k]){try{const b=new Map(entries(k,JSON.parse(base[k]))),c=entries(k,A[k]),vw=view(k);
         for(const [id,j] of c)if(b.get(id)!==j){const cur=vw.get(id);pend[k].set(id,{j,o:cur?cur.o:-Date.now()/1e6})}
-        for(const id of b.keys())if(!c.some(e=>e[0]===id))pend[k].set(id,{j:null,o:0});savePend(k)}catch(e){}}
+        for(const id of b.keys())if(k!=='tests'&&!c.some(e=>e[0]===id))pend[k].set(id,{j:null,o:0});savePend(k)}catch(e){}}
       const v=build(k),s=JSON.stringify(v,rep);if(s!==JSON.stringify(A[k],rep)){applyKey(k,s);changed(k)}LS.set(k,last[k])}
-    if(A.prune&&A.prune())DBK.forEach(k=>remote.push(k,last[k]));flushSoon(0)}
+    if(A.prune&&A.prune())DBK.forEach(k=>remote.push(k));flushSoon(0)}
   syncUI();window.SB.onRow(r=>{if(r.coll==='osai')takeRow(r)});
   /* conversations keep their own rows */
   db.collection('osadm').onSnapshot(qs=>{const add={};for(const d of qs.docs){try{add[d.id]=JSON.parse(d.data().j);dmRev[d.id]=d.data().j}catch(e){}}
@@ -1747,7 +1745,7 @@ A.server=()=>ready;
   dmPush()})();
 const dmRev={};let dmQ=Promise.resolve();
 function dmPush(){if(!remote.db)return;const d=A.dms||{},db=remote.db;dmQ=dmQ.then(async()=>{for(const id in d){const j=JSON.stringify(d[id]);if(dmRev[id]===j)continue;dmRev[id]=j;try{await db.doc('osadm/'+id).set({j})}catch(e){dmRev[id]=null}}})}
-const push0=remote.push.bind(remote);remote.push=(k,b)=>{if(k==='dms'){dmPush();return}push0(k,b)};
+const push0=remote.push.bind(remote);remote.push=k=>{if(k==='dms'){dmPush();return}push0(k)};
 addEventListener('pagehide',()=>{saveNow();flush()});
 addEventListener('online',()=>{failN=0;flushSoon(0)});
 
@@ -2177,61 +2175,8 @@ const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.t
 const KN={psg:'Mətn / dinləmə',one:'Tək seçim',multi:'Çox seçim',tf:'Doğru / yanlış',open:'Açıq cavab',sol:'Ətraflı həll',match:'Uyğunlaşdırma'};
 const L='ABCDEFGH';
 const blank=k=>({psg:{k,title:'',text:'',img:null,aud:null},one:{k,pts:1,q:'',o:['','','','',''],c:0},multi:{k,pts:2,q:'',o:['','','','',''],c:[]},tf:{k,pts:1,q:'',c:true},open:{k,pts:1,q:'',a:''},sol:{k,pts:3,q:'',a:''},match:{k,pts:2,q:'Uyğunlaşdırın.',l:['','',''],r:['','','']}}[k]);
-const newBD=t=>t?{...JSON.parse(JSON.stringify(t)),did:'e-'+t.id}:{did:'d'+Date.now().toString(36),id:null,n:'',subj:(A.teachers.find(x=>x.n===A.S.user)||{}).f||'Riyaziyyat',p:0,dur:45,start:'',att:1,shuf:false,show:true,pub:true,by:A.S.user,items:[blank('one')]};
+const newBD=t=>t?JSON.parse(JSON.stringify(t)):{id:null,n:'',subj:(A.teachers.find(x=>x.n===A.S.user)||{}).f||'Riyaziyyat',p:0,dur:45,start:'',att:1,shuf:false,show:true,pub:true,by:A.S.user,items:[blank('one')]};
 A.openBuilder=t=>{A.BD=newBD(t);if(location.hash==='#sinaq-hazirla')A.renderBuilder();else location.hash='sinaq-hazirla'};
-
-/* ---------- drafts: the builder saves itself while the teacher works ----------
-   In this browser after every change, and on the server every few seconds, so a closed tab,
-   a crash or another device never takes hours of work away. A draft disappears only once the test is saved. */
-const DKEY=()=>'osa3:draft:'+(A.S.user||'?');
-const dRead=()=>{try{return JSON.parse(localStorage.getItem(DKEY())||'{}')||{}}catch(e){return{}}};
-const dWrite=m=>{try{localStorage.setItem(DKEY(),JSON.stringify(m));return true}catch(e){return false}};
-const noMedia=bd=>{const c=JSON.parse(JSON.stringify(bd));let cut=0;(c.items||[]).forEach(it=>{for(const k of ['img','aud'])if(it[k]){it[k]=null;cut++}});return{c,cut}};
-const isEmpty=bd=>!String(bd.n||'').trim()&&(bd.items||[]).every(it=>!txt(it.q)&&!txt(it.text)&&!(it.o||[]).some(txt)&&!it.img&&!it.aud);
-const z64=async s=>{const b=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();let o='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)o+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(o)};
-const unz64=async b=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
-A._srvDrafts=null;
-A.loadDrafts=async()=>{if(!window.SB||!window.SB.loadColl||!A.S.user)return;try{const rows=await window.SB.loadColl('osadraft');const out={};
-  for(const r of rows){const d=r.data||{};if(d.by!==A.S.user)continue;let j=d.j;if(d.z){try{j=await unz64(d.z)}catch(e){continue}}
-    out[d.did]={did:d.did,at:d.at||0,done:!!d.done,bd:j?JSON.parse(j):null,cut:d.cut||0}}A._srvDrafts=out;A._srvDraftsFor=A.S.user}catch(e){console.warn('Qaralamalar yüklənmədi',e)}};
-A.drafts=()=>{const m=dRead();for(const [id,d] of Object.entries(A._srvDrafts||{})){if(!d.bd&&!d.done)continue;if(!m[id]||(d.at||0)>(m[id].at||0)+2000)m[id]=d}
-  return Object.values(m).filter(d=>d&&d.bd&&!d.done&&Date.now()-(d.at||0)<60*864e5).sort((a,b)=>b.at-a.at)};
-let dLast='',dSrvLast='',tD=0,tDS=0;
-const dSt=t=>{const e=A.$('#bDraftSt');if(e)e.textContent=t};
-const hhmm=at=>new Date(at).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'});
-function draftSave(){const bd=A.BD;if(!bd||!bd.did||location.hash!=='#sinaq-hazirla'&&!A._leaving)return;if(isEmpty(bd))return;const j=JSON.stringify(bd);if(j===dLast)return;dLast=j;
-  const at=Date.now(),m=dRead();m[bd.did]={did:bd.did,at,bd};let ok=dWrite(m);
-  if(!ok){const {c,cut}=noMedia(bd);m[bd.did]={did:bd.did,at,bd:c,cut};ok=dWrite(m)}
-  dSt(ok?'✓ Qaralama saxlanıldı '+hhmm(at):'Qaralama bu brauzerdə saxlanmadı, serverə göndərilir');
-  clearTimeout(tDS);tDS=setTimeout(draftSrv,3000)}
-async function draftSrv(){const bd=A.BD;if(!bd||!window.SB||!window.SB.upsert)return;const j=JSON.stringify(bd);if(j===dSrvLast)return;
-  const at=Date.now();let data={did:bd.did,by:A.S.user,at,n:bd.n||''};
-  try{let z=await z64(j);if(z.length>850000){const {c,cut}=noMedia(bd);z=await z64(JSON.stringify(c));data.cut=cut}data.z=z;
-    await window.SB.upsert([{path:'osadraft/'+encodeURIComponent(A.S.user)+'~'+bd.did,coll:'osadraft',data}]);dSrvLast=j;
-    (A._srvDrafts=A._srvDrafts||{})[bd.did]={did:bd.did,at,bd:JSON.parse(j)};
-    dSt('✓ Qaralama saxlanıldı '+hhmm(at)+(data.cut?' (şəkil və səslər yalnız bu brauzerdə)':''))}
-  catch(e){dSt('⚠ Qaralama yalnız bu brauzerdə saxlanıldı');clearTimeout(tDS);tDS=setTimeout(draftSrv,20000)}}
-A.draftSoon=()=>{clearTimeout(tD);tD=setTimeout(draftSave,700)};
-A.draftDone=did=>{if(!did)return;const m=dRead();delete m[did];dWrite(m);if(A._srvDrafts)delete A._srvDrafts[did];dLast='';dSrvLast='';
-  if(window.SB&&window.SB.upsert)window.SB.upsert([{path:'osadraft/'+encodeURIComponent(A.S.user)+'~'+did,coll:'osadraft',data:{did,by:A.S.user,at:Date.now(),done:1}}]).catch(()=>{})};
-A.draftDrop=did=>A.draftDone(did);
-const when=at=>new Date(at).toLocaleString('az-AZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-A.needDrafts=redraw=>{if(!A.S.user||A._dLoading)return;if(A._srvDrafts&&A._srvDraftsFor===A.S.user)return;A._dLoading=1;A.loadDrafts().then(()=>{A._dLoading=0;redraw&&redraw()})};
-A.draftsCard=()=>{const ds=A.drafts();if(!ds.length)return'';
-  return`<div class="card" style="margin-bottom:14px"><h3 style="margin-top:0">📝 Yarımçıq sınaqlar</h3><p class="mini">Hazırlayarkən avtomatik saxlanılıb. Sınaq yadda saxlanandan sonra buradan özü çıxır.</p>
-  ${ds.map(d=>{const q=(d.bd.items||[]).filter(i=>i.k!=='psg').length;return`<div class="row" style="border-top:1px solid var(--line,#ddd);padding:8px 0"><span><b>${esc(d.bd.n||'(adsız sınaq)')}</b>${d.did.startsWith('e-')?' <span class="mini">(redaktə)</span>':''} <span class="mini">· ${q} sual · ${when(d.at)}</span></span><span class="nw"><button class="btn s y" data-drcont="${esc(d.did)}">Davam et</button> <button class="btn s ghost" data-drdel="${esc(d.did)}" aria-label="Qaralamanı sil">🗑</button></span></div>`}).join('')}</div>`};
-A.binCard=mine=>{const bin=(A.trash?A.trash('tests'):[]).filter(x=>!mine||x.v.by===mine);if(!bin.length)return'';
-  return`<div class="card" style="margin-top:14px"><h3 style="margin-top:0">♻ Silinmiş sınaqlar</h3><p class="mini">Silinən sınaq 30 gün burada qalır və geri qaytarıla bilər.</p>
-  ${bin.map(x=>`<div class="row" style="border-top:1px solid var(--line,#ddd);padding:8px 0"><span><b>${esc(x.v.n||'(adsız)')}</b> <span class="mini">· ${esc(x.v.by||'')} · ${(x.v.items||[]).filter(i=>i.k!=='psg').length} sual · silinib ${when(x.at)}</span></span><button class="btn s" data-trest="${esc(x.id)}">Bərpa et</button></div>`).join('')}</div>`};
-A.openDraft=did=>{const d=A.drafts().find(x=>x.did===did);if(!d)return;A.BD=JSON.parse(JSON.stringify(d.bd));dLast=JSON.stringify(A.BD);
-  if(location.hash==='#sinaq-hazirla')A.renderBuilder();else location.hash='sinaq-hazirla';
-  if(d.cut)setTimeout(()=>A.toast(`Bu qaralamada ${d.cut} şəkil/səs yox idi (yalnız başqa brauzerdə qalıb): onları yenidən əlavə edin`),400)};
-['input','change','click'].forEach(t=>document.addEventListener(t,()=>{if(location.hash==='#sinaq-hazirla'&&A.BD)A.draftSoon()}));
-setInterval(()=>{if(A.BD&&location.hash==='#sinaq-hazirla')draftSave()},15000);
-addEventListener('pagehide',()=>{if(A.BD){A._leaving=true;draftSave();draftSrv();A._leaving=false}});
-addEventListener('hashchange',e=>{if(A.BD&&String(e.oldURL).endsWith('#sinaq-hazirla')){A._leaving=true;draftSave();A._leaving=false;clearTimeout(tDS);draftSrv()}});
-/* nothing typed for a while still gets saved: catch the moment the tab is hidden */
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&A.BD){A._leaving=true;draftSave();A._leaving=false;clearTimeout(tDS);draftSrv()}});
 const ed=(v,attr,ph,cls='')=>`<div class="ed ${cls}" contenteditable="true" ${attr} data-ph="${esc(ph)}" role="textbox" aria-label="${esc(ph)}">${v||''}</div>`;
 function itemHTML(it,i,qn){const ps=it.k==='psg';
   let h=`<div class="item ${ps?'psg':''}" data-i="${i}" id="it${i}"><div class="ih"><span class="ino">${ps?'Mətn':qn+'.'}</span>${A.tg(KN[it.k],ps?'b':'')}<span class="sp1"></span>
@@ -2281,7 +2226,7 @@ A.initBuilder=()=>{const root=A.$('#v-sinaq-hazirla');A.$('#bPal').innerHTML=A.p
     else if(b.dataset.madd!=null){it.l.push('');it.r.push('');renderItems()}
     else if(b.dataset.md){if(it.l.length<=2){A.toast('Ən azı 2 cüt olmalıdır');return}it.l.splice(+b.dataset.md,1);it.r.splice(+b.dataset.md,1);renderItems()}
     else if(b.dataset.rm){it[b.dataset.rm]=null;renderItems()}})};
-function finalTest(){const d=JSON.parse(JSON.stringify(A.BD));delete d.did;d.items.forEach((it,i)=>{for(const k of ['img','aud'])it[k]=A.BD.items[i][k]||null;
+function finalTest(){const d=JSON.parse(JSON.stringify(A.BD));d.items.forEach((it,i)=>{for(const k of ['img','aud'])it[k]=A.BD.items[i][k]||null;
   for(const k of ['q','text','a'])if(it[k]!=null)it[k]=A.clean(it[k]);if(it.o)it.o=it.o.map(A.clean);if(it.l){it.l=it.l.map(A.clean);it.r=it.r.map(A.clean)}});return d}
 function problems(d){const p=[];if(!d.n.trim())p.push('Sınağın adını yazın.');const qs=d.items.filter(i=>i.k!=='psg');if(!qs.length)p.push('Ən azı bir sual əlavə edin.');let n=0;
   d.items.forEach(it=>{if(it.k==='psg'){if(!txt(it.text)&&!it.aud&&!it.img)p.push('Mətn bölməsi boşdur: mətn yazın və ya audio yükləyin.');return}n++;const w=`${n}-ci sual: `;
@@ -2293,8 +2238,45 @@ function act(a){if(a==='cancel'){location.hash='muellim';return}
   const d=finalTest(),p=problems(d);
   if(a==='preview'){if(!d.items.length){A.toast('Əvvəlcə sual əlavə edin');return}A.startTest(d,true);return}
   if(p.length){A.info('Sınaqda düzəltmək lazımdır',`<ul class="steps">${p.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return}
-  if(!d.id){d.id='t'+Date.now().toString(36);d.by=A.S.user||'Leyla Məmmədova';A.tests.unshift(d)}else{const i=A.tests.findIndex(t=>t.id===d.id);A.tests[i]=d}
-  const did=A.BD.did;A.save();A.BD=null;A.draftDone(did);A.S.tab.muellim='sinaq';location.hash='muellim';A.toast(d.pub?'Sınaq yerləşdirildi: ön səhifədə və şagird kabinetlərində görünür':'Sınaq yadda saxlanıldı (bağlı)')}
+  if(!d.id){d.id='t'+Date.now().toString(36);d.by=A.S.user||'Leyla Məmmədova';A.tests.unshift(d)}else{const i=A.tests.findIndex(t=>t.id===d.id);if(i<0)A.tests.unshift(d);else A.tests[i]=d}
+  A.bkPut&&A.bkPut(d);A.draftClear&&A.draftClear();
+  A.BD=null;A.S.tab.muellim='sinaq';location.hash='muellim';A.toast(d.pub?'Sınaq yerləşdirildi: ön səhifədə və şagird kabinetlərində görünür':'Sınaq yadda saxlanıldı (bağlı)')}
+
+/* ---------- a test being written is never lost ----------
+   The builder copies itself into this browser's database every few seconds; a test that was placed keeps a copy too.
+   If the page closes, or a placed test goes missing from the site, the teacher is offered to bring it back. */
+{const IDB=()=>new Promise((ok,no)=>{try{const r=indexedDB.open('osa-ehtiyat',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+ const put=async(k,v)=>{try{const db=await IDB();await new Promise(r=>{const t=db.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=t.onerror=t.onabort=r})}catch(e){}};
+ const get=async k=>{try{const db=await IDB();return await new Promise(r=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}};
+ const me=()=>A.S.user||'?',DK=()=>'draft:'+me(),BK=()=>'placed:'+me();
+ const hasWork=d=>!!d&&(String(d.n||'').trim()!==''||(d.items||[]).some(it=>txt(it.q)||txt(it.text)||it.img||(it.o||[]).some(o=>txt(o))));
+ let lastJ='';
+ const snap=()=>{if(location.hash!=='#sinaq-hazirla'||!A.BD||!hasWork(A.BD))return;let j;try{j=JSON.stringify(A.BD)}catch(e){return}if(j===lastJ)return;lastJ=j;put(DK(),{at:Date.now(),bd:j})};
+ setInterval(snap,3000);document.addEventListener('input',()=>setTimeout(snap,400));addEventListener('pagehide',snap);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')snap()});
+ A.draftClear=()=>{lastJ='';put(DK(),null)};
+ A.bkPut=async d=>{const m=(await get(BK()))||{};try{m[d.id]={at:Date.now(),t:JSON.stringify(d)}}catch(e){return}const ids=Object.keys(m).sort((a,b)=>m[b].at-m[a].at);ids.slice(15).forEach(i=>delete m[i]);put(BK(),m)};
+ A.bkDel=async id=>{const m=await get(BK());if(m&&m[id]){delete m[id];put(BK(),m)}};
+ const bar=(html)=>{const side=A.$('#v-sinaq-hazirla .bside');if(!side)return null;let b=side.querySelector('.bdraft');if(!b){b=document.createElement('div');b.className='bdraft';side.insertBefore(b,side.children[1]||null)}b.innerHTML=html;return b};
+ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'indicə':m<60?m+' dəq əvvəl':m<1440?Math.round(m/60)+' saat əvvəl':Math.round(m/1440)+' gün əvvəl'};
+ const qn=d=>(d.items||[]).filter(it=>it.k!=='psg').length;
+ /* opening the builder: offer the unfinished test */
+ const offer=async()=>{const old=A.$('#v-sinaq-hazirla .bdraft');if(old)old.remove();const r=await get(DK());if(!r||!r.bd)return;let d;try{d=JSON.parse(r.bd)}catch(e){return}
+   const cur=A.BD;if(!cur||JSON.stringify(cur)===r.bd)return;if(cur.id!==d.id&&hasWork(cur))return;
+   const b=bar(`<b>Yarımçıq sınaq tapıldı</b><span>«${esc(d.n||'Adsız sınaq')}» · ${qn(d)} sual · ${ago(r.at)}</span><div class="row start"><button type="button" class="btn s y" data-bdr="1">Bərpa et</button><button type="button" class="btn s ghost" data-bdr="0">Lazım deyil</button></div>`);
+   if(b)b.onclick=e=>{const x=e.target.closest('[data-bdr]');if(!x)return;if(x.dataset.bdr==='1'){A.BD=d;lastJ=r.bd;A.renderBuilder();A.toast('Sınaq bərpa edildi')}else{A.draftClear()}b.remove()}};
+ const rb=A.renderBuilder;A.renderBuilder=()=>{rb();setTimeout(offer,0)};
+ /* a placed test that is no longer on the site */
+ let checked=false;
+ const lost=async()=>{if(checked||!(A.server&&A.server())||!(A.S.role==='muellim'||A.S.role==='admin'))return;if(A.syncPending&&A.syncPending())return;checked=true;
+   const m=await get(BK());if(!m)return;const miss=Object.entries(m).filter(([id])=>!A.tests.some(t=>t.id===id));if(!miss.length)return;
+   const box=document.createElement('div');box.className='blost';
+   box.innerHTML=`<b>Saytda tapılmayan sınaq${miss.length>1?'lar':''}</b><p>Bu kompüterdə yerləşdirdiyiniz, amma indi saytda görünməyən sınaq${miss.length>1?'lar var':' var'}. Qaytarmaq istəyirsiniz?</p>`+miss.map(([id,x])=>{let t={};try{t=JSON.parse(x.t)}catch(e){}return`<div class="row"><span>«${esc(t.n||'Adsız')}» · ${qn(t)} sual · ${ago(x.at)}</span><button type="button" class="btn s y" data-blr="${esc(id)}">Qaytar</button><button type="button" class="btn s ghost" data-bld="${esc(id)}">Lazım deyil</button></div>`}).join('');
+   document.body.appendChild(box);
+   box.onclick=e=>{const r=e.target.closest('[data-blr]'),d=e.target.closest('[data-bld]');
+     if(r){const x=m[r.dataset.blr];try{const t=JSON.parse(x.t);if(!A.tests.some(y=>y.id===t.id)){A.unGone&&A.unGone('tests','i'+t.id);A.tests.unshift(t);A.save();A.toast('Sınaq geri qaytarıldı: «'+t.n+'»')}}catch(err){}r.closest('.row').remove()}
+     if(d){A.bkDel(d.dataset.bld);d.closest('.row').remove()}
+     if(!box.querySelector('.row'))box.remove()}};
+ setInterval(lost,8000)}
 
 /* ---------- taking a test ---------- */
 const shuffle=a=>{const r=a.slice();for(let i=r.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[r[i],r[j]]=[r[j],r[i]]}return r};
@@ -2721,8 +2703,8 @@ const MF={
  yazi:()=>`<h2>Dərs yazıları</h2><p class="mini">Dərs başlayanda yazı açıq olur. Dərs otağındakı «⏹ Yazını dayandır» və «⏺ Yazını başlat» düyməsi ilə istədiyiniz vaxt dayandırıb yenidən başlada bilərsiniz. Yalnız yazılan hissələr qrupun şagirdlərinin kabinetinə düşür.</p><div class="card">${recList(A.recs.filter(r=>myG().some(g=>g.id===r.g)),null)}</div>`,
  mat:()=>`<h2>Materiallar və kitablar</h2><form class="card fgrid" id="mtF"><h3 class="full">Yeni material yüklə</h3><label class="f full">Fayl (PDF, kitab, şəkil)<input type="file" name="f" required accept=".pdf,.doc,.docx,.epub,.ppt,.pptx,image/*"></label><label class="f">Kimə<select name="g"><option>Hamı</option>${myG().map(g=>`<option>${esc(g.id)}</option>`).join('')}</select></label><label class="sw" style="align-self:end"><input type="checkbox" name="open"> Hamıya açıq</label><div class="row end full"><button class="btn y">Yüklə</button></div></form>
   <div class="card">${tbl(['Fayl','Kimə','Tarix','Status',''],A.mats.map((m,i)=>`<tr><td><b>${esc(m.n)}</b></td><td>${esc(m.g)}</td><td>${m.d}</td><td>${m.open?tg('Açıq','g'):tg('Bağlı (yalnız qrup)')}</td><td class="nw"><button class="btn s" data-mtog="${i}">${m.open?'Bağla':'Aç'}</button> <button class="btn s ghost" data-mdel="${i}">Sil</button></td></tr>`))}</div>`,
- sinaq:()=>`<div class="row"><h2 style="margin:0">Sınaqlarım</h2><button class="btn y" data-newtest>+ Yeni sınaq hazırla</button></div><p class="mini">Sınaq ayrıca səhifədə hazırlanır: riyazi düsturlar, şəkil, dinləmə audiosu, 6 sual növü.</p>${(A.needDrafts(()=>{if(location.hash==='#muellim')R.muellim()}),A.draftsCard())}
-  <div class="card">${tbl(['Ad','Sual','Qiymət','Status',''],A.tests.filter(t=>t.by===meT()).map(t=>`<tr><td><b>${esc(t.n)}</b></td><td>${A.qCount(t)}</td><td>${t.p?A.money(t.p):'Pulsuz'}</td><td>${t.pub?tg('Açıq','g'):tg('Bağlı')}</td><td class="nw"><button class="btn s" data-tedt="${t.id}">Redaktə</button> <button class="btn s ghost" data-tprev="${t.id}">Önizlə</button> <button class="btn s ghost" data-ttog="${t.id}">${t.pub?'Bağla':'Aç'}</button></td></tr>`))}</div>${A.binCard(meT())}`};
+ sinaq:()=>`<div class="row"><h2 style="margin:0">Sınaqlarım</h2><button class="btn y" data-newtest>+ Yeni sınaq hazırla</button></div><p class="mini">Sınaq ayrıca səhifədə hazırlanır: riyazi düsturlar, şəkil, dinləmə audiosu, 6 sual növü.</p>
+  <div class="card">${tbl(['Ad','Sual','Qiymət','Status',''],A.tests.filter(t=>t.by===meT()).map(t=>`<tr><td><b>${esc(t.n)}</b></td><td>${A.qCount(t)}</td><td>${t.p?A.money(t.p):'Pulsuz'}</td><td>${t.pub?tg('Açıq','g'):tg('Bağlı')}</td><td class="nw"><button class="btn s" data-tedt="${t.id}">Redaktə</button> <button class="btn s ghost" data-tprev="${t.id}">Önizlə</button> <button class="btn s ghost" data-ttog="${t.id}">${t.pub?'Bağla':'Aç'}</button></td></tr>`))}</div>`};
 R.muellim=()=>{const top=S.role==='admin'?`<div class="banner row adminv"><span>Admin kimi müəllim kabinetinə baxırsınız:</span><select id="viewT" aria-label="Müəllim">${A.teachers.map(t=>`<option ${t.n===meT()?'selected':''}>${esc(t.n)}</option>`).join('')}</select><a class="btn s" href="#admin">← Admin paneli</a></div>`:'';cab('muellim','#mSide','#mMain',MT,MF,top);bindPv(R.muellim);
   const ng=$('#ngF');if(ng)ng.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(ng));if(A.grp(d.id.trim())){A.toast('Bu adla qrup var');return}const dm=+d.dur;if(!Number.isInteger(dm)||dm<5||dm>300){A.toast('Dərsin müddətini dəqiqə ilə tam ədəd yazın: 5-dən 300-ə qədər');return}A.groups.push({id:d.id.trim(),subj:d.subj,t:meT(),days:d.days,time:d.time,dur:dm,fee:60,s:[]});A.logA(`${meT()} yeni qrup yaratdı: ${d.id.trim()} (${d.subj}, ${d.days} ${d.time})`);A.toast('Qrup yaradıldı');R.muellim()};
   $$('#mMain [data-gdur]').forEach(f=>f.onsubmit=e=>{e.preventDefault();const g=A.grp(f.dataset.gdur),v=+f.m.value;if(!g)return;if(!Number.isInteger(v)||v<5||v>300){A.toast('Müddəti dəqiqə ilə tam ədəd yazın: 5-dən 300-ə qədər');return}g.dur=v;A.logA(`${meT()} ${g.id} qrupunun dərs müddətini ${v} dəqiqə etdi`);A.toast(`${g.id}: dərs müddəti ${v} dəqiqə`);A.save()});
@@ -3254,7 +3236,7 @@ function rerenderBank(){collect();const y=scrollY;P.R.muellim();scrollTo(0,y)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qznew],[data-qzedit],[data-qzdel],[data-qzcancel],[data-qzsave],[data-qadd],[data-qdel],[data-qup],[data-qoadd],[data-qodel],[data-qfig],[data-qimgdel],[data-qrun]');if(!b)return;const d=b.dataset;
   if(d.qznew!=null){S.qe={id:null,n:'',subj:(A.teachers.find(t=>t.n===P.meT())||{}).f||'Riyaziyyat',sec:40,by:P.meT(),items:[blankQ()]};P.R.muellim();scrollTo(0,0);return}
   if(d.qzedit){S.qe=JSON.parse(JSON.stringify(A.quizzes.find(q=>q.id===d.qzedit)));P.R.muellim();scrollTo(0,0);return}
-  if(d.qzdel){const q=A.quizzes.find(x=>x.id===d.qzdel);A.ask('Quiz silinsin?',`«${esc(q.n)}» silinəcək. Keçirilmiş quizlərin nəticələri qalır.`,'Sil',()=>{A.allowDelId('quizzes',q.id);A.quizzes=A.quizzes.filter(x=>x!==q);A.logA(`${P.meT()} «${q.n}» quizini sildi`);P.R.muellim()},true);return}
+  if(d.qzdel){const q=A.quizzes.find(x=>x.id===d.qzdel);A.ask('Quiz silinsin?',`«${esc(q.n)}» silinəcək. Keçirilmiş quizlərin nəticələri qalır.`,'Sil',()=>{A.quizzes=A.quizzes.filter(x=>x!==q);A.logA(`${P.meT()} «${q.n}» quizini sildi`);P.R.muellim()},true);return}
   if(d.qzcancel!=null){S.qe=null;P.R.muellim();return}
   if(d.qrun){const r=A.qruns.find(x=>x.id===d.qrun);if(r)A.info(r.n,runHTML(r));return}
   if(!S.qe)return;
@@ -4921,14 +4903,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tlink],[da
   const id=b.dataset.testdel||b.dataset.tpub,t=A.test(id);if(!t)return;
   if(!(S.role==='admin'||(S.role==='muellim'&&t.by===S.user))){A.toast('Yalnız öz sınağınızı dəyişə bilərsiniz');return}
   if(b.dataset.tpub){t.pub=!t.pub;A.save();rer();return}
-  A.ask('Sınaq silinsin?',`«${esc(t.n)}» silinəcək. Nəticələr qalır.`,'Sil',()=>{A.allowDelId('tests',id);A.tests=A.tests.filter(x=>x.id!==id);A.logA(`${S.user} sınağı sildi: ${t.n}`);A.save();rer();A.toast('Sınaq silindi')},true)},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-drcont],[data-drdel],[data-trest]');if(!b)return;e.preventDefault();e.stopPropagation();
-  if(b.dataset.drcont){A.openDraft(b.dataset.drcont);return}
-  if(b.dataset.drdel){const d=A.drafts().find(x=>x.did===b.dataset.drdel);A.ask('Qaralama silinsin?',`«${esc(d&&d.bd.n||'adsız sınaq')}» qaralaması həmişəlik silinəcək.`,'Sil',()=>{A.draftDrop(b.dataset.drdel);rer();A.toast('Qaralama silindi')},true);return}
-  const id=b.dataset.trest,x=(A.trash('tests')||[]).find(y=>y.id===id);if(!x)return;
-  if(!(S.role==='admin'||(S.role==='muellim'&&x.v.by===S.user))){A.toast('Yalnız öz sınağınızı bərpa edə bilərsiniz');return}
-  if(A.restore('tests',id)){A.logA(`${S.user} sınağı bərpa etdi: ${x.v.n}`);A.save();rer();A.toast('Sınaq bərpa olundu')}},true);
-const testler=()=>`<h2>Sınaqlar</h2><p class="lock">Saytdakı bütün sınaqlar. Bağlamaq, linkini paylaşmaq və silmək olar.</p><div class="card">${P.tbl(['Ad','Müəllim','Sual','Qiymət','Status',''],A.tests.map(t=>`<tr><td><b>${esc(t.n)}</b></td><td>${esc(t.by||'')}</td><td>${A.qCount?A.qCount(t):(t.items||[]).length}${+t.qn>0?` <span class="mini">(şagirdə ${+t.qn})</span>`:''}</td><td>${t.p?A.money(t.p):'Pulsuz'}</td><td>${t.pub?tg('Açıq','g'):tg('Bağlı')}</td><td class="nw"><button class="btn s" data-tpub="${esc(t.id)}">${t.pub?'Bağla':'Aç'}</button> <button class="btn s ghost" data-tlink="${esc(t.id)}">🔗</button> <button class="btn s ghost" data-testdel="${esc(t.id)}">🗑</button></td></tr>`))}</div>${A.binCard()}`;
+  A.ask('Sınaq silinsin?',`«${esc(t.n)}» silinəcək. Nəticələr qalır.`,'Sil',()=>{A.bkDel&&A.bkDel(id);A.allowDelTest&&A.allowDelTest(id);A.tests=A.tests.filter(x=>x.id!==id);A.logA(`${S.user} sınağı sildi: ${t.n}`);A.save();rer();A.toast('Sınaq silindi')},true)},true);
+const testler=()=>`<h2>Sınaqlar</h2><p class="lock">Saytdakı bütün sınaqlar. Bağlamaq, linkini paylaşmaq və silmək olar.</p><div class="card">${P.tbl(['Ad','Müəllim','Sual','Qiymət','Status',''],A.tests.map(t=>`<tr><td><b>${esc(t.n)}</b></td><td>${esc(t.by||'')}</td><td>${A.qCount?A.qCount(t):(t.items||[]).length}${+t.qn>0?` <span class="mini">(şagirdə ${+t.qn})</span>`:''}</td><td>${t.p?A.money(t.p):'Pulsuz'}</td><td>${t.pub?tg('Açıq','g'):tg('Bağlı')}</td><td class="nw"><button class="btn s" data-tpub="${esc(t.id)}">${t.pub?'Bağla':'Aç'}</button> <button class="btn s ghost" data-tlink="${esc(t.id)}">🔗</button> <button class="btn s ghost" data-testdel="${esc(t.id)}">🗑</button></td></tr>`))}</div>`;
 const addTab=(list,after,item,fns,fn)=>{if(list.some(t=>t[0]===item[0]))return;const j=list.findIndex(t=>t[0]===after);list.splice(j<0?list.length:j+1,0,item);fns[item[0]]=fn};
 addTab(P.AT,'kitab',['testler','Sınaqlar'],P.AF,testler);
 /* a shared link opens the test; taking part needs a student account */
@@ -4986,7 +4962,7 @@ const hsR=P.MF.hesabat;if(hsR)P.MF.hesabat=()=>{const me=P.meT(),cur=ymKey(Date.
 
 /* ========== games for students ========== */
 const rnd=n=>Math.random()*n|0,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const G={cur:null};
+const G={cur:null};A._G=G;
 const GAMES=[['sudoku','🔢','Sudoku','Hər sətir, sütun və 3×3 qutuda 1–9 rəqəmləri bir dəfə.'],['futo','⚖️','Futoşiki','5×5: hər sətir və sütunda 1–5, «<» və «>» işarələrinə əməl et.'],['kakuro','➕','Kakuro','Ağ xanalara 1–9 yaz: cəm ipucuya bərabər olsun, rəqəm təkrarlanmasın.'],['aqua','🐟','Akvarium','Akvariumları su ilə doldur: kənardakı rəqəmlər hər sətir və sütunda neçə su xanası olduğunu göstərir. Su hər akvariumda düz səviyyədə dayanır.']];
 const oyun=()=>{if(!G.cur)return`<h2>İnkişaf etdirici oyunlar</h2><p class="mini">Məntiqi düşüncəni, diqqəti və hesablamanı gücləndirən oyunlar. Hər oyunda üç çətinlik var.</p><div class="gmenu">${GAMES.map(([k,ic,n,x])=>`<button type="button" data-game="${k}"><span class="ic">${ic}</span><b>${n}</b><span class="mini">${x}</span></button>`).join('')}</div>`;
   const g=GAMES.find(x=>x[0]===G.cur.k);return`<div class="gbar"><button type="button" class="btn s ghost" data-game="">← Oyunlar</button><h2 style="margin:0">${g[1]} ${g[2]}</h2><span class="mini" style="flex-basis:100%">${g[3]}</span>
@@ -5046,7 +5022,22 @@ const SRC=[['riyaziyyat0','➕ Riyaziyyat · asan'],['riyaziyyat1','✖️ Riyaz
 const ysend=(k,d)=>A.bus.emit('game',{code:YR.code,k,...d});
 /* what everyone sees: the answer of the current question only after it closes */
 const pubSt=st=>({...st,qs:undefined,q:st.qs[st.i]?{q:st.qs[st.i].q,o:st.qs[st.i].o,a:st.phase==='q'?null:st.qs[st.i].a}:null});
-const yBroadcast=()=>{if(YR.host&&YR.st)ysend('state',{st:pubSt(YR.st)})};
+const yPut=(id,data)=>{const SB=window.SB;if(!SB||!SB.upsert||!YR.code)return;SB.upsert([{path:`osag${YR.code}/${id}`,coll:'osag'+YR.code,data}]).catch(()=>{})};
+let yLastPut=0;
+const yBroadcast=()=>{if(!YR.host||!YR.st)return;const p=pubSt(YR.st);ysend('state',{st:p});yLastPut=Date.now();yPut('state',{st:p,at:Date.now()})};
+const yMe=()=>'p~'+encodeURIComponent(S.user||'');
+const yMine={a:{}};
+const ySay=()=>{if(YR.code&&!YR.host&&S.user)yPut(yMe(),{n:S.user,a:yMine.a,at:Date.now()})};
+let yPolling=false,yStAt=0;
+setInterval(async()=>{if(!YR.code||yPolling||!window.SB||!window.SB.loadColl||document.visibilityState==='hidden')return;yPolling=true;
+  try{const rows=await window.SB.loadColl('osag'+YR.code);
+    if(YR.host){const st=YR.st;if(!st)return;let ch=false;
+      for(const r of rows){const d=r.data||{};if(!r.path.includes('/p~')||!d.n)continue;
+        if(!st.players[d.n]&&(st.phase==='lobby'||st.phase==='q'||st.phase==='reveal')){st.players[d.n]={s:0,ok:0};ch=true}
+        const a=d.a&&d.a[st.i];if(a&&st.phase==='q'&&st.players[d.n]&&!(d.n in st.got)){yScore(d.n,a.c,a.left);ch=true}}
+      if(ch){yBroadcast();yDraw()}}
+    else{const r=rows.find(x=>x.path.endsWith('/state'));const d=r&&r.data;if(d&&d.st&&(d.at||0)>yStAt){yStAt=d.at;yApply(d.st)}}}
+  catch(e){}finally{yPolling=false}},1000);
 function yNext(){const st=YR.st;st.i++;if(st.i>=st.qs.length){st.phase='end';st.endAt=Date.now()}else{st.phase='q';st.qAt=Date.now();st.qEnd=st.qAt+st.sec*1000;st.got={}}yBroadcast();yDraw()}
 function yReveal(){const st=YR.st;if(st.phase!=='q')return;st.phase='reveal';st.revEnd=Date.now()+4000;yBroadcast();yDraw()}
 setInterval(()=>{if(!YR.host||!YR.st)return;const st=YR.st,now=Date.now();
@@ -5057,10 +5048,13 @@ setInterval(()=>{if(YR.code&&YR.st&&(YR.st.phase==='q'||YR.st.phase==='reveal'))
 A.bus.on('game',m=>{if(!m||!YR.code||m.code!==YR.code)return;
   if(YR.host){const st=YR.st;if(!st)return;
     if(m.k==='hello'&&m.n){if(!st.players[m.n]){if(st.phase!=='lobby'&&st.phase!=='q'&&st.phase!=='reveal')return;st.players[m.n]={s:0,ok:0}}yBroadcast();yDraw()}
-    if(m.k==='ans'&&st.phase==='q'&&m.i===st.i&&st.players[m.n]&&!(m.n in st.got)){const q=st.qs[st.i],ok=m.c===q.a,left=Math.max(0,Math.min(1,(st.qEnd-Date.now())/(st.sec*1000)));
-      const pts=ok?500+Math.round(500*left):0;st.got[m.n]={c:m.c,pts};st.players[m.n].s+=pts;if(ok)st.players[m.n].ok++;yBroadcast();yDraw()}
+    if(m.k==='ans'&&st.phase==='q'&&m.i===st.i&&st.players[m.n]&&!(m.n in st.got)){yScore(m.n,m.c,m.left);yBroadcast();yDraw()}
     if(m.k==='bye'&&m.n&&st.phase==='lobby'){delete st.players[m.n];yBroadcast();yDraw()}}
-  else if(m.k==='state'&&m.st){const was=YR.st;YR.st=m.st;if(!was||was.i!==m.st.i||was.phase!==m.st.phase)YR.picked=was&&was.i===m.st.i?YR.picked:null;yDraw()}});
+  else if(m.k==='state'&&m.st)yApply(m.st)});
+function yScore(n,c,leftC){const st=YR.st,q=st.qs[st.i],ok=c===q.a,hostLeft=Math.max(0,Math.min(1,(st.qEnd-Date.now())/(st.sec*1000)));
+  const left=typeof leftC==='number'?Math.max(0,Math.min(1,leftC,hostLeft+0.25)):hostLeft;const pts=ok?500+Math.round(500*left):0;st.got[n]={c,pts};st.players[n].s+=pts;if(ok)st.players[n].ok++}
+function yApply(s){const was=YR.st;if(was&&was.code===s.code&&was.i===s.i&&was.phase===s.phase&&JSON.stringify(was.players)===JSON.stringify(s.players)&&JSON.stringify(was.got||{})===JSON.stringify(s.got||{}))return;
+  YR.st=s;if(!was||was.i!==s.i)YR.picked=null;yDraw()}
 const board=st=>Object.entries(st.players||{}).sort((a,b)=>b[1].s-a[1].s);
 const yTimer=st=>{const left=Math.max(0,(st.qEnd-Date.now())/1000);return`<div class="ytime"><i style="width:${Math.min(100,left/st.sec*100)}%"></i></div><p class="mini" style="text-align:center;margin:4px 0 0"><b id="yLeft">${Math.ceil(left)}</b> saniyə</p>`};
 function yTick(){const st=YR.st,bar=document.querySelector('.ytime i'),l=$('#yLeft');if(!st||st.phase!=='q'||!bar)return;const left=Math.max(0,(st.qEnd-Date.now())/1000);bar.style.width=Math.min(100,left/st.sec*100)+'%';if(l)l.textContent=Math.ceil(left)}
@@ -5095,7 +5089,7 @@ addTab(P.ST,'oyun',['yaris','⚡ Canlı yarış'],P.SF,()=>{YR.lastDraw='';retur
 addTab(P.MT,'quiz',['yaris','⚡ Canlı yarış'],P.MF,()=>{YR.lastDraw='';return yWrap()});
 document.addEventListener('submit',e=>{const f=e.target;
   if(f.id==='yJoin'){e.preventDefault();if(!S.user){A.toast('Əvvəlcə daxil olun');return}const c=String(f.c.value).trim();if(!/^\d{6}$/.test(c))return;Object.assign(YR,{code:c,host:false,st:null,picked:null});yDraw();
-    let n=0;const hi=()=>{if(YR.code!==c||YR.st&&YR.st.players&&YR.st.players[S.user])return;ysend('hello',{n:S.user});if(++n<10)setTimeout(hi,1500)};hi()}
+    yMine.a={};yStAt=0;ySay();let n=0;const hi=()=>{if(YR.code!==c||YR.st&&YR.st.players&&YR.st.players[S.user])return;ysend('hello',{n:S.user});if(++n<10)setTimeout(hi,1500)};hi()}
   if(f.id==='yNew'){e.preventDefault();if(!S.user){A.toast('Əvvəlcə daxil olun');return}const src=f.src.value,cnt=+f.n.value,sec=+f.sec.value;
     const code=String(100000+(Math.random()*900000|0));Object.assign(YR,{code,host:true,picked:null});
     YR.st={code,host:S.user,src:(SRC.find(x=>x[0]===src)||[,''])[1],qs:makeQs(src,cnt),total:cnt,sec,phase:'lobby',i:-1,players:{},got:{}};yBroadcast();yDraw()}});
@@ -5104,8 +5098,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-ystart],[d
   else if(t.matches('[data-ynext]')&&YR.host){YR.st.phase==='q'?yReveal():yNext()}
   else if(t.matches('[data-yagain]')&&YR.host){Object.assign(YR,{code:null,host:false,st:null});yDraw()}
   else if(t.matches('[data-yleave]')){if(YR.code&&!YR.host)ysend('bye',{n:S.user});Object.assign(YR,{code:null,host:false,st:null,picked:null});yDraw()}
-  else if(t.matches('[data-ypick]')&&!YR.host&&YR.st&&YR.st.phase==='q'&&YR.picked==null){const c=+t.dataset.ypick;YR.picked=c;ysend('ans',{n:S.user,i:YR.st.i,c});
-    let k=0;const again=()=>{if(!YR.st||YR.st.i===undefined||YR.st.phase!=='q'||(YR.st.got&&S.user in YR.st.got)||++k>4)return;ysend('ans',{n:S.user,i:YR.st.i,c});setTimeout(again,1500)};setTimeout(again,1500);yDraw()}});
+  else if(t.matches('[data-ypick]')&&!YR.host&&YR.st&&YR.st.phase==='q'&&YR.picked==null){const c=+t.dataset.ypick,left=Math.max(0,Math.min(1,(YR.st.qEnd-Date.now())/(YR.st.sec*1000)));YR.picked=c;yMine.a[YR.st.i]={c,left};ySay();ysend('ans',{n:S.user,i:YR.st.i,c,left});
+    let k=0;const again=()=>{if(!YR.st||YR.st.i===undefined||YR.st.phase!=='q'||(YR.st.got&&S.user in YR.st.got)||++k>4)return;ysend('ans',{n:S.user,i:YR.st.i,c,left});setTimeout(again,1500)};setTimeout(again,1500);yDraw()}});
 
 const redrawG=()=>{const b=$('#gBox');if(b&&G.cur)b.innerHTML=G.cur.html()};
 const msg=(t,ok)=>{const m=$('#gMsg');if(m)m.innerHTML=t?`<p class="banner ${ok?'':'err'}" style="margin:0">${t}</p>`:''};
@@ -5175,6 +5169,92 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-game],[dat
   if(d.gd!=null&&G.cur.sel>=0){G.cur.put(G.cur.sel,+d.gd);redrawG();msg('');if(G.cur.full()&&G.cur.check())msg('🎉 Əla! Tapmaca düzgün həll olundu.',true)}});
 document.addEventListener('change',e=>{if(e.target.id==='gLvl'&&G.cur){G.cur=MAKE[G.cur.k](+e.target.value);rer()}});
 document.addEventListener('keydown',e=>{if(!G.cur||G.cur.sel<0||!$('#gBox')||e.target.closest('input,textarea,select'))return;if(/^[1-9]$/.test(e.key)){G.cur.put(G.cur.sel,+e.key);redrawG()}else if(e.key==='Backspace'||e.key==='Delete'){G.cur.put(G.cur.sel,0);redrawG()}});
+
+/* ---- more games: picture logic, arithmetic cages, mines, words, memory, 24 ---- */
+const WIN='🎉 Əla! Tapmaca düzgün həll olundu.';
+/* Nonogram: fill the cells so each row and column matches its number runs */
+function nono(lvl){const N=[5,8,10][lvl];let sol;do{sol=Array.from({length:N*N},()=>Math.random()<.55?1:0)}while(sol.every(v=>v)||!sol.some(v=>v));
+  const runs=a=>{const r=[];let n=0;for(const v of a){if(v)n++;else if(n){r.push(n);n=0}}if(n)r.push(n);return r.length?r:[0]};
+  const row=(g,r)=>g.slice(r*N,r*N+N),col=(g,c)=>[...Array(N).keys()].map(r=>g[r*N+c]);
+  const rc=[...Array(N).keys()].map(r=>runs(row(sol,r))),cc=[...Array(N).keys()].map(c=>runs(col(sol,c)));
+  const st={k:'nono',lvl,N,sol,u:Array(N*N).fill(0)};const f=g=>g.map(v=>v===1?1:0),same=(a,b)=>a.join()===b.join();
+  st.html=()=>{const g=f(st.u);let h='<div class="clue"></div>'+cc.map((v,c)=>`<div class="clue v ${same(runs(col(g,c)),v)?'ok':''}">${v.join('<br>')}</div>`).join('');
+    for(let r=0;r<N;r++){h+=`<div class="clue h ${same(runs(row(g,r)),rc[r])?'ok':''}">${rc[r].join(' ')}</div>`;for(let c=0;c<N;c++){const i=r*N+c;h+=`<div class="c ${st.u[i]===1?'fill':st.u[i]===2?'x':''}" data-gc="${i}"></div>`}}
+    return`<div class="gboard nono" style="--gs:min(${lvl?7.2:9}vw,${lvl?34:44}px);grid-template-columns:auto repeat(${N},var(--gs))">${h}</div><p class="mini" style="text-align:center">Xanaya basın: ⬛ rənglə → ✕ boş qoy → təmizlə.</p>`};
+  st.tap=i=>{st.u[i]=(st.u[i]+1)%3};st.check=()=>{const g=f(st.u);return[...Array(N).keys()].every(r=>same(runs(row(g,r)),rc[r]))&&[...Array(N).keys()].every(c=>same(runs(col(g,c)),cc[c]))};st.full=()=>true;st.won=st.check;return st}
+/* KenKen: Latin square with arithmetic cages */
+function kenken(lvl){const N=[4,5,6][lvl];const base=shuf([...Array(N).keys()].map(x=>x+1));let L=[...Array(N).keys()].map(r=>base.map((_,c)=>base[(c+r)%N]));L=shuf(L);const cp=shuf([...Array(N).keys()]);L=L.map(rw=>cp.map(c=>rw[c]));const sol=L.flat();
+  const cage=Array(N*N).fill(-1),cages=[];for(const i of shuf([...Array(N*N).keys()])){if(cage[i]>=0)continue;const id=cages.length,cells=[i];cage[i]=id;const want=Math.random()<.15?1:Math.random()<.65?2:3;
+    while(cells.length<want){const nb=cells.flatMap(x=>[x-N,x+N,x%N?x-1:-1,(x+1)%N?x+1:-1]).filter(y=>y>=0&&y<N*N&&cage[y]<0);if(!nb.length)break;const y=nb[Math.random()*nb.length|0];cage[y]=id;cells.push(y)}
+    const v=cells.map(x=>sol[x]);let op,t;if(cells.length===1){op='';t=v[0]}else if(cells.length===2){const[a,b]=[Math.max(...v),Math.min(...v)];const ops=['+','−','×'];if(a%b===0)ops.push('÷');op=ops[Math.random()*ops.length|0];t=op==='+'?a+b:op==='−'?a-b:op==='×'?a*b:a/b}else{op=Math.random()<.5?'+':'×';t=op==='+'?v.reduce((x,y)=>x+y,0):v.reduce((x,y)=>x*y,1)}
+    cages.push({cells,op,t,head:Math.min(...cells)})}
+  const st={k:'kenken',lvl,N,sol,u:Array(N*N).fill(0),sel:-1};
+  const bd=i=>{const r=i/N|0,c=i%N,s=[];if(r===0||cage[i-N]!==cage[i])s.push('border-top:3px solid #1b2a24');if(r===N-1||cage[i+N]!==cage[i])s.push('border-bottom:3px solid #1b2a24');if(c===0||cage[i-1]!==cage[i])s.push('border-left:3px solid #1b2a24');if(c===N-1||cage[i+1]!==cage[i])s.push('border-right:3px solid #1b2a24');return s.join(';')};
+  st.html=()=>`<div class="gboard ken" style="grid-template-columns:repeat(${N},var(--gs))">${st.u.map((v,i)=>{const cg=cages[cage[i]];return`<div class="c u ${i===st.sel?'sel':''}" data-gc="${i}" style="${bd(i)}">${cg.head===i?`<span class="kc">${cg.t}${cg.op}</span>`:''}${v||''}</div>`}).join('')}</div><div class="gpad">${[...Array(N).keys()].map(d=>`<button type="button" class="btn s" data-gd="${d+1}">${d+1}</button>`).join('')}<button type="button" class="btn s ghost" data-gd="0">⌫</button></div>`;
+  st.put=(i,d)=>{if(d<=N)st.u[i]=d};st.full=()=>st.u.every(Boolean);
+  st.check=()=>{const g=st.u;for(let r=0;r<N;r++){const row=g.slice(r*N,r*N+N),col=[...Array(N).keys()].map(k=>g[k*N+r]);if(new Set(row).size!==N||new Set(col).size!==N||row.includes(0))return false}
+    return cages.every(c=>{const v=c.cells.map(x=>g[x]);if(c.op==='')return v[0]===c.t;if(c.op==='+')return v.reduce((a,b)=>a+b,0)===c.t;if(c.op==='×')return v.reduce((a,b)=>a*b,1)===c.t;const[a,b]=[Math.max(...v),Math.min(...v)];return c.op==='−'?a-b===c.t:a/b===c.t})};return st}
+/* Minesweeper */
+function mines(lvl){const N=[8,10,12][lvl],M=[10,16,26][lvl];const st={k:'mines',lvl,N,mine:null,open:Array(N*N).fill(0),flag:Array(N*N).fill(0),mode:0,lost:false};
+  const nb=i=>{const r=i/N|0,c=i%N,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=r+dr,cc=c+dc;if(rr>=0&&rr<N&&cc>=0&&cc<N)o.push(rr*N+cc)}return o};
+  const cnt=i=>nb(i).filter(j=>st.mine[j]).length;
+  const lay=first=>{st.mine=Array(N*N).fill(0);const safe=new Set([first,...nb(first)]);shuf([...Array(N*N).keys()].filter(i=>!safe.has(i))).slice(0,M).forEach(i=>st.mine[i]=1)};
+  const open=i=>{const q=[i];while(q.length){const j=q.pop();if(st.open[j]||st.flag[j])continue;st.open[j]=1;if(!st.mine[j]&&cnt(j)===0)nb(j).forEach(k=>{if(!st.open[k])q.push(k)})}};
+  st.html=()=>`<div class="gbar2"><button type="button" class="btn s ${st.mode?'y':'ghost'}" data-gx="flag">🚩 Bayraq: ${st.mode?'açıq':'bağlı'}</button><span class="mini">Mina: ${M} · bayraq: ${st.flag.filter(Boolean).length}</span></div>
+    <div class="gboard mn" style="--gs:min(${N>10?6.6:8}vw,${N>10?30:36}px);grid-template-columns:repeat(${N},var(--gs))">${st.open.map((o,i)=>{if(o||(st.lost&&st.mine&&st.mine[i])){if(st.mine&&st.mine[i])return`<div class="c op boom">💣</div>`;const n=cnt(i);return`<div class="c op n${n}">${n||''}</div>`}return`<div class="c cv" data-gc="${i}">${st.flag[i]?'🚩':''}</div>`}).join('')}</div>`;
+  st.tap=i=>{if(st.lost||st.won())return;if(st.mode){if(!st.open[i])st.flag[i]=st.flag[i]?0:1;return}if(st.flag[i])return;if(!st.mine)lay(i);if(st.mine[i]){st.lost=true;st.open[i]=1;msg('💥 Mina partladı! «Yeni oyun» ilə yenidən başlayın.',false);return}open(i)};
+  st.act=x=>{if(x==='flag')st.mode=st.mode?0:1};st.won=()=>!!st.mine&&!st.lost&&st.open.every((o,i)=>o||st.mine[i]);st.check=st.won;st.full=()=>true;return st}
+/* Söz tap: guess the hidden 5-letter word */
+const WORDS='kitab qələm dəniz çiçək ulduz günəş bulud şəhər insan sevgi dünya xalça çörək meyvə armud limon heyva pişik aslan tülkü balıq çanta lampa radio rəqəm hesab kimya tarix sinif cavab nəfəs yağış külək yaşıl şəkər səfər vətən xəzər körpü bazar dükan fikir xəyal zaman həyat idman həkim aşpaz nağıl mahnı kəlmə'.split(' ');
+const AZ='ə ü ö ğ ı ş ç e r t y u i o p a s d f g h j k l z x c v b n m q'.split(' ');
+function soz(lvl){const w=WORDS[Math.random()*WORDS.length|0],T=[7,6,5][lvl];const st={k:'soz',lvl,w:[...w],rows:[],cur:[]};
+  const mark=g=>{const r=g.map(()=>'no'),left={};st.w.forEach((ch,i)=>{if(g[i]===ch)r[i]='ok';else left[ch]=(left[ch]||0)+1});g.forEach((ch,i)=>{if(r[i]!=='ok'&&left[ch]){r[i]='in';left[ch]--}});return r};
+  const keyState={};const upd=()=>{for(const g of st.rows){mark(g).forEach((m,i)=>{const ch=g[i],p=keyState[ch];if(m==='ok'||(m==='in'&&p!=='ok')||(!p))keyState[ch]=m})}};
+  st.html=()=>{upd();let h='';for(let r=0;r<T;r++){const g=st.rows[r]||(r===st.rows.length?st.cur:[]),m=st.rows[r]?mark(st.rows[r]):[];for(let i=0;i<5;i++)h+=`<div class="c ${m[i]||''}">${(g[i]||'').toLocaleUpperCase('az')}</div>`}
+    return`<div class="gboard soz" style="grid-template-columns:repeat(5,var(--gs))">${h}</div><div class="kbd">${AZ.map(ch=>`<button type="button" class="${keyState[ch]||''}" data-gx="k:${ch}">${ch.toLocaleUpperCase('az')}</button>`).join('')}<button type="button" class="wide" data-gx="del">⌫</button><button type="button" class="wide y" data-gx="go">Yoxla</button></div>
+      ${st.done()&&!st.won()?`<p class="banner err" style="margin:0">Söz: <b>${w.toLocaleUpperCase('az')}</b></p>`:''}`};
+  st.act=x=>{if(st.done())return;if(x.startsWith('k:')){if(st.cur.length<5)st.cur.push(x.slice(2))}else if(x==='del')st.cur.pop();else if(x==='go'){if(st.cur.length<5){msg('5 hərf yazın.',false);return}st.rows.push(st.cur);st.cur=[];if(!st.won()&&st.done())msg('Cəhdlər bitdi. «Yeni oyun» basın.',false)}};
+  st.key=k=>{const ch=k.toLocaleLowerCase('az');if(k==='Enter')st.act('go');else if(k==='Backspace')st.act('del');else if(AZ.includes(ch))st.act('k:'+ch);else return false;return true};
+  st.won=()=>st.rows.some(g=>g.join('')===st.w.join(''));st.done=()=>st.won()||st.rows.length>=T;st.check=st.won;st.full=()=>true;return st}
+/* Söz axtarışı: find the hidden words in the letter grid */
+function axtar(lvl){const N=[8,10,12][lvl],K=[5,7,9][lvl],dirs=lvl===2?[[0,1],[1,0],[1,1],[-1,1]]:[[0,1],[1,0]];const g=Array(N*N).fill(''),placed=[];
+  for(const w of shuf(WORDS.concat('məktəb dəftər torpaq qartal dovşan bayraq novruz şahmat futbol rəssam'.split(' ')).filter(x=>[...x].length<=N))){if(placed.length>=K)break;const L=[...w];
+    for(let t=0;t<60;t++){const[dr,dc]=dirs[Math.random()*dirs.length|0],r0=Math.random()*N|0,c0=Math.random()*N|0,re=r0+dr*(L.length-1),ce=c0+dc*(L.length-1);if(re<0||re>=N||ce<0||ce>=N)continue;
+      const cells=L.map((_,k)=>(r0+dr*k)*N+c0+dc*k);if(cells.some((x,k)=>g[x]&&g[x]!==L[k]))continue;cells.forEach((x,k)=>g[x]=L[k]);placed.push({w,cells});break}}
+  for(let i=0;i<g.length;i++)if(!g[i])g[i]=AZ[Math.random()*AZ.length|0];
+  const st={k:'axtar',lvl,N,found:[],a:-1,placed};
+  st.html=()=>{const hit=new Set(st.found.flatMap(f=>f.cells));return`<div class="gboard ax" style="--gs:min(${N>10?7:8.4}vw,${N>10?32:38}px);grid-template-columns:repeat(${N},var(--gs))">${g.map((ch,i)=>`<div class="c ${hit.has(i)?'hit':''} ${i===st.a?'sel':''}" data-gc="${i}">${ch.toLocaleUpperCase('az')}</div>`).join('')}</div>
+    <p class="mini" style="text-align:center">Sözün birinci və sonuncu hərfinə basın.</p><div class="wlist">${placed.map(p=>`<span class="${st.found.includes(p)?'ok':''}">${p.w}</span>`).join('')}</div>`};
+  st.tap=i=>{if(st.a<0){st.a=i;return}const a=st.a;st.a=-1;const p=placed.find(p=>!st.found.includes(p)&&((p.cells[0]===a&&p.cells[p.cells.length-1]===i)||(p.cells[0]===i&&p.cells[p.cells.length-1]===a)));if(p)st.found.push(p)};
+  st.won=()=>st.found.length===placed.length;st.check=st.won;st.full=()=>true;return st}
+/* Yaddaş: find the pairs */
+function yaddas(lvl){const P=[6,8,10][lvl],E=shuf('🍎 🍋 🍇 🍉 🐟 🐱 🦊 🦁 🌟 🌈 ⚽ 🎈 🚀 📚 🎵 🌻'.split(' ')).slice(0,P);const cards=shuf(E.concat(E));
+  const st={k:'yaddas',lvl,cards,open:[],got:Array(cards.length).fill(0),moves:0,busy:false};const cols=P===6?4:P===8?4:5;
+  st.html=()=>`<div class="gboard yd" style="--gs:min(17vw,70px);grid-template-columns:repeat(${cols},var(--gs))">${cards.map((e,i)=>`<div class="c ${st.got[i]?'got':st.open.includes(i)?'up':'dn'}" data-gc="${i}">${st.got[i]||st.open.includes(i)?e:''}</div>`).join('')}</div><p class="mini" style="text-align:center">Gediş: ${st.moves}</p>`;
+  st.tap=i=>{if(st.busy||st.got[i]||st.open.includes(i))return;st.open.push(i);if(st.open.length===2){st.moves++;const[a,b]=st.open;if(cards[a]===cards[b]){st.got[a]=st.got[b]=1;st.open=[];if(st.won())setTimeout(()=>msg(`🎉 Əla! ${st.moves} gedişdə tapdınız.`,true),50)}else{st.busy=true;setTimeout(()=>{st.open=[];st.busy=false;redrawG()},800)}}};
+  st.won=()=>st.got.every(Boolean);st.check=st.won;st.full=()=>true;return st}
+/* 24: use the four numbers once each with + − × ÷ to make 24 */
+function g24(lvl){const hi=[6,9,13][lvl];const can=(ns)=>{if(ns.length===1)return Math.abs(ns[0]-24)<1e-6;for(let i=0;i<ns.length;i++)for(let j=0;j<ns.length;j++){if(i===j)continue;const rest=ns.filter((_,k)=>k!==i&&k!==j),a=ns[i],b=ns[j];for(const v of [a+b,a-b,a*b,b?a/b:NaN])if(!isNaN(v)&&can([...rest,v]))return true}return false};
+  let ns;do{ns=[0,0,0,0].map(()=>1+(Math.random()*hi|0))}while(!can(ns));
+  const st={k:'g24',lvl,ns,ex:''};
+  st.html=()=>`<div class="g24n">${ns.map(n=>`<button type="button" data-gx="n:${n}">${n}</button>`).join('')}</div><div class="g24ex" aria-live="polite">${esc(st.ex)||'<span class="mini">Rəqəmlərə və əməllərə basın…</span>'}</div>
+    <div class="gpad">${['+','−','×','÷','(',')'].map(o=>`<button type="button" class="btn s" data-gx="o:${o}">${o}</button>`).join('')}<button type="button" class="btn s ghost" data-gx="del">⌫</button><button type="button" class="btn s ghost" data-gx="clr">Təmizlə</button></div>
+    <p class="mini" style="text-align:center">Hər rəqəmi bir dəfə işlədin və 24 alın. Hazır olanda «Yoxla» basın.</p>`;
+  st.act=x=>{if(x==='del')st.ex=st.ex.replace(/\s*\S$/,'').trimEnd();else if(x==='clr')st.ex='';else st.ex=(st.ex+' '+x.slice(2)).trim()};
+  st.check=()=>{const s=st.ex.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^[\d\s+\-*/()]+$/.test(s))return false;const used=(s.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b);if(used.join()!==ns.slice().sort((a,b)=>a-b).join())return false;
+    try{const v=Function('"use strict";return('+s+')')();return Math.abs(v-24)<1e-6}catch(e){return false}};st.full=()=>(st.ex.match(/\d+/g)||[]).length===4;return st}
+Object.assign(MAKE,{nono,kenken,mines,soz,axtar,yaddas,g24});
+GAMES.push(['nono','🖼️','Nonoqram','Rəqəmlərə görə xanaları rənglə: hər sətir və sütunda rəngli xanaların ardıcıl dəstələri yazılıb. Sonda şəkil alınır.'],
+  ['kenken','🧮','KenKen','Hər sətir və sütunda rəqəmlər təkrarlanmasın. Qalın xətli qutuda rəqəmlərlə göstərilən əməl həmin nəticəni verməlidir.'],
+  ['mines','💣','Mina tarlası','Minaya toxunmadan bütün boş xanaları aç. Rəqəm ətrafda neçə mina olduğunu göstərir. Şübhəli xanaya 🚩 qoy.'],
+  ['soz','🔤','Söz tap','Gizli 5 hərfli sözü tap. 🟩 hərf düz yerdədir, 🟨 sözdə var, amma başqa yerdə, boz isə sözdə yoxdur.'],
+  ['axtar','🔍','Söz axtarışı','Cədvəldə gizlənmiş sözləri tap: sözün birinci və sonuncu hərfinə bas.'],
+  ['yaddas','🃏','Yaddaş kartları','Kartları iki-iki aç və eyni şəkilləri tap. Nə qədər az gedişlə tapsan, bir o qədər yaxşıdır.'],
+  ['g24','🎯','24 oyunu','Dörd rəqəmin hər birini bir dəfə işlədərək + − × ÷ və mötərizə ilə 24 al.']);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(!b||!G.cur||!G.cur.act||!$('#gBox'))return;G.cur.act(b.dataset.gx);redrawG();if(G.cur.won&&G.cur.won())msg(WIN,true)});
+document.addEventListener('keydown',e=>{if(!G.cur||!G.cur.key||!$('#gBox')||e.target.closest('input,textarea,select'))return;if(G.cur.key(e.key)){e.preventDefault();redrawG();if(G.cur.won())msg(WIN,true)}});
+/* a tap that finishes a puzzle shows the win at once */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-gc]')||!G.cur||!G.cur.won||!$('#gBox'))return;setTimeout(()=>{if(G.cur&&G.cur.won&&G.cur.won()&&G.cur.k!=='yaddas')msg(WIN,true)},0)});
 
 
 /* ========== messages: reply, report as spam (admins review) ========== */
@@ -5295,6 +5375,19 @@ document.addEventListener('click',e=>{if(e.target.closest('#jBig')){const b=docu
 .vup .row{gap:8px;justify-content:flex-start;flex-wrap:wrap}
 .vids{display:grid;gap:10px;margin-bottom:14px}.vids .vbox{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .vids iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.vids .vwait{padding:16px;border:1px dashed var(--line);border-radius:14px}
+.gboard .clue.h{padding:0 6px;font:700 12px 'Inter Tight',sans-serif;color:var(--tx,#eee);display:grid;place-items:center end;white-space:nowrap}.gboard .clue.v{font:700 11px/1.15 'Inter Tight',sans-serif;display:grid;place-items:end center;padding-bottom:4px;text-align:center}
+.gboard .clue.ok{opacity:.4}.gboard.nono .c.fill{background:#1b2a24}.gboard.nono .c.x::after{content:'✕';color:#b94a3b;font-size:calc(var(--gs)*.5)}
+.gboard.ken .kc{position:absolute;top:2px;left:3px;font:700 calc(var(--gs)*.22) 'Inter Tight',sans-serif;color:#1b2a24}
+.gboard.mn .c.cv{background:#c9d3cd}.gboard.mn .c.op{background:#f8f6ef;cursor:default}.gboard.mn .c.boom{background:#ffb3a3}.gboard.mn .n1{color:#1f6fd1}.gboard.mn .n2{color:#2e8b57}.gboard.mn .n3{color:#c0392b}.gboard.mn .n4{color:#5b2c83}.gboard.mn .n5,.gboard.mn .n6{color:#8b4513}
+.gbar2{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.gboard.soz{gap:6px}.gboard.soz .c{border-radius:8px;border:2px solid #b9c2bd;cursor:default}.gboard.soz .c.ok,.kbd .ok{background:#2ecc71;color:#fff;border-color:#2ecc71}.gboard.soz .c.in,.kbd .in{background:#f1c40f;color:#1b2a24;border-color:#f1c40f}.gboard.soz .c.no,.kbd .no{background:#7f8c8d;color:#fff;border-color:#7f8c8d}
+.kbd{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:560px;margin:14px auto 6px}.kbd button{min-width:34px;height:44px;border-radius:8px;border:0;background:#e6e2d4;color:#1b2a24;font:700 16px 'Inter Tight',sans-serif;cursor:pointer}.kbd .wide{min-width:70px}.kbd .y{background:var(--acc)}
+.gboard.ax .c{cursor:pointer}.gboard.ax .c.hit{background:#bdf0cf}.wlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.wlist span{padding:4px 10px;border-radius:99px;border:1px solid var(--line)}.wlist .ok{text-decoration:line-through;opacity:.55}
+.gboard.yd{gap:8px}.gboard.yd .c{border-radius:12px;font-size:calc(var(--gs)*.55)}.gboard.yd .c.dn{background:linear-gradient(135deg,#2e8b57,#1b5e3a);border-color:#1b5e3a}.gboard.yd .c.got{opacity:.55;cursor:default}
+.g24n{display:flex;gap:12px;justify-content:center;margin:10px 0}.g24n button{width:64px;height:76px;border-radius:14px;border:0;background:#f8f6ef;color:#1b2a24;font:800 32px 'Inter Tight',sans-serif;cursor:pointer}
+.g24ex{min-height:54px;margin:8px auto 12px;max-width:420px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px;font:700 24px 'Inter Tight',sans-serif;letter-spacing:.04em}
+.bdraft{display:grid;gap:6px;padding:12px;border-radius:12px;background:rgba(246,185,59,.14);border:1px solid rgba(246,185,59,.5);margin:8px 0}.bdraft span{font-size:13px;opacity:.85}
+.blost{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;z-index:90;display:grid;gap:8px;padding:16px;border-radius:14px;background:var(--card,#fff);color:inherit;border:2px solid #f6b93b;box-shadow:0 10px 40px rgba(0,0,0,.25)}.blost p{margin:0;font-size:14px}.blost .row{gap:8px;flex-wrap:wrap}.blost .row span{flex:1;min-width:160px;font-size:14px}
 .ybar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.ycode{font:800 20px 'Inter Tight',sans-serif;letter-spacing:.12em;color:var(--acc)}
 .ybig{font:900 clamp(44px,12vw,72px) 'Inter Tight',sans-serif;letter-spacing:.15em;color:var(--acc);margin:6px 0 12px}
 .ypl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ypl span{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
