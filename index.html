@@ -2466,7 +2466,7 @@ $('#sPrev').onclick=()=>setSlide(slideI-1);$('#sNext').onclick=()=>setSlide(slid
 /* ---------- login and registration ---------- */
 function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teachers.map(t=>t.n),admin:A.ADMINS};
   const c=A.dlg(`<h3>Giriş</h3><div class="roles" style="--n:3">${Object.keys(ROLE).map(r=>`<button type="button" data-r="${r}" class="${r===role?'on':''}">${ROLE[r]}</button>`).join('')}</div>
-   <form id="lgF" style="display:grid;gap:12px"><label id="lgNL"><span id="lgNT">Ad, soyad</span><select id="lgN"></select><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: aysel.h2010" hidden></label><label>Şifrə<input type="password" id="lgP" autocomplete="current-password" required></label>
+   <form id="lgF" style="display:grid;gap:12px"><label id="lgNL"><span id="lgNT">Ad, soyad</span><select id="lgN"></select><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: abbasovasevinc" hidden></label><label>Şifrə<input type="password" id="lgP" autocomplete="current-password" required></label>
    <p class="err" id="lgE" role="alert" hidden></p>
    <div class="row end"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Daxil ol</button></div>
    <div class="row"><button type="button" class="tname mini" id="lgForgot">Şifrəni unutmusunuz? Şifrəni dəyişin</button><button type="button" class="tname mini" data-reg>Qeydiyyatdan keçin</button></div>
@@ -2474,7 +2474,7 @@ function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teache
   let r=role,fails=0;const fill=()=>{const st=r==='sagird',N=c.querySelector('#lgN'),U=c.querySelector('#lgU');N.hidden=st;U.hidden=!st;U.required=st;c.querySelector('#lgNT').textContent=st?'İstifadəçi adı':'Ad, soyad';
     N.innerHTML=st?'':names[r].map(n=>`<option>${esc(n)}</option>`).join('');c.querySelector('#lgE').hidden=true};fill();
   /* a student is found by username; an old account without one also by its full name */
-  const pickN=()=>{if(r!=='sagird')return c.querySelector('#lgN').value;const v=c.querySelector('#lgU').value.trim(),u=A.uNorm(v);const s=A.stus.find(x=>x.u&&x.u===u)||A.stus.find(x=>!x.u&&x.n.toLowerCase()===v.toLowerCase());return s?s.n:''};
+  const pickN=()=>{if(r!=='sagird')return c.querySelector('#lgN').value;const v=c.querySelector('#lgU').value.trim(),u=A.uNorm(v);const s=A.stus.find(x=>x.u&&x.u===u)||A.stus.find(x=>x.n.toLowerCase()===v.toLowerCase())||A.stus.find(x=>A.uSuggest&&x.n&&String(x.n).toLowerCase().replace(/\s+/g,'')===v.toLowerCase().replace(/\s+/g,''));return s?s.n:''};
   c.querySelector('.roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;r=b.dataset.r;$$('[data-r]',c).forEach(x=>x.classList.toggle('on',x===b));fill()};
   c.querySelector('#lgForgot').onclick=()=>forgotPw(r,pickN());
   c.querySelector('#lgF').onsubmit=e=>{e.preventDefault();const n=pickN(),p=c.querySelector('#lgP');if(!n){const er=c.querySelector('#lgE');er.hidden=false;er.textContent='Belə istifadəçi adı tapılmadı. Yazılışı yoxlayın.';p.value='';return}
@@ -2508,13 +2508,13 @@ function login(role,name){S.role=role;S.user=name;S.viewStu=null;A.logins.unshif
   const to=pending&&NEED[pending]&&NEED[pending].includes(role)?pending:cabOf(role);pending=null;A.toast('Xoş gəldiniz, '+name);go(to);if(role==='sagird')setTimeout(A.askU,400)}
 /* usernames: every student has one, no two are the same; it is what they log in and are picked by */
 A.uNorm=u=>String(u||'').trim().toLowerCase().replace(/^@+/,'');
-A.uOk=u=>/^[a-z0-9][a-z0-9._]{2,19}$/.test(u);
+A.uOk=u=>/^[a-z0-9][a-z0-9._]{1,28}[a-z0-9_]$/.test(u)&&!u.includes('..');
 A.uOf=n=>{const s=A.stus.find(x=>x.n===n);return s&&s.u?s.u:''};
 A.uTag=n=>{const u=A.uOf(n);return u?' @'+u:''};
 A.uTaken=(u,except)=>A.stus.some(x=>x.u===u&&x.n!==except);
-A.uSuggest=n=>{const m={'ə':'e','ı':'i','ö':'o','ü':'u','ş':'s','ç':'c','ğ':'g','i̇':'i'};let b=String(n||'').toLowerCase().replace(/[əıöüşçğ]/g,c=>m[c]).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,16)||'sagird';if(b.length<3)b=(b+'.sagird').slice(0,16);
+A.uSuggest=n=>{const m={'ə':'e','ı':'i','ö':'o','ü':'u','ş':'s','ç':'c','ğ':'g','i̇':'i'};let b=String(n||'').toLowerCase().replace(/[əıöüşçğ]/g,c=>m[c]).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,26)||'sagird';if(b.length<3)b=(b+'sagird').slice(0,26);
   let u=b,k=1;while(A.uTaken(u))u=b+(++k);return u};
-A.uCheck=(u,except)=>!A.uOk(u)?'İstifadəçi adı 3–20 simvol olmalıdır: yalnız kiçik latın hərfləri, rəqəm, nöqtə və alt xətt (məs.: aysel.h2010).':A.uTaken(u,except)?'Bu istifadəçi adı artıq tutulub, başqasını seçin.':'';
+A.uCheck=(u,except)=>!A.uOk(u)?'İstifadəçi adı 3–30 simvol olmalıdır: yalnız kiçik latın hərfləri, rəqəm, nöqtə və alt xətt (məs.: abbasovasevinc).':A.uTaken(u,except)?'Bu istifadəçi adı artıq tutulub, başqasını seçin.':'';
 /* a student without a username chooses one at login */
 A.askU=()=>{const s=A.stus.find(x=>x.n===S.user);if(S.role!=='sagird'||!s||s.u)return;
   const c=A.dlg(`<h3>İstifadəçi adınızı seçin</h3><p class="mini">Bundan sonra sayta istifadəçi adı ilə daxil olacaqsınız. Müəllimlər də sizi bu adla tapacaq. Hər şagirdin istifadəçi adı fərqlidir.</p>
@@ -2533,7 +2533,7 @@ function openReg(kind='sagird'){
       <div class="row end"><button type="button" class="btn ghost" data-x>Razı deyiləm</button><button type="button" class="btn y" id="offOk">Razıyam, qeydiyyata davam et</button></div></div>`;
   const draw=k=>{if(k==='muellim'&&!offerOk){body.innerHTML=offer();body.querySelector('#offOk').onclick=()=>{offerOk=Date.now();draw('muellim');const sc=body.closest('.box,.dlg,#mdl');if(sc)sc.scrollTop=0;const i=body.querySelector('input[name="ad"]');if(i)i.focus({preventScroll:true})};return}
     body.innerHTML=k==='sagird'?`<form id="rgF" class="fgrid" style="margin-top:12px">
-      <label class="f full">Ad, soyad<input name="ad" required autocomplete="name"></label><label class="f full">İstifadəçi adı (girişdə bununla daxil olacaqsınız)<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: aysel.h2010"></label><label class="f">Telefon<input name="tel" type="tel" required placeholder="+994 50 000 00 00" autocomplete="tel"></label><label class="f">E-poçt (istəyə görə)<input name="mail" type="email" autocomplete="email"></label>
+      <label class="f full">Ad, soyad<input name="ad" required autocomplete="name"></label><label class="f full">İstifadəçi adı (girişdə bununla daxil olacaqsınız)<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: abbasovasevinc"></label><label class="f">Telefon<input name="tel" type="tel" required placeholder="+994 50 000 00 00" autocomplete="tel"></label><label class="f">E-poçt (istəyə görə)<input name="mail" type="email" autocomplete="email"></label>
       <label class="f">Sinif<select name="sinif">${A.opts(A.CLASSES,'11-ci sinif')}</select></label><label class="f">Fənn<select name="fenn">${A.opts([...A.SUBJ,'Bir neçə fənn'])}</select></label>
       <p class="lbl2 full" style="margin:4px 0 0">Valideynlə əlaqə</p><label class="f">Valideynin adı, soyadı<input name="vn" required autocomplete="off" placeholder="Məs.: Səbinə Həsənova"></label><label class="f">Valideynin telefonu<input name="vt" type="tel" required placeholder="+994 50 000 00 00" autocomplete="off"></label>
       <label class="f full">Kimdir<select name="vr"><option>Ana</option><option>Ata</option><option>Qəyyum</option><option>Digər</option></select></label>
@@ -2622,7 +2622,7 @@ const AF2={
  sagirdler:()=>{const all=A.stus,inG=all.filter(s=>A.myGroups(s.n).length).length;return`<h2>Şagirdlər</h2>
   <div class="stats"><div class="stat"><b>${all.length}</b><span>qeydiyyatlı şagird</span></div><div class="stat"><b>${inG}</b><span>qrupda oxuyur</span></div><div class="stat"><b>${all.length-inG}</b><span>hələ qrupu yoxdur</span></div><div class="stat"><b>${kPend()}</b><span>kurs sorğusu gözləyir</span></div></div>
   <div class="card"><div class="fgrid" style="margin-bottom:12px"><label class="f">Ad və ya istifadəçi adı ilə axtar<input id="stQ" placeholder="Məs.: Aysel və ya @aysel"></label><label class="f">Fənn<select id="stF"><option value="">Bütün fənlər</option>${A.opts(SUBJ_ALL())}</select></label></div>
-  ${tbl(['Şagird','Telefon','Qrup','Müəllim','Fənn','Davamiyyət',''],all.map(s=>{const r=stuRow(s);return`<tr data-stn="${esc((s.n+' '+(s.u||'')).toLowerCase())}" data-sts="${esc(r.sb.join('|'))}"><td><b>${A.stuLink(s.n)}</b><br><span class="mini">${s.u?'@'+esc(s.u)+' · ':''}${esc(s.c||'')}</span></td><td class="nw">${esc(s.tel||'')}${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}</td><td>${r.gs.map(g=>esc(g.id)).join(', ')||tg('Qrupsuz','y')}</td><td>${r.ts.map(esc).join(', ')||'—'}</td><td>${r.sb.map(esc).join(', ')||'—'}</td><td>${r.gs.length?A.stuStats(s.n).att+'%':'—'}</td><td><button class="btn s" data-viewstu="${esc(s.n)}">Kabinet</button></td></tr>`}))}
+  ${tbl(['Şagird','Telefon','Qrup','Müəllim','Fənn','Davamiyyət',''],all.map(s=>{const r=stuRow(s);return`<tr data-stn="${esc((s.n+' '+(s.u||'')).toLowerCase())}" data-sts="${esc(r.sb.join('|'))}"><td><b>${A.stuLink(s.n)}</b><br><span class="mini">${s.u?'@'+esc(s.u)+' · ':''}${esc(s.c||'')}</span></td><td class="nw">${esc(s.tel||'')}${s.vn?`<br><span class="mini">${esc(A.vp(s))}</span>`:''}</td><td>${r.gs.map(g=>esc(g.id)).join(', ')||tg('Qrupsuz','y')}</td><td>${r.ts.map(esc).join(', ')||'—'}</td><td>${r.sb.map(esc).join(', ')||'—'}</td><td>${r.gs.length?A.stuStats(s.n).att+'%':'—'}</td><td class="nw"><button class="btn s" data-viewstu="${esc(s.n)}">Kabinet</button> <button class="btn s ghost" data-newpw="${esc(s.n)}" title="Yeni şifrə ver">🔑 Şifrə</button></td></tr>`}))}
   <p class="mini" id="stCount" style="margin:10px 0 0">Göstərilir: ${all.length} şagird</p></div>`},
  kurs:()=>`<h2>Kurs sorğuları</h2><p class="lock">Şagird kursu və müəllimi seçib sorğu göndərir. Müəllim təsdiqləyəndə şagird onun dərs saatına uyğun qrupa əlavə olunur. Hamısı burada qeyd olunur.</p>
   <div class="card">${tbl(['Kod','Şagird','Kurs','Fənn','Müəllim','Göndərilib','Status','Qrup'],A.creqs.map(r=>{const g=r.g&&A.grp(r.g);return`<tr><td class="code">${r.id}</td><td><b>${A.stuLink(r.s)}</b></td><td>${esc(r.course)}</td><td>${esc(r.subj)}</td><td>${esc(r.t)}</td><td class="nw">${esc(r.at)}</td><td>${stTag(r.st)}</td><td>${g?`${esc(g.id)} · ${esc(g.days)} ${g.time}`:'—'}</td></tr>`}))}</div>`,
@@ -4668,7 +4668,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-goalet]'))retu
 const A=window.A,{$,$$,esc,tg}=A,S=A.S,P=A.app;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const ago=ts=>{const d=new Date(ts),s=(Date.now()-ts)/1000;if(s<60)return'indicə';if(s<3600)return Math.floor(s/60)+' dəq əvvəl';if(s<86400)return Math.floor(s/3600)+' saat əvvəl';return A.p2(d.getDate())+'.'+A.p2(d.getMonth()+1)+'.'+d.getFullYear()+', '+A.hm(d)};
-const me=()=>S.role?S.user:'';
+const me=()=>S.role?(A._as||S.user):'';
 const isAdm=n=>A.ADMINS.includes(n);
 const teacher=n=>A.teachers.find(t=>t.n===n);
 const student=n=>A.stus.find(s=>s.n===n);
@@ -4728,7 +4728,7 @@ function feed(){const v=me();if(!v)return'<p class="empty">Paylaşımları görm
    <div class="sfilt">${[['fol','İzlədiklərim'],['all','Hamısı'],['me','Mənim paylaşımlarım']].map(([k,t])=>`<button type="button" class="${filt===k?'on':''}" data-sfilt="${k}">${t}</button>`).join('')}</div>
    ${ps.map(postHTML).join('')||`<p class="empty">${filt==='fol'?'Hələ burada paylaşım yoxdur. İnsanları izləyin və ya «Hamısı» bölməsinə baxın.':'Hələ paylaşım yoxdur.'}</p>`}
   </div><div><div class="card"><h3>Kimi izləmək olar</h3><ul class="sugg">${sg.map(n=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap">${ava(n)}<span>${nm(n)}<br><span class="mini">${esc(roleOf(n))}</span></span></span>${folBtn(n,true)}</li>`).join('')||'<li class="empty">Hələ təklif yoxdur.</li>'}</ul></div>
-   <div class="card"><h3>Axtar</h3><input id="sFind" placeholder="Ad yazın…" autocomplete="off"><ul class="sugg" id="sFindR" style="margin-top:8px"></ul></div></div></div>`}
+   <div class="card"><h3>Axtar</h3><input id="sFind" placeholder="Ad və ya @istifadəçi adı…" autocomplete="off"><ul class="sugg" id="sFindR" style="margin-top:8px"></ul></div></div></div>`}
 
 function profile(n){if(!n)return;const v=me(),self=v===n,ps=posts().filter(p=>p.by===n&&canSee(p,v)).sort((a,b)=>b.ts-a.ts);
   const t=teacher(n),o=t||student(n)||{},fr=v&&friends(v,n),hid=o.hideFol&&!self&&!isAdm(v);
@@ -5564,6 +5564,65 @@ A.readPdf=async id=>{const b=(A.books||[]).find(x=>x.id===id);if(!b)return;const
       const w=document.createElement('div');w.className='pdfv-wm';w.textContent=wm;d.append(c,w);box.appendChild(d);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
   catch(e){console.warn(e);if(!v._dead)box.innerHTML='<p class="pdfv-m">PDF açılmadı. İnterneti yoxlayıb yenidən cəhd edin.</p>'}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bkread]');if(!b)return;e.preventDefault();A.readPdf(b.dataset.bkread)});
+})();
+</script>
+
+<script>
+/* admin looking into a cabinet sees it as its owner does (read-only); usernames and new passwords for students */
+(()=>{'use strict';const A=window.A,P=A.app,S=A.S,esc=A.esc||(s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+const asView=(n,fn)=>{A._as=n;try{return`<p class="banner">Siz <b>${esc(n)}</b> üçün bu bölmənin necə göründüyünə baxırsınız. Burada heç nə dəyişmək olmur.</p><div class="asview">${fn()}</div>`}finally{A._as=null}};
+const sf=P.SF.follow,mf=P.MF.paylas,sp=P.SF.profil;
+if(sf)P.SF.follow=()=>S.role==='sagird'?sf():asView(P.who(),sf);
+if(mf)P.MF.paylas=()=>S.role==='muellim'||P.meT()===S.user?mf():asView(P.meT(),mf);
+/* the student's profile, seen by the admin or a teacher: their details, and for the admin a new password */
+P.SF.profil=()=>{if(S.role==='sagird')return sp();const n=P.who(),s=A.stus.find(x=>x.n===n)||{};
+  return`<h2>Profil</h2><div class="card" style="display:grid;gap:10px;max-width:520px"><p style="margin:0"><b>Ad, soyad:</b> ${esc(n)}</p><p style="margin:0"><b>İstifadəçi adı:</b> ${s.u?'@'+esc(s.u):'<span class="mini">hələ yoxdur</span>'}</p><p style="margin:0"><b>Sinif:</b> ${esc(s.c||'—')}</p>
+   ${S.role==='admin'?`<div class="row start"><button type="button" class="btn y" data-newpw="${esc(n)}">🔑 Yeni şifrə ver</button></div><p class="mini" style="margin:0">Şifrələr saytda şifrələnmiş saxlanılır, ona görə köhnə şifrəni heç kim görə bilmir. Yeni şifrə verəndə onu bir dəfə görürsünüz və şagirdə göndərirsiniz.</p>`:''}</div>`};
+const st=document.createElement('style');st.textContent='.asview form,.asview button,.asview select,.asview input,.asview textarea,.asview a.btn{pointer-events:none;opacity:.55}';document.head.appendChild(st);
+
+/* students without a username get one; only the admin's page does this, the same way every time */
+A.fillUsernames=()=>{if(S.role!=='admin')return 0;let n=0;[...A.stus].filter(s=>!s.u).sort((a,b)=>a.n<b.n?-1:1).forEach(s=>{s.u=A.uSuggest(s.n);n++});if(n){A.logA(`${S.user}: ${n} şagirdə istifadəçi adı verildi`);A.save()}return n};
+const ra=P.R.admin;P.R.admin=(...a)=>{try{A.fillUsernames()}catch(e){}return ra(...a)};
+
+/* admin: a new password for a student, shown once */
+const gen=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-newpw]');if(!b||S.role!=='admin')return;e.preventDefault();e.stopPropagation();const n=b.dataset.newpw,s=A.stus.find(x=>x.n===n);if(!s)return;
+  A.ask('Yeni şifrə verilsin?',`<b>${esc(n)}</b> üçün yeni şifrə yaradılacaq. Köhnə şifrə işləməyəcək.`,'Yeni şifrə ver',()=>{if(!s.u)s.u=A.uSuggest(n);const pw=gen();A.pw[A.pwKey('sagird',n)]=A.pwHash(pw);A.logA(`${S.user} ${n} üçün yeni şifrə verdi`);A.save();
+    const msg=`Salam! Onlayn Sınaq Akademiyası.\nGiriş üçün:\nİstifadəçi adı: ${s.u}\nŞifrə: ${pw}\nDaxil olandan sonra şifrəni «Profil və şifrə» bölməsində dəyişə bilərsiniz.`;
+    setTimeout(()=>{const c=A.dlg(`<h3>Yeni şifrə</h3><p><b>${esc(n)}</b></p><div class="cardno"><span>İstifadəçi adı: <b>${esc(s.u)}</b><br>Şifrə: <b>${pw}</b></span><button type="button" class="btn s" id="npCp">Kopyala</button></div><p class="mini">Bu şifrəni yalnız indi görürsünüz. Şagirdə göndərin.</p>
+      <div class="row end">${s.tel?`<a class="btn wa" target="_blank" rel="noopener" href="${A.waLink(msg,A.waNum(s.tel))}">WhatsApp-a göndər</a>`:''}<button class="btn y" data-x>Bağla</button></div>`);
+      c.querySelector('#npCp').onclick=()=>{try{navigator.clipboard.writeText(msg);A.toast('Kopyalandı')}catch(x){}}},50)})},true);
+})();
+</script>
+
+<script>
+/* usernames work as on Instagram: one per person, checked live while typing, shown as @name, searchable, changeable in Profile */
+(()=>{'use strict';const A=window.A,P=A.app,S=A.S,esc=A.esc;
+A.uAlts=(u,except)=>{const b=u.replace(/\d+$/,'')||'sagird',out=[];for(const c of [b+'_',b+new Date().getFullYear()%100,b+'1',b+'2',b+'3',b+'07',b+'_az']){if(out.length>=3)break;if(A.uOk(c)&&!A.uTaken(c,except))out.push(c)}return out};
+/* a live line under any username box: free, taken (with free ones to tap), or wrong letters */
+const live=(inp,except)=>{let el=inp.parentElement.querySelector('.ulive');if(!el){el=document.createElement('span');el.className='ulive mini';el.style.cssText='display:block;margin-top:4px';inp.insertAdjacentElement('afterend',el)}
+  const u=A.uNorm(inp.value);if(!u){el.innerHTML='';return}
+  if(!A.uOk(u)){el.innerHTML='<span style="color:#e06666">✕ Yalnız kiçik latın hərfləri, rəqəm, nöqtə və alt xətt; 3–30 simvol.</span>';return}
+  if(A.uTaken(u,except)){const al=A.uAlts(u,except);el.innerHTML=`<span style="color:#e06666">✕ @${esc(u)} artıq tutulub.</span>${al.length?' Boş olanlar: '+al.map(x=>`<button type="button" class="tname" data-ualt="${esc(x)}">@${esc(x)}</button>`).join(' '):''}`;return}
+  el.innerHTML=`<span style="color:#3ecf8e">✓ @${esc(u)} boşdur</span>`};
+const exceptOf=inp=>inp.closest('#uF,#uChF')?S.user:undefined;
+document.addEventListener('input',e=>{const t=e.target;if(t.matches('input[name=u]'))live(t,exceptOf(t));else if(t.matches('#rgF input[name=ad]')){const u=t.form&&t.form.u;if(u)setTimeout(()=>live(u),0)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ualt]');if(!b)return;const inp=b.closest('label,form').querySelector('input[name=u]');if(!inp)return;inp.value=b.dataset.ualt;live(inp,exceptOf(inp))});
+new MutationObserver(()=>{document.querySelectorAll('input[name=u]:not([data-ulv])').forEach(i=>{i.dataset.ulv=1;if(i.value)live(i,exceptOf(i))})}).observe(document.body,{childList:true,subtree:true});
+
+/* the student's own Profile: change the username */
+const sp=P.SF.profil;P.SF.profil=()=>{const h=sp();if(S.role!=='sagird')return h;const s=A.stus.find(x=>x.n===S.user)||{};
+  return`<form class="card" id="uChF" style="display:grid;gap:10px;max-width:520px;margin-bottom:16px"><h3 style="margin:0">İstifadəçi adı</h3><label class="f">Saytda sizi bu adla tapırlar və bununla daxil olursunuz<input name="u" autocomplete="username" autocapitalize="none" spellcheck="false" value="${esc(s.u||'')}" required></label><div class="row start"><button class="btn s y">Yadda saxla</button></div></form>`+h};
+document.addEventListener('submit',e=>{if(e.target.id!=='uChF')return;e.preventDefault();const s=A.stus.find(x=>x.n===S.user);if(!s)return;const u=A.uNorm(e.target.u.value);if(u===s.u){A.toast('Dəyişiklik yoxdur');return}const er=A.uCheck(u,s.n);if(er){A.toast(er);return}
+  const old=s.u;s.u=u;A.logA(`${s.n} istifadəçi adını dəyişdi: @${old||'—'} → @${u}`);A.save();A.toast('İstifadəçi adınız: @'+u);try{P.R.sagird()}catch(x){}});
+
+/* @username on the profile head */
+const ih=A.igHead;A.igHead=n=>{const h=ih(n),u=A.uOf(n);return u?h.replace(/(<h3 style="margin:0">[^<]*<\/h3>)/,`$1<span class="mini" style="display:block">@${esc(u)}</span>`):h};
+/* people search finds @username too */
+document.addEventListener('input',e=>{if(e.target.id!=='sFind')return;const q=A.uNorm(e.target.value);if(q.length<2)return;setTimeout(()=>{const r=document.getElementById('sFindR');if(!r)return;
+  const hit=A.stus.filter(s=>s.u&&s.u.includes(q)&&s.n!==S.user&&!r.textContent.includes(s.n));if(!hit.length)return;if(r.querySelector('.empty'))r.innerHTML='';
+  r.insertAdjacentHTML('beforeend',hit.slice(0,10).map(s=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap"><span>${esc(s.n)}<br><span class="mini">@${esc(s.u)} · Şagird</span></span></span>${A.folBtn?A.folBtn(s.n,true):''}</li>`).join(''))},0)});
+const sf=document.getElementById('sFind');
 })();
 </script>
 
