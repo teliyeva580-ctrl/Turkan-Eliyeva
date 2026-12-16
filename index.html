@@ -4994,7 +4994,7 @@ const hsR=P.MF.hesabat;if(hsR)P.MF.hesabat=()=>{const me=P.meT(),cur=ymKey(Date.
 const rnd=n=>Math.random()*n|0,shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const G={cur:null};A._G=G;
 const GAMES=[['sudoku','🔢','Sudoku','Hər sətir, sütun və 3×3 qutuda 1–9 rəqəmləri bir dəfə.'],['futo','⚖️','Futoşiki','5×5: hər sətir və sütunda 1–5, «<» və «>» işarələrinə əməl et.'],['kakuro','➕','Kakuro','Ağ xanalara 1–9 yaz: cəm ipucuya bərabər olsun, rəqəm təkrarlanmasın.'],['aqua','🐟','Akvarium','Akvariumları su ilə doldur: kənardakı rəqəmlər hər sətir və sütunda neçə su xanası olduğunu göstərir. Su hər akvariumda düz səviyyədə dayanır.']];
-const oyun=()=>{if(!G.cur)return`<h2>İnkişaf etdirici oyunlar</h2><p class="mini">Məntiqi düşüncəni, diqqəti və hesablamanı gücləndirən oyunlar. Hər oyunda üç çətinlik var.</p><div class="gmenu">${GAMES.map(([k,ic,n,x])=>`<button type="button" data-game="${k}"><span class="ic">${ic}</span><b>${n}</b><span class="mini">${x}</span></button>`).join('')}</div>`;
+const oyun=()=>{if(!G.cur)return`<h2>İnkişaf etdirici oyunlar</h2><p class="mini">Məntiqi düşüncəni, diqqəti və hesablamanı gücləndirən oyunlar. Hər oyunda üç çətinlik var.</p>${A.gTop?A.gTop():''}<div class="gmenu">${GAMES.map(([k,ic,n,x])=>`<button type="button" data-game="${k}"><span class="ic">${ic}</span><b>${n}</b><span class="mini">${x}</span></button>`).join('')}</div>`;
   const g=GAMES.find(x=>x[0]===G.cur.k);return`<div class="gbar"><button type="button" class="btn s ghost" data-game="">← Oyunlar</button><h2 style="margin:0">${g[1]} ${g[2]}</h2><span class="mini" style="flex-basis:100%">${g[3]}</span>
    <select id="gLvl" aria-label="Çətinlik">${['Asan','Orta','Çətin'].map((x,i)=>`<option value="${i}" ${G.cur.lvl===i?'selected':''}>${x}</option>`).join('')}</select><button type="button" class="btn s y" data-gnew>Yeni oyun</button><button type="button" class="btn s" data-gcheck>Yoxla</button></div><div id="gBox">${G.cur.html()}</div><div class="gwin" id="gMsg" role="status"></div>`};
 addTab(P.ST,'netice',['oyun','🧩 Oyunlar'],P.SF,oyun);
@@ -5068,7 +5068,7 @@ setInterval(async()=>{if(!YR.code||yPolling||!window.SB||!window.SB.loadColl||do
       if(ch){yBroadcast();yDraw()}}
     else{const r=rows.find(x=>x.path.endsWith('/state'));const d=r&&r.data;if(d&&d.st&&(d.at||0)>yStAt){yStAt=d.at;yApply(d.st)}}}
   catch(e){}finally{yPolling=false}},1000);
-function yNext(){const st=YR.st;st.i++;if(st.i>=st.qs.length){st.phase='end';st.endAt=Date.now()}else{st.phase='q';st.qAt=Date.now();st.qEnd=st.qAt+st.sec*1000;st.got={}}yBroadcast();yDraw()}
+function yNext(){const st=YR.st;st.i++;YR.picked=null;if(st.i>=st.qs.length){st.phase='end';st.endAt=Date.now()}else{st.phase='q';st.qAt=Date.now();st.qEnd=st.qAt+st.sec*1000;st.got={}}yBroadcast();yDraw()}
 function yReveal(){const st=YR.st;if(st.phase!=='q')return;st.phase='reveal';st.revEnd=Date.now()+4000;yBroadcast();yDraw()}
 setInterval(()=>{if(!YR.host||!YR.st)return;const st=YR.st,now=Date.now();
   if(st.phase==='q'&&(now>=st.qEnd||Object.keys(st.players).length&&Object.keys(st.got).length>=Object.keys(st.players).length))yReveal();
@@ -5102,13 +5102,15 @@ function yaris(){const st=YR.st,me=P.meT?S.user:S.user;
   if(st.phase==='lobby')return top+`<div class="card" style="text-align:center"><p class="mini">Bu kodu dostlarına göndər: onlar «Canlı yarış» bölməsində «Yarışa qoşul» yazıb kodu daxil etsinlər.</p><p class="ybig">${esc(st.code)}</p>
     <a class="btn s ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Onlayn Sınaq Akademiyasında canlı yarışa qoşul! Kod: '+st.code)}">WhatsApp ilə göndər</a>
     <h3 style="margin-top:18px">Qoşulanlar (${n})</h3><div class="ypl">${pl.map(([nm])=>`<span>${esc(nm)}</span>`).join('')||'<span class="mini">Gözlənilir…</span>'}</div>
-    ${YR.host?`<button type="button" class="btn y" data-ystart ${n?'':'disabled'} style="margin-top:16px">▶ Yarışı başlat</button>`:'<p class="mini" style="margin-top:16px">Yarışı yaradan adam başladanda suallar burada görünəcək.</p>'}</div>`;
+    ${YR.host?`<button type="button" class="btn y" data-ystart ${n>1?'':'disabled'} style="margin-top:16px">▶ Yarışı başlat</button>${n>1?'':'<p class="mini">Ən azı bir nəfər qoşulanda başlatmaq olar.</p>'}`:'<p class="mini" style="margin-top:16px">Yarışı yaradan adam başladanda suallar burada görünəcək.</p>'}</div>`;
   if(st.phase==='end')return top+`<div class="card" style="text-align:center"><h2>🏆 Yarış bitdi</h2><div class="ypod">${[1,0,2].map(i=>pl[i]?`<div class="p${i}"><b>${['🥇','🥈','🥉'][i]}</b><span>${esc(pl[i][0])}</span><em>${pl[i][1].s} xal · ${pl[i][1].ok} düz</em></div>`:'').join('')}</div>${lead(50)}
     ${YR.host?'<button type="button" class="btn y" data-yagain>Yeni yarış</button>':''}</div>`;
   const q=YR.host?{...st.qs[st.i],a:st.phase==='q'?null:st.qs[st.i].a}:st.q,i=st.i,total=st.total;
-  if(YR.host)return top+`<div class="card"><p class="mini">Sual ${i+1} / ${total}</p><h2 class="yq">${esc(q.q)}</h2>${st.phase==='q'?yTimer(st):''}
-    <div class="yopts">${q.o.map((o,k)=>`<div class="yopt ${st.phase!=='q'?(k===q.a?'ok':'no'):''}" style="--c:${COL[k]}"><span>${SH[k]}</span>${esc(o)}${st.phase!=='q'?` <em>${Object.values(st.got||{}).filter(g=>g.c===k).length}</em>`:''}</div>`).join('')}</div>
-    <p class="mini">Cavab verən: ${Object.keys(st.got||{}).length} / ${n}</p>${st.phase==='reveal'?lead():''}<button type="button" class="btn s" data-ynext>${st.phase==='q'?'Cavabı göstər':'Növbəti sual →'}</button></div>`;
+  /* the creator answers like everyone else and also moves the game on */
+  if(YR.host){const hm=(st.got||{})[me],hp=YR.picked;return top+`<div class="card"><p class="mini">Sual ${i+1} / ${total}</p><h2 class="yq">${esc(q.q)}</h2>${st.phase==='q'?yTimer(st):''}
+    <div class="yopts">${q.o.map((o,k)=>`<button type="button" class="yopt ${st.phase!=='q'?(k===q.a?'ok':(k===hp?'bad':'no')):(hp===k?'sel':'')}" style="--c:${COL[k]}" data-ypick="${k}" ${st.phase!=='q'||hp!=null?'disabled':''}><span>${SH[k]}</span>${esc(o)}${st.phase!=='q'?` <em>${Object.values(st.got||{}).filter(g=>g.c===k).length}</em>`:''}</button>`).join('')}</div>
+    ${st.phase==='q'?(hp!=null?'<p class="banner" style="margin:0">✅ Cavabın qəbul edildi. Digərlərini gözləyirik…</p>':''):`<p class="banner ${hm&&hm.pts?'':'err'}" style="margin:0">${hm?(hm.pts?`🎉 Düzdür! +${hm.pts} xal`:'❌ Səhv cavab'):'⌛ Vaxt bitdi'}</p>`}
+    <p class="mini">Cavab verən: ${Object.keys(st.got||{}).length} / ${n}</p>${st.phase==='reveal'?lead():''}<button type="button" class="btn s" data-ynext>${st.phase==='q'?'Cavabı göstər':'Növbəti sual →'}</button></div>`}
   const mine=(st.got||{})[me],picked=YR.picked;
   return top+`<div class="card"><p class="mini">Sual ${i+1} / ${total}</p><h2 class="yq">${esc(q.q)}</h2>${st.phase==='q'?yTimer(st):''}
     <div class="yopts">${q.o.map((o,k)=>`<button type="button" class="yopt ${st.phase!=='q'?(k===q.a?'ok':(k===picked?'bad':'no')):(picked===k?'sel':'')}" style="--c:${COL[k]}" data-ypick="${k}" ${st.phase!=='q'||picked!=null?'disabled':''}><span>${SH[k]}</span>${esc(o)}</button>`).join('')}</div>
@@ -5122,17 +5124,18 @@ document.addEventListener('submit',e=>{const f=e.target;
     yMine.a={};yStAt=0;ySay();let n=0;const hi=()=>{if(YR.code!==c||YR.st&&YR.st.players&&YR.st.players[S.user])return;ysend('hello',{n:S.user});if(++n<10)setTimeout(hi,1500)};hi()}
   if(f.id==='yNew'){e.preventDefault();if(!S.user){A.toast('Əvvəlcə daxil olun');return}const src=f.src.value,cnt=+f.n.value,sec=+f.sec.value;
     const code=String(100000+(Math.random()*900000|0));Object.assign(YR,{code,host:true,picked:null});
-    YR.st={code,host:S.user,src:(SRC.find(x=>x[0]===src)||[,''])[1],qs:makeQs(src,cnt),total:cnt,sec,phase:'lobby',i:-1,players:{},got:{}};yBroadcast();yDraw()}});
+    YR.st={code,host:S.user,src:(SRC.find(x=>x[0]===src)||[,''])[1],qs:makeQs(src,cnt),total:cnt,sec,phase:'lobby',i:-1,players:{[S.user]:{s:0,ok:0}},got:{}};yBroadcast();yDraw()}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ystart],[data-ynext],[data-yagain],[data-yleave],[data-ypick]');if(!t)return;
   if(t.matches('[data-ystart]')&&YR.host){yNext()}
   else if(t.matches('[data-ynext]')&&YR.host){YR.st.phase==='q'?yReveal():yNext()}
   else if(t.matches('[data-yagain]')&&YR.host){Object.assign(YR,{code:null,host:false,st:null});yDraw()}
   else if(t.matches('[data-yleave]')){if(YR.code&&!YR.host)ysend('bye',{n:S.user});Object.assign(YR,{code:null,host:false,st:null,picked:null});yDraw()}
+  else if(t.matches('[data-ypick]')&&YR.host&&YR.st&&YR.st.phase==='q'&&YR.picked==null){const st=YR.st;if(!st.players[S.user])st.players[S.user]={s:0,ok:0};if(S.user in st.got)return;const c=+t.dataset.ypick,left=Math.max(0,Math.min(1,(st.qEnd-Date.now())/(st.sec*1000)));YR.picked=c;yScore(S.user,c,left);yBroadcast();yDraw()}
   else if(t.matches('[data-ypick]')&&!YR.host&&YR.st&&YR.st.phase==='q'&&YR.picked==null){const c=+t.dataset.ypick,left=Math.max(0,Math.min(1,(YR.st.qEnd-Date.now())/(YR.st.sec*1000)));YR.picked=c;yMine.a[YR.st.i]={c,left};ySay();ysend('ans',{n:S.user,i:YR.st.i,c,left});
     let k=0;const again=()=>{if(!YR.st||YR.st.i===undefined||YR.st.phase!=='q'||(YR.st.got&&S.user in YR.st.got)||++k>4)return;ysend('ans',{n:S.user,i:YR.st.i,c,left});setTimeout(again,1500)};setTimeout(again,1500);yDraw()}});
 
 const redrawG=()=>{const b=$('#gBox');if(b&&G.cur)b.innerHTML=G.cur.html()};
-const msg=(t,ok)=>{const m=$('#gMsg');if(m)m.innerHTML=t?`<p class="banner ${ok?'':'err'}" style="margin:0">${t}</p>`:''};
+const msg=(t,ok)=>{const m=$('#gMsg');if(m)m.innerHTML=t?`<p class="banner ${ok?'':'err'}" style="margin:0">${t}</p>`:'';if(ok&&t&&/Əla!/.test(t)&&A.gameWon)A.gameWon(G.cur)};
 /* Sudoku */
 function sudSolve(g,count){let n=0;const ok=(i,v)=>{const r=i/9|0,c=i%9,br=r-r%3,bc=c-c%3;for(let k=0;k<9;k++){if(g[r*9+k]===v||g[k*9+c]===v||g[(br+(k/3|0))*9+bc+k%3]===v)return false}return true};
   const go=()=>{const i=g.indexOf(0);if(i<0){n++;return n>=count}for(const v of shuf([1,2,3,4,5,6,7,8,9])){if(ok(i,v)){g[i]=v;if(go())return true;g[i]=0}}return false};go();return n}
@@ -5285,6 +5288,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(!
 document.addEventListener('keydown',e=>{if(!G.cur||!G.cur.key||!$('#gBox')||e.target.closest('input,textarea,select'))return;if(G.cur.key(e.key)){e.preventDefault();redrawG();if(G.cur.won())msg(WIN,true)}});
 /* a tap that finishes a puzzle shows the win at once */
 document.addEventListener('click',e=>{if(!e.target.closest('[data-gc]')||!G.cur||!G.cur.won||!$('#gBox'))return;setTimeout(()=>{if(G.cur&&G.cur.won&&G.cur.won()&&G.cur.k!=='yaddas')msg(WIN,true)},0)});
+/* XP comes from logic games: every solved puzzle is sent once; the server gives the points */
+for(const k of Object.keys(MAKE)){const f=MAKE[k];MAKE[k]=(...a)=>{const g=f(...a);if(g&&typeof g==='object'){g._t0=Date.now();if(g.k==null)g.k=k;if(g.lvl==null)g.lvl=+a[0]||0}return g}}
+A.gameWon=g=>{if(!g||g._sent||!g._t0)return;g._sent=true;if(S.role!=='sagird'||!S.user||!A.isStu||!A.isStu(S.user)){return}
+  const SB=window.SB;if(!SB||!SB.upsert)return;const ms=Date.now()-g._t0,id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  SB.upsert([{path:'osaxp/'+id,coll:'osaxp',data:{k:'game',m:{w:S.user,g:g.k,lvl:+g.lvl||0,ms}}}]).then(()=>{A.toast(`🎉 Qələbə! +${((+g.lvl||0)+1)*10} xal (rekord qırsan, daha çox)`);[2500,8000].forEach(t=>setTimeout(()=>A.rkRefresh&&A.rkRefresh(S.user),t))}).catch(()=>{g._sent=false})};
 
 
 /* ========== messages: reply, report as spam (admins review) ========== */
@@ -5728,6 +5736,30 @@ const fill=async el=>{const n=el.dataset.rkh;try{
  catch(e){el.innerHTML='<h4>Mövsüm tarixçəsi</h4><p class="mini">Yüklənmədi.</p>'}};
 new MutationObserver(()=>document.querySelectorAll('[data-rkh]:not([data-rkhd])').forEach(e=>{e.dataset.rkhd=1;fill(e)})).observe(document.body,{childList:true,subtree:true});
 A._ord=ord;
+})();
+</script>
+
+<style>
+.gtop{margin:10px 0 16px}.gtop h3{margin:0 0 4px}
+.gtop ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.gtop li{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--panel2,rgba(255,255,255,.05))}
+.gtop li.me{outline:1px solid var(--y,#f5c542)}
+.gtop li .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gtop li b.x{font-variant-numeric:tabular-nums}
+</style>
+<script>
+/* «Bu ayın ən yaxşı oyunçuları»: top 10 by this month's XP from logic games */
+(()=>{'use strict';const A=window.A,esc=A.esc,S=A.S;
+const SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co',SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
+const AY=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const month=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
+const icon=n=>((A.RANKS||[]).find(r=>r.n===n)||{b:'🥉'}).b;
+let cache=null;
+A.gTop=()=>`<div class="card gtop" data-gtop><h3>🏆 ${AY[+month().slice(5)-1]} ayının ən yaxşı oyunçuları</h3><p class="mini">Oyunu qazan: Asan +10, Orta +20, Çətin +30 xal. Öz ən sürətli vaxtını qırsan +20. Gündə ən çox 300 xal. Ayın sonunda ilk 3 yer «Ay çempionu» olur, ilk 10 yer +50 bonus alır.</p><ol><li class="mini" style="display:block">Yüklənir…</li></ol></div>`;
+const fill=async el=>{try{if(!cache||Date.now()-cache.t>30000){const r=await fetch(`${SB_URL}/rest/v1/profiles?select=student_name,season_xp,rank_name&season=eq.${month()}&season_xp=gt.0&order=season_xp.desc&limit=10`,{headers:{apikey:SB_KEY}});cache={t:Date.now(),v:r.ok?await r.json():[]}}
+  const v=cache.v,ol=el.querySelector('ol');ol.innerHTML=v.length?v.map((p,i)=>`<li class="${p.student_name===S.user?'me':''}"><span>${['🥇','🥈','🥉'][i]||i+1+'.'}</span><span class="n">${icon(p.rank_name)} ${esc(p.student_name)}</span><b class="x">${+p.season_xp} xal</b></li>`).join(''):'<li class="mini" style="display:block">Bu ay hələ heç kim xal qazanmayıb. Birinci sən ol! 🎯</li>'}
+ catch(e){el.querySelector('ol').innerHTML='<li class="mini" style="display:block">Yüklənmədi.</li>'}};
+new MutationObserver(()=>document.querySelectorAll('[data-gtop]:not([data-gtd])').forEach(e=>{e.dataset.gtd=1;fill(e)})).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
