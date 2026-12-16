@@ -1435,6 +1435,8 @@ A.SAMPLE_T=[
  sT('t15','Coğrafiya',[['Azərbaycanın ən uzun çayı hansıdır?',['Araz','Kür','Samur','Tərtər','Qanıx'],1],['Azərbaycanın ən yüksək zirvəsi hansıdır?',['Şahdağ','Tufandağ','Bazardüzü','Kəpəz','Murovdağ'],2],['Dünyanın ən böyük okeanı hansıdır?',['Atlantik okeanı','Hind okeanı','Şimal Buzlu okeanı','Sakit okean','Cənub okeanı'],3]])];
 A.tests.push(...A.SAMPLE_T.map(t=>JSON.parse(JSON.stringify(t))));
 A.SAMPLE_BASE=JSON.parse(JSON.stringify(A.tests.slice(0,4)));
+/* no made-up tests on the site: only the ones teachers place */
+A.tests=[];A.SAMPLE_T=[];A.SAMPLE_BASE=[];
 A.test=id=>A.tests.find(t=>t.id===id);
 /* sample accounts all start with the password 123456 (change it in Profil və şifrə) */
 A.pwKey=(role,n)=>(role==='muellim'&&A.ADMINS.includes(n)?'admin':role)+'|'+n;
@@ -1691,6 +1693,8 @@ function flushSoon(d){clearTimeout(tFl);tFl=setTimeout(flush,d==null?300:d)}
 async function flush(){if(!ready||flying)return;const rows=[];let size=0;
   for(const k of DBK)for(const [id,p] of pend[k]){const path=PATH(k,id);if(inflight.has(path))continue;
     let data;if(p.j==null)data={k,del:1,o:p.o||0};else if(p.j.length>60000&&canZ){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
+    /* results: the fields the server needs for XP, readable even when the row is compressed */
+    if(k==='results'&&p.j!=null){try{const x=JSON.parse(p.j);data.m={w:x.w,tid:x.tid,s:x.s,of:x.of,ok:x.ok||0}}catch(e){}}
     const sz=(data.j||data.z||'').length+200;if(rows.length&&size+sz>900000)break;rows.push({path,coll:'osai',data,_k:k,_id:id,_p:p});size+=sz;if(rows.length>=200)break}
   if(!rows.length){syncUI();return}
   flying=true;rows.forEach(r=>inflight.add(r.path));syncUI();
@@ -2327,7 +2331,7 @@ function grade(){const k=A.S.take;if(!k||k.done)return;k.done=true;clearInterval
       if(it.k==='open'&&!right)card.insertAdjacentHTML('beforeend',`<p class="mini">Düzgün cavab: <span class="mx">${it.a}</span></p>`);
       if(it.k==='match')it.l.forEach((_,j)=>{const s=F.querySelector(`[name="q${i}_${j}"]`);s.classList.add(s.value===String(j)?'ok':'bad')})}});
   A.$$('input,select,button',F).forEach(x=>x.disabled=true);
-  if(!k.preview){const r={id:'R'+Date.now().toString(36),ts:Date.now(),w:A.S.user||'Qonaq',n:t.n,tid:t.id,by:t.by,s:got,of:tot,d:A.today()};if(sh.length){r.sh=sh;r.pend=pend;if(pend)r.st='Yoxlanılır'}if(k.ans)r.ans=k.ans;A.results.unshift(r);A.save&&A.save()}
+  if(!k.preview){const r={id:'R'+Date.now().toString(36),ts:Date.now(),w:A.S.user||'Qonaq',n:t.n,tid:t.id,by:t.by,s:got,of:tot,ok,d:A.today()};if(sh.length){r.sh=sh;r.pend=pend;if(pend)r.st='Yoxlanılır'}if(k.ans)r.ans=k.ans;A.results.unshift(r);A.save&&A.save();const me=A.S.user;[5000,12000].forEach(ms=>setTimeout(()=>A.rkRefresh&&A.rkRefresh(me),ms))}
   const pc=tot?Math.round(got*100/tot):0;
   A.$('#tRes').innerHTML=`<div class="card" style="border-color:var(--acc)"><div class="row"><div><h3>Nəticə: ${got} / ${tot} bal${pend?' <span class="mini">(hələlik)</span>':''}</h3><p class="mini" style="margin:4px 0 0">${ok} / ${q-(t.items.filter(x=>x.k==='sol').length)} avtomatik sual düzgün · ${pc}%${t.show?' · düzgün cavablar aşağıda göstərilib':''}</p>${pend?`<p class="mini" style="margin:4px 0 0">Ətraflı həll suallarını (${pend} bal) müəllim yoxlayacaq. Yekun bal «Nəticələrim» bölməsində görünəcək.</p>`:''}</div>
     <div class="row">${k.preview?'<button class="btn" data-back-builder>Redaktəyə qayıt</button>':`<a class="btn y" href="#${A.S.role==='sagird'?'sagird':'home'}">${A.S.role==='sagird'?'Kabinetə qayıt':'Ana səhifə'}</a>`}</div></div></div>`;
@@ -2416,7 +2420,7 @@ let tsSubj='';
 /* the whole card opens the subject's own page: its teachers and its tests */
 function subjList(){$('#subjList').innerHTML=A.SUBJ.map((s,i)=>{const nt=A.teachers.filter(t=>A.tHas(t,s)).length,nx=A.tests.filter(t=>t.pub&&t.subj===s).length;
   return stag(`<div class="card hov subj" data-fp="${i}" role="link" tabindex="0" aria-label="${esc(s)}: müəllimlər və sınaqlar"><span class="sic" aria-hidden="true">${esc(A.SUBJ_IC[s]||'✦')}</span><h3>${esc(s)}</h3><p class="mini">${nt?nt+' müəllim':'Müəllim tezliklə'} · ${nx} sınaq</p><div class="row start"><button class="btn s ghost" data-subjt="${esc(s)}">Müəllimlər</button><button class="btn s ghost" data-subjx="${esc(s)}">Sınaqlar</button></div></div>`,i)}).join('')}
-const testCard=(t,i)=>stag(`<div class="card hov"><div class="row start" style="margin-bottom:10px">${t.p?tg('Ödənişli · '+A.money(t.p),'y'):tg('Pulsuz','g')}${tg(t.subj)}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq · ${esc(t.by)}</p><button class="btn ${t.p?'':'m'}" data-test="${t.id}">${t.p?'Ödə və başla':'Başla'}</button></div>`,i);
+const testCard=(t,i)=>stag(`<div class="card hov"><div class="row start" style="margin-bottom:10px">${t.p?tg('Ödənişli · '+A.money(t.p),'y'):tg('Pulsuz','g')}${tg(t.subj)}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq</p><p class="k" style="margin-top:-4px">Müəllim: <b>${esc(t.by||'—')}</b></p><button class="btn ${t.p?'':'m'}" data-test="${t.id}">${t.p?'Ödə və başla':'Başla'}</button></div>`,i);
 function testList(){const subs=A.SUBJ.filter(s=>A.tests.some(t=>t.pub&&t.subj===s)),ts=A.tests.filter(t=>t.pub&&(!tsSubj||t.subj===tsSubj));
   $('#testF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tsSubj?'on':''}" data-xsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
   $('#testList').innerHTML=ts.map(testCard).join('')||'<p class="empty">Bu fənn üzrə hələ sınaq yoxdur.</p>'}
@@ -2785,7 +2789,7 @@ const SF={
   ${live?`<div class="card" style="border-color:var(--red)"><div class="row"><div><p class="rec" style="margin:0 0 6px">Canlı dərs gedir</p><h3>${esc(live.g)} · ${esc(A.grp(live.g).subj)}</h3><p class="mini" style="margin:4px 0 0">Başlayıb: ${live.t} · ${esc(A.grp(live.g).t)}</p></div>${S.role==='sagird'||S.role==='admin'?`<button class="btn r" data-join="${esc(live.g)}">Dərsə qoşul</button>`:''}</div></div>`:''}
   <div class="stats"><div class="stat"><b>${st.att}%</b><span>davamiyyət</span></div><div class="stat"><b>${A.recs.filter(r=>gs.some(g=>g.id===r.g)).length}</b><span>dərs yazısı</span></div><div class="stat"><b>${gs.map(g=>g.id).join(', ')||'—'}</b><span>qrup</span></div><div class="stat"><b>${pr}</b><span>təsdiq gözləyən ödəniş</span></div></div>`},
  ders:()=>{const n=who(),rs=A.recs.filter(r=>A.myGroups(n).some(g=>g.id===r.g));return`<h2>Dərslərim və yazılar</h2><p class="mini">Bütün dərslərin yazısı burada qalır, gəlmədiyiniz dərslər də. 20 dəqiqədən çox gecikmə qayıb sayılır.</p><div class="card">${recList(rs,n)}</div>`},
- sinaq:()=>{const n=who();return`<h2>Sınaqlar</h2><div class="grid">${A.tests.filter(t=>t.pub).map(t=>{const ok=A.access(t,n),pe=A.pending(t,n);return`<div class="card hov"><div class="row start" style="margin-bottom:8px">${t.p?tg(A.money(t.p),'y'):tg('Pulsuz','g')}${t.p&&ok?tg('Açıqdır','g'):''}${pe?tg('Təsdiq gözləyir','y'):''}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq</p>${S.role==='admin'?`<button class="btn s m" data-test="${t.id}">Başla (admin)</button>`:S.role!=='sagird'?'':pe?`<button class="btn s" disabled>${t.by&&!A.ADMINS.includes(t.by)?'Müəllim':'Admin'} təsdiqləyəndə açılacaq</button>`:`<button class="btn s ${ok?'m':'y'}" data-test="${t.id}">${ok?'Başla':'Ödə və aç'}</button>`}</div>`}).join('')}</div>`},
+ sinaq:()=>{const n=who();return`<h2>Sınaqlar</h2><div class="grid">${A.tests.filter(t=>t.pub).map(t=>{const ok=A.access(t,n),pe=A.pending(t,n);return`<div class="card hov"><div class="row start" style="margin-bottom:8px">${t.p?tg(A.money(t.p),'y'):tg('Pulsuz','g')}${t.p&&ok?tg('Açıqdır','g'):''}${pe?tg('Təsdiq gözləyir','y'):''}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq · Müəllim: <b>${esc(t.by||'—')}</b></p>${S.role==='admin'?`<button class="btn s m" data-test="${t.id}">Başla (admin)</button>`:S.role!=='sagird'?'':pe?`<button class="btn s" disabled>${t.by&&!A.ADMINS.includes(t.by)?'Müəllim':'Admin'} təsdiqləyəndə açılacaq</button>`:`<button class="btn s ${ok?'m':'y'}" data-test="${t.id}">${ok?'Başla':'Ödə və aç'}</button>`}</div>`}).join('')}</div>`},
  mat:()=>{const gs=A.myGroups(who()).map(g=>g.id),ms=A.mats.filter(m=>m.open||m.g==='Hamı'||gs.includes(m.g));return`<h2>Materiallar</h2><div class="card">${tbl(['Fayl','Kimə','Tarix',''],ms.map(m=>`<tr><td><b>📄 ${esc(m.n)}</b></td><td>${esc(m.g)}</td><td>${m.d}</td><td>${A.safeUrl(m.url)?`<a class="btn s" href="${A.safeUrl(m.url)}" download="${esc(m.n)}" target="_blank" rel="noopener">Aç</a>`:'<button class="btn s" data-demo-mat>Aç</button>'}</td></tr>`))}</div>`},
  odenis:()=>{const n=who(),gs=A.myGroups(n);return`<h2>Ödənişlər</h2>
   <div class="card"><h3>Sorğularım</h3>${tbl(['Kod','Nə üçün','Vaxt','Məbləğ, ₼','Status'],A.reqs.filter(r=>r.s===n).map(r=>`<tr><td class="code">${r.id}</td><td>${esc(r.w)}</td><td class="nw">${esc(r.t)}</td><td class="n">${A.money(r.m)}</td><td>${stTag(r.st)}</td></tr>`))}</div>`},
@@ -4732,7 +4736,7 @@ function feed(){const v=me();if(!v)return'<p class="empty">Paylaşımları görm
 
 function profile(n){if(!n)return;const v=me(),self=v===n,ps=posts().filter(p=>p.by===n&&canSee(p,v)).sort((a,b)=>b.ts-a.ts);
   const t=teacher(n),o=t||student(n)||{},fr=v&&friends(v,n),hid=o.hideFol&&!self&&!isAdm(v);
-  A.dlg(`<div class="uprof"><div class="head">${ava(n,true)}<div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3><span class="mini">${esc(roleOf(n))}${subOf(n)?' · '+esc(subOf(n)):''}${fr?' · 🤝 dostsunuz':v&&follows(n,v)?' · sizi izləyir':''}</span>
+  A.dlg(`<div class="uprof"><div class="head${A.rkAv&&A.isStu(n)?' rkh':''}">${A.rkAv&&A.isStu(n)?A.rkAv(n):ava(n,true)}<div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3><span class="mini">${esc(roleOf(n))}${subOf(n)?' · '+esc(subOf(n)):''}${fr?' · 🤝 dostsunuz':v&&follows(n,v)?' · sizi izləyir':''}</span>${A.rkInfo&&A.isStu(n)?A.rkInfo(n)+(A.rkHist?A.rkHist(n):''):''}
     ${self?`<div class="row start" style="margin-top:8px"><label class="btn s">📷 Profil şəkli<input type="file" accept="image/*" data-uphoto hidden></label>${o.ph?'<button type="button" class="btn s ghost" data-uphotodel>Şəkli sil</button>':''}</div>`:''}</div></div>
    ${t&&(t.e||t.y)?`<p class="mini" style="margin:0">${esc([t.e,t.y].filter(Boolean).join(' · '))}</p>`:''}
    <div class="ust"><div data-ulist="followers" data-uof="${esc(n)}" role="button" tabindex="0"><b>${followersOf(n).length}</b><span>izləyici</span></div><div ${hid?'':`data-ulist="following" data-uof="${esc(n)}" role="button" tabindex="0"`}><b>${hid?'🔒':followingOf(n).length}</b><span>izləyir</span></div><div data-gotoposts role="button" tabindex="0"><b>${ps.length}</b><span>paylaşım</span></div></div>
@@ -5623,6 +5627,107 @@ document.addEventListener('input',e=>{if(e.target.id!=='sFind')return;const q=A.
   const hit=A.stus.filter(s=>s.u&&s.u.includes(q)&&s.n!==S.user&&!r.textContent.includes(s.n));if(!hit.length)return;if(r.querySelector('.empty'))r.innerHTML='';
   r.insertAdjacentHTML('beforeend',hit.slice(0,10).map(s=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap"><span>${esc(s.n)}<br><span class="mini">@${esc(s.u)} · Şagird</span></span></span>${A.folBtn?A.folBtn(s.n,true):''}</li>`).join(''))},0)});
 const sf=document.getElementById('sFind');
+})();
+</script>
+
+<style>
+/* rank ring: photo in a circle, a ring in the rank's colour turning around it, the badge blinking at the bottom right */
+.rk-av{--rc:#BA7517;--sz:96px;position:relative;width:var(--sz);height:var(--sz);flex:none;border-radius:50%;margin:4px auto}
+.rk-av::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,var(--rc),color-mix(in srgb,var(--rc) 15%,transparent) 35%,var(--rc) 55%,color-mix(in srgb,var(--rc) 15%,transparent) 85%,var(--rc));
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));animation:rkspin 3.2s linear infinite}
+.rk-av::after{content:"";position:absolute;inset:-9px;border-radius:50%;box-shadow:0 0 18px color-mix(in srgb,var(--rc) 45%,transparent);pointer-events:none}
+.rk-ph{position:absolute;inset:3px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#f6a65a,#f0845c);color:#14161e;font:700 calc(var(--sz)*.3)/1 system-ui,sans-serif}
+.rk-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.rk-bd{position:absolute;right:-2px;bottom:-2px;width:calc(var(--sz)*.34);height:calc(var(--sz)*.34);min-width:26px;min-height:26px;border-radius:50%;display:grid;place-items:center;background:var(--rc);border:3px solid var(--bg,#0f1412);font-size:calc(var(--sz)*.17);line-height:1;animation:rkblink 1.6s ease-in-out infinite;z-index:1}
+.rk-info{display:grid;gap:4px;justify-items:center;text-align:center;margin-top:6px;width:100%;max-width:340px}
+.rk-rn{font-weight:700;color:var(--rc);letter-spacing:.02em}
+.rk-xp{font-size:15px}.rk-xp b{font-size:20px;font-variant-numeric:tabular-nums}
+.rk-bar{width:100%;height:9px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.rk-bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--rc);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.rk-left{font-size:12.5px;opacity:.8}
+.rk-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.ighead.rkh{flex-wrap:wrap;justify-content:center}
+.ighead.rkh>.rk-wrap{flex:1 1 220px}
+.uprof .head.rkh{flex-direction:column;align-items:center;text-align:center}
+@keyframes rkspin{to{transform:rotate(360deg)}}
+@keyframes rkblink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(.88)}}
+@media (max-width:560px){.rk-av{--sz:84px}.ighead.rkh .ust{width:100%}}
+@media (prefers-reduced-motion:reduce){.rk-av::before,.rk-bd{animation:none}.rk-bar i{transition:none}}
+</style>
+<script>
+(()=>{'use strict';const A=window.A,esc=A.esc;
+const SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co',SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
+/* ranks by total XP; the rank shown is the highest ever reached, it never goes down */
+A.RANKS=[{n:'Bürünc',min:0,c:'#BA7517',b:'🥉',to:'Bürüncə'},{n:'Gümüş',min:200,c:'#878787',b:'🥈',to:'Gümüşə'},{n:'Qızıl',min:500,c:'#EF9F27',b:'🥇',to:'Qızıla'},{n:'Almaz',min:1000,c:'#378ADD',b:'💎',to:'Almaza'},{n:'Usta',min:2000,c:'#7F77DD',b:'👑',to:'Ustaya'}];
+const byXp=x=>{let r=A.RANKS[0];for(const k of A.RANKS)if(x>=k.min)r=k;return r};
+const lv=n=>Math.max(0,A.RANKS.findIndex(r=>r.n===n));
+A.isStu=n=>!!n&&A.stus.some(s=>s.n===n);
+const cache={},wait={};
+const month=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
+const get=n=>{const c=cache[n];if(c&&Date.now()-c.t<60000)return Promise.resolve(c.v);if(wait[n])return wait[n];
+  wait[n]=fetch(`${SB_URL}/rest/v1/profiles?select=id,total_xp,season_xp,season,rank_name,champion_count&student_name=eq.${encodeURIComponent(n)}`,{headers:{apikey:SB_KEY}})
+   .then(r=>r.ok?r.json():[]).catch(()=>[]).then(a=>{const p=a&&a[0]||{};const v={id:p.id||null,xp:+p.total_xp||0,sxp:p.season===month()?(+p.season_xp||0):0,rank:p.rank_name||'Bürünc',champ:+p.champion_count||0};cache[n]={t:Date.now(),v};delete wait[n];return v});return wait[n]};
+const state=v=>{const best=A.RANKS[Math.max(lv(v.rank),A.RANKS.indexOf(byXp(v.xp)))],nx=A.RANKS.find(r=>r.min>v.xp);
+  const cur=byXp(v.xp),pct=nx?Math.round((v.xp-cur.min)/(nx.min-cur.min)*100):100;
+  return{best,nx,pct,left:nx?`${nx.to} ${nx.min-v.xp} xal qalıb`:'Ən yüksək rütbə: Usta'}};
+A.rkAv=n=>{const ph=A.safeUrl&&A.phOf?A.safeUrl(A.phOf(n)):'';const s=state(cache[n]?cache[n].v:{xp:0,rank:'Bürünc'});
+  return`<div class="rk-av" data-rk="${esc(n)}" style="--rc:${s.best.c}"><div class="rk-ph">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</div><span class="rk-bd" title="${s.best.n}" aria-label="Rütbə: ${s.best.n}">${s.best.b}</span></div>`};
+A.rkInfo=(n,withName)=>`<div class="rk-info" data-rki="${esc(n)}" style="--rc:#BA7517">${withName?`<b>${esc(n)}</b>`:''}<span class="rk-rn">…</span><span class="rk-xp"><b data-cnt>0</b> xal</span><div class="rk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div><span class="rk-left"></span><span class="rk-ch" hidden></span></div>`;
+const count=(el,to)=>{const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=to;return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}const t0=performance.now(),d=1200;
+  const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+const paint=n=>{const v=cache[n]&&cache[n].v;if(!v)return;const s=state(v);
+  document.querySelectorAll('[data-rk]').forEach(e=>{if(e.dataset.rk!==n)return;e.style.setProperty('--rc',s.best.c);const b=e.querySelector('.rk-bd');if(b){b.textContent=s.best.b;b.title=s.best.n;b.setAttribute('aria-label','Rütbə: '+s.best.n)}});
+  document.querySelectorAll('[data-rki]').forEach(e=>{if(e.dataset.rki!==n)return;e.style.setProperty('--rc',s.best.c);e.querySelector('.rk-rn').textContent=s.best.n;
+    count(e.querySelector('[data-cnt]'),v.xp);const bar=e.querySelector('.rk-bar');bar.setAttribute('aria-valuenow',s.pct);requestAnimationFrame(()=>{bar.firstElementChild.style.width=s.pct+'%'});e.querySelector('.rk-left').textContent=s.left;const ch=e.querySelector('.rk-ch');if(ch){ch.hidden=!v.champ;ch.textContent=v.champ?`🏆 Ay çempionu${v.champ>1?' ×'+v.champ:''}`:''}})};
+const scan=()=>{const ns=new Set();document.querySelectorAll('[data-rki]:not([data-rkd]),[data-rk]:not([data-rkd])').forEach(e=>{e.dataset.rkd=1;ns.add(e.dataset.rki||e.dataset.rk)});ns.forEach(n=>get(n).then(()=>paint(n)))};
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;scan()})}).observe(document.body,{childList:true,subtree:true});
+/* after a test, show the new XP soon (the server needs a moment) */
+A.rkRefresh=n=>{delete cache[n];document.querySelectorAll('[data-rkd]').forEach(e=>{if((e.dataset.rk||e.dataset.rki)===n)delete e.dataset.rkd});scan()};
+/* the profile head in «Paylaşımlar» */
+const ih=A.igHead;A.igHead=n=>{const h=ih(n);if(!A.isStu(n))return h;
+  return h.replace('<div class="card ighead">','<div class="card ighead rkh">').replace(/<span class="pava lg">[\s\S]*?<\/span><div style="min-width:0">/,`<div class="rk-wrap">${A.rkAv(n)}<div style="min-width:0">`)
+    .replace(/(<span class="mini">Şagird<\/span>)/,`$1${A.rkInfo(n)}`).replace('<div class="ust">','</div><div class="ust">')};
+})();
+</script>
+
+<style>
+.rk-ch{display:inline-block;margin-top:2px;padding:3px 10px;border-radius:999px;background:rgba(239,159,39,.16);color:#EF9F27;font-size:12.5px;font-weight:700}
+.rk-hist{width:100%;margin-top:10px;text-align:left}
+.rk-hist h4{margin:0 0 8px;font-size:15px}
+.rk-hist ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rk-hist li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--panel2,rgba(255,255,255,.05))}
+.rk-hist li .m{display:flex;align-items:center;gap:8px;min-width:0}.rk-hist li .m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-hist li .ic{font-size:18px;line-height:1}
+.rk-hist li .x{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk-hist li .pl{font-size:12.5px;white-space:nowrap;opacity:.85}
+.rk-hist li.now{outline:1px dashed rgba(255,255,255,.18)}
+.rk-hist .mini{opacity:.75}
+@media (max-width:420px){.rk-hist li{grid-template-columns:1fr auto;}.rk-hist li .pl{grid-column:1/-1}}
+</style>
+<script>
+/* «Mövsüm tarixçəsi»: every month with its rank icon, XP and place */
+(()=>{'use strict';const A=window.A,esc=A.esc;
+const SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co',SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
+const AY=['Yanvar','Fevral','Mart','Aprel','May','İyun','İyul','Avqust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const mName=s=>{const[y,m]=String(s).split('-');return(AY[+m-1]||s)+' '+y};
+const icon=n=>(A.RANKS.find(r=>r.n===n)||A.RANKS[0]).b;
+/* Azerbaijani ordinal suffix: 1-ci, 3-cü, 6-cı, 9-cu, 10-cu, 40-cı, 100-cü */
+const ord=n=>{const t={1:'ci',2:'ci',3:'cü',4:'cü',5:'ci',6:'cı',7:'ci',8:'ci',9:'cu',10:'cu',20:'ci',30:'cu',40:'cı',50:'ci',60:'cı',70:'ci',80:'ci',90:'cı',100:'cü',1000:'ci'};
+  let k=n%10?n%10:n%100?n%100:n%1000?100:1000;return n+'-'+(t[k]||'ci')};
+const month=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Baku',year:'numeric',month:'2-digit'}).format(new Date()).slice(0,7);
+A.rkHist=n=>`<div class="rk-hist" data-rkh="${esc(n)}"><h4>Mövsüm tarixçəsi</h4><p class="mini">Yüklənir…</p></div>`;
+const fill=async el=>{const n=el.dataset.rkh;try{
+  const pr=await fetch(`${SB_URL}/rest/v1/profiles?select=id,season,season_xp,rank_name&student_name=eq.${encodeURIComponent(n)}`,{headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():[]);
+  const p=pr&&pr[0];let hs=[];
+  if(p&&p.id)hs=await fetch(`${SB_URL}/rest/v1/season_history?select=season,season_xp,place,rank_name,champion&user_id=eq.${p.id}&order=season.desc`,{headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():[]);
+  const rows=[];const cur=month();
+  if(p&&p.season===cur&&+p.season_xp>0)rows.push(`<li class="now"><span class="m"><span class="ic">${icon(p.rank_name)}</span><b>${mName(cur)}</b></span><span class="x"><b>${+p.season_xp}</b> xal</span><span class="pl">davam edir</span></li>`);
+  for(const h of hs){if(h.season===cur)continue;rows.push(`<li><span class="m"><span class="ic">${icon(h.rank_name)}</span><b>${mName(h.season)}</b>${h.champion?' <span title="Ay çempionu">🏆</span>':''}</span><span class="x"><b>${+h.season_xp||0}</b> xal</span><span class="pl">${h.place?ord(+h.place)+' yer':'hesablanır'}</span></li>`)}
+  el.innerHTML=`<h4>Mövsüm tarixçəsi</h4>${rows.length?`<ul>${rows.join('')}</ul>`:'<p class="mini">Hələ mövsüm yoxdur. Test həll etdikcə burada hər ayın nəticəsi görünəcək.</p>'}`}
+ catch(e){el.innerHTML='<h4>Mövsüm tarixçəsi</h4><p class="mini">Yüklənmədi.</p>'}};
+new MutationObserver(()=>document.querySelectorAll('[data-rkh]:not([data-rkhd])').forEach(e=>{e.dataset.rkhd=1;fill(e)})).observe(document.body,{childList:true,subtree:true});
+A._ord=ord;
 })();
 </script>
 
