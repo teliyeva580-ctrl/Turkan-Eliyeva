@@ -2319,7 +2319,7 @@ function grade(){const k=A.S.take;if(!k||k.done)return;k.done=true;clearInterval
   t.items.forEach((it,i)=>{if(it.k==='psg')return;q++;tot+=+it.pts||0;const card=F.querySelector(`[data-q="${i}"]`);let right=false;
     const S1=(A.sheets||{})[i];if(S1)S1.lock();
     if(it.k==='sol'){pend+=+it.pts||0;const d=S1&&!S1.empty()?S1.data():{html:'',img:null};sh.push({q,i,qh:it.q,pts:+it.pts||0,ma:it.a||'',html:d.html,img:d.img});
-      card.insertAdjacentHTML('beforeend',`<p class="mini">${A.tg('Müəllim yoxlayacaq','y')} Həlliniz müəllimə göndərildi.</p>`);return}
+      card.insertAdjacentHTML('beforeend',k.preview?`<p class="mini">${A.tg('Önizləmə','y')} Bu, yoxlama rejimidir: həll heç kimə göndərilmədi. Şagird sınağı əsl rejimdə yazanda həll «Həlləri yoxla» bölməsinə düşəcək.</p>`:`<p class="mini">${A.tg('Müəllim yoxlayacaq','y')} Həlliniz müəllimə göndərildi.</p>`);return}
     if(it.k==='open'&&S1&&!S1.empty()){const d=S1.data();sh.push({q,i,qh:it.q,pts:+it.pts||0,auto:true,html:d.html,img:d.img})}
     if(it.k==='one'){const v=F.querySelector(`[name=q${i}]:checked`);right=!!v&&+v.value===it.c}
     if(it.k==='multi'){const v=[...F.querySelectorAll(`[name=q${i}]:checked`)].map(x=>+x.value).sort().join();right=v===[...it.c].sort().join()}
