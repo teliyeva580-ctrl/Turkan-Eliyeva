@@ -2954,15 +2954,16 @@ const DEMO_CHAT=[{w:'Murad Kərimov',x:'Müəllim, D mənfi olsa nə olur?',t:'1
 R.izle=()=>{const r=A.recs.find(x=>x.id===S.rec);if(!r){$('#izMain').innerHTML='<p class="empty">Yazı tapılmadı.</p>';return}
   if(!r.ops){r.ops=A.demoOps(r.t);r.dur=30000;r.notes=DEMO_NOTES;r.chat=DEMO_CHAT}
   const fmt=ms=>{const s=Math.round(ms/1000);return((s/60)|0)+':'+A.p2(s%60)};
+  const hasV=!!(r.vids&&r.vids.length);
   $('#izMain').innerHTML=`<a class="btn s ghost" href="#${S.role==='sagird'||S.viewStu?'sagird':cabOf(S.role)}">← Geri</a>
    <div class="izgrid" style="margin-top:16px"><div><h1 class="sm">${esc(r.t)}</h1><p class="mini" style="margin:6px 0 14px">${esc(r.g)} · ${esc(r.d)}, ${esc(r.wd)} · ${r.m} dəqiqəlik dərs</p>
-    ${A.vidHTML?A.vidHTML(r):''}<div class="pboard"><canvas id="pc" aria-label="Dərsin lövhəsi"></canvas></div>
+    ${A.vidHTML?A.vidHTML(r):''}${hasV?'':`${r.vp?'<details class="card"><summary>Video hazır olana qədər: lövhənin səssiz yazısı</summary>':''}<div class="pboard"><canvas id="pc" aria-label="Dərsin lövhəsi"></canvas></div>
     <div class="pctl"><button class="pplay" id="pPlay" aria-label="Oynat">▶</button><input type="range" id="pSeek" min="0" max="${r.dur}" step="100" value="0" aria-label="Yazının yeri"><span id="pTime" class="nw">0:00 / ${fmt(r.dur)}</span>
      <select id="pSpd" aria-label="Sürət"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><span class="tag" id="pPg">Səhifə 1</span></div>
-    <p class="note">${(r.vids&&r.vids.length)?'Yuxarıda dərsin tam videosudur: kamera, səs, ekran, PDF və quiz. Bu isə lövhənin ayrıca yazısıdır: sürətini dəyişib istədiyiniz yerə keçə bilərsiniz.':'Bu, lövhənin yazısıdır: dərsdə lövhədə edilənlər, qeydlər və çat. Müəllim dərsi «🎥 Videonu yaz» ilə yazanda tam video da burada görünür.'}</p></div>
+    <p class="note">Bu, lövhənin yazısıdır: dərsdə lövhədə edilənlər, qeydlər və çat.</p>${r.vp?'</details>':''}`}</div>
    <div style="display:grid;gap:16px"><div class="card"><h3>Dərsin qeydləri</h3><ul class="notes" style="margin-top:10px">${(r.notes||[]).map(n=>`<li class="${n.imp?'imp':''}"><time>${n.t}${n.imp?' · ★ vacib':''}</time>${esc(n.x)}</li>`).join('')||'<li class="mini">Qeyd yoxdur.</li>'}</ul></div>
     ${A.qzHTML?A.qzHTML(r):''}<div class="card"><h3>Çat</h3><ul class="chat" style="margin-top:10px">${(r.chat||[]).map(m=>`<li class="${m.tch?'tch':''}"><b>${esc(m.w)}<time>${m.t}</time></b>${esc(m.x)}</li>`).join('')}</ul></div></div></div>`;
-  const sk=$('#pSeek');A._pl&&A._pl.stop();
+  A._pl&&A._pl.stop();A._pl=null;if(hasV)return;const sk=$('#pSeek');
   A._pl=A.player($('#pc'),r.ops,r.dur,(T,on,pg,n)=>{if(!$('#pTime'))return;sk.value=T;$('#pTime').textContent=fmt(T)+' / '+fmt(r.dur);$('#pPlay').textContent=on?'❚❚':'▶';$('#pPlay').setAttribute('aria-label',on?'Dayandır':'Oynat');$('#pPg').textContent=`Səhifə ${pg} / ${n}`});
   $('#pPlay').onclick=()=>A._pl.toggle();sk.oninput=()=>A._pl.seek(+sk.value);$('#pSpd').onchange=e=>A._pl.speed(+e.target.value);
   new ResizeObserver(()=>A._pl.draw()).observe($('.pboard'));setTimeout(()=>A._pl.draw(),30)};
@@ -5549,7 +5550,7 @@ async function startPhone(auto){const gid=P.RM&&P.RM.g;if(!gid||active())return;
   const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let rec;try{rec=new MediaRecorder(ms,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:700000,audioBitsPerSecond:64000})}catch(e){clearInterval(loop);cv.remove();vs.getTracks().forEach(t=>t.stop());mic&&mic.getTracks().forEach(t=>t.stop());A.toast('Video yazısı başlamadı: '+(e.message||e));return}
   Object.assign(V,{gid,mode:'board',ds:vs,mic,ac:null,rec,loop,cv,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size){V.chunks.push(e.data);BK.add(e.data)}};
   rec.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];clearInterval(V.loop);V.cv&&V.cv.remove();V.loop=V.cv=null;
     [V.ds,V.mic].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));V.ds=V.mic=null;V.rec=null;ui();if(V.ending)finish()};
   rec.start(4000);ui();A.toast(mic?(auto?'🎙 Dərs avtomatik yazılır: lövhə, PDF, quiz, alətlər və səsiniz':'🎥 Lövhə və səsiniz yazılır'):'🎥 Lövhə yazılır (mikrofona icazə verilmədi, səs yoxdur)')}
@@ -5566,7 +5567,7 @@ async function start(){const gid=P.RM&&P.RM.g;if(!gid)return;
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let rec;try{rec=new MediaRecorder(ms,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:1200000,audioBitsPerSecond:64000})}catch(e){ds.getTracks().forEach(t=>t.stop());mic&&mic.getTracks().forEach(t=>t.stop());A.toast('Video yazısı başlamadı: '+(e.message||e));return}
   Object.assign(V,{gid,mode:'tab',ds,mic,ac,rec,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
+  rec.ondataavailable=e=>{if(e.data&&e.data.size){V.chunks.push(e.data);BK.add(e.data)}};
   rec.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];
     [V.ds,V.mic].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));try{V.ac&&V.ac.close()}catch(e){}V.ds=V.mic=V.ac=null;V.rec=null;ui();if(V.ending)finish()};
   ds.getVideoTracks()[0].addEventListener('ended',()=>{if(active()){V.rec.stop();if(!V.ending&&!V.stopping)A.toast('Ekran paylaşımı dayandı, video yazısı da dayandı. «🎥 Videonu yaz» ilə yenidən başlada bilərsiniz')}});
@@ -5588,13 +5589,44 @@ const hide=()=>{if(panel)panel.hidden=true};
 let uploading=false;
 addEventListener('beforeunload',e=>{if(uploading||active()){e.preventDefault();e.returnValue=''}});
 
-async function finish(){const gid=V.gid,parts=V.parts.splice(0),t0=V.t0;Object.assign(V,{gid:null,ending:false,t0:0});if(!parts.length)return;
-  const r=A.recs.find(x=>x.g===gid&&+String(x.id).slice(1)>=t0-60000);
-  if(!r){const url=URL.createObjectURL(new Blob(parts,{type:parts[0].type}));
-    show(`<b>🎥 Dərs yazısız bitdi</b><span class="mini">Dərs yadda saxlanmadığı üçün video saytda saxlanmadı. İstəsəniz kompüterə yükləyin.</span><div class="row"><a class="btn s y" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a><button type="button" class="btn s ghost" data-vupx>Bağla</button></div>`);return}
-  upload(r.id,gid,parts,0)}
+/* ---- safety copy: every 4-second piece of the video is also kept in this browser's own storage,
+   so if the page closes or the phone shuts it, the next visit offers to upload what was recorded ---- */
+const BK=(()=>{let dbp=null,seq=0;
+  const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('osa-video',1);r.onupgradeneeded=()=>{r.result.createObjectStore('m');r.result.createObjectStore('c')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+  const tx=async(st,mode,fn)=>{try{const d=await db();return await new Promise(res=>{const t=d.transaction(st,mode);let out;const r=fn(t);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>res(undefined)})}catch(e){return undefined}};
+  const sidOf=()=>V.gid&&V.t0?V.gid+'|'+V.t0:'';
+  return{
+    add(blob){const sid=sidOf();if(!sid)return;const pi=V.parts.length,k=sid+'#'+String(pi).padStart(3,'0')+'#'+String(++seq).padStart(7,'0');
+      tx(['m','c'],'readwrite',t=>{t.objectStore('c').put(blob,k);t.objectStore('m').put({sid,gid:V.gid,t0:V.t0,user:S.user,mime:(V.mime||'video/webm').split(';')[0],at:Date.now(),done:[]},sid)})},
+    async meta(sid){return tx('m','readonly',t=>t.objectStore('m').get(sid))},
+    async metas(){return(await tx('m','readonly',t=>t.objectStore('m').getAll()))||[]},
+    async done(sid,i){const m=await this.meta(sid);if(!m)return;m.done=[...new Set([...(m.done||[]),i])];await tx('m','readwrite',t=>t.objectStore('m').put(m,sid))},
+    async parts(sid,mime){const keys=(await tx('c','readonly',t=>t.objectStore('c').getAllKeys(IDBKeyRange.bound(sid+'#',sid+'#\uffff'))))||[];const by={};
+      for(const k of keys){const pi=+k.split('#')[1];const b=await tx('c','readonly',t=>t.objectStore('c').get(k));if(b)(by[pi]=by[pi]||[]).push(b)}
+      return Object.keys(by).map(Number).sort((a,b)=>a-b).map(pi=>({pi,blob:new Blob(by[pi],{type:mime})}))},
+    async clear(sid){if(!sid)return;await tx(['m','c'],'readwrite',t=>{t.objectStore('m').delete(sid);t.objectStore('c').delete(IDBKeyRange.bound(sid+'#',sid+'#\uffff'))})}}})();
+A.vbk=BK;
+/* on the next visit: a recording that never reached the site is offered for upload */
+let bkAsked=false;
+async function bkCheck(){if(bkAsked||!S.user||!['muellim','admin'].includes(S.role)||active()||uploading||V.gid)return;bkAsked=true;
+  const ms=(await BK.metas()).filter(m=>m.user===S.user&&Date.now()-m.at>20000).sort((a,b)=>a.t0-b.t0);if(!ms.length){bkAsked=false;return}
+  const m=ms[0],ps=(await BK.parts(m.sid,m.mime)).filter(x=>!(m.done||[]).includes(x.pi));if(!ps.length){BK.clear(m.sid);bkAsked=false;return}
+  const mb=ps.reduce((a,x)=>a+x.blob.size,0)/1048576,d=new Date(m.t0),mins=Math.max(1,Math.round((m.at-m.t0)/60000));
+  show(`<b>🎥 Yarımçıq dərs videosu tapıldı</b><span class="mini">${esc(m.gid)} · ${A.p2(d.getDate())}.${A.p2(d.getMonth()+1)}, ${A.hm(d)} · təxminən ${mins} dəq · ${mb<1?'<1':mb.toFixed(0)} MB. Səhifə bağlandığı üçün saytda saxlanmamışdı.</span><div class="row"><button type="button" class="btn s y" data-bkup>⬆ Sayta yüklə</button><button type="button" class="btn s ghost" data-bkdl>⬇ Kompüterə yüklə</button><button type="button" class="btn s ghost" data-bkdel>Sil</button></div>`);
+  panel.querySelector('[data-bkdl]').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ps.map(x=>x.blob),{type:m.mime}));a.download='ders-'+m.gid+'.'+(m.mime.includes('mp4')?'mp4':'webm');document.body.appendChild(a);a.click();a.remove()};
+  panel.querySelector('[data-bkdel]').onclick=()=>{if(!confirm('Bu video həmişəlik silinsin?'))return;BK.clear(m.sid);hide();bkAsked=false;setTimeout(bkCheck,500)};
+  panel.querySelector('[data-bkup]').onclick=()=>{let r=A.recs.find(x=>x.g===m.gid&&+String(x.id).slice(1)>=m.t0-60000);
+    if(!r){const dd=new Date(m.t0);r={id:'r'+m.t0,g:m.gid,d:A.p2(dd.getDate())+'.'+A.p2(dd.getMonth()+1),wd:A.WD[dd.getDay()],t:'Dərs ('+A.hm(dd)+')',m:mins,aj:A.hm(dd),ops:[],dur:Math.max(3000,m.at-m.t0),notes:[],chat:[],qz:[],vp:1,live:1,jn:{}};A.recs.unshift(r)}
+    else r.vp=1;A.save();upload(r.id,m.gid,ps.map(x=>x.blob),0,m.sid,ps.map(x=>x.pi))}}
+setInterval(bkCheck,4000);
 
-async function upload(rid,gid,parts,from){uploading=true;const total=parts.reduce((s,b)=>s+b.size,0);let done=parts.slice(0,from).reduce((s,b)=>s+b.size,0);
+async function finish(){const gid=V.gid,parts=V.parts.splice(0),t0=V.t0,sid=gid&&t0?gid+'|'+t0:'';Object.assign(V,{gid:null,ending:false,t0:0});if(!parts.length)return;
+  const r=A.recs.find(x=>x.g===gid&&+String(x.id).slice(1)>=t0-60000);
+  if(!r){sid&&BK.clear(sid);const url=URL.createObjectURL(new Blob(parts,{type:parts[0].type}));
+    show(`<b>🎥 Dərs yazısız bitdi</b><span class="mini">Dərs yadda saxlanmadığı üçün video saytda saxlanmadı. İstəsəniz kompüterə yükləyin.</span><div class="row"><a class="btn s y" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a><button type="button" class="btn s ghost" data-vupx>Bağla</button></div>`);return}
+  upload(r.id,gid,parts,0,sid)}
+
+async function upload(rid,gid,parts,from,sid,pis){uploading=true;pis=pis||parts.map((_,i)=>i);const total=parts.reduce((s,b)=>s+b.size,0);let done=parts.slice(0,from).reduce((s,b)=>s+b.size,0);
   const rec=()=>A.recs.find(x=>x.id===rid);
   const draw=(f)=>show(`<b>🎥 Dərs videosu yüklənir: ${Math.round(f*100)}%</b><div class="vpb"><i style="width:${Math.round(f*100)}%"></i></div><span class="mini">${(total/1048576).toFixed(0)} MB · Yüklənmə bitənə qədər bu səhifəni bağlamayın.</span>`);
   draw(done/total);
@@ -5602,11 +5634,11 @@ async function upload(rid,gid,parts,from){uploading=true;const total=parts.reduc
     try{const title=`${r0?r0.t:'Dərs'} · ${gid} · ${r0?r0.d:A.today()}${parts.length>1?' · hissə '+(i+1):''}`;
       const c=await window.SB.fn('bunny-video',{action:'create',group:gid,name:S.user,title});
       await tus(b,c,title,f=>draw((done+f*b.size)/total));done+=b.size;
-      const r=rec();if(r){r.vids=(r.vids||[]).concat({lib:String(c.libraryId),id:c.videoId});if(i===parts.length-1)delete r.vp;A.save()}}
+      const r=rec();if(r){r.vids=(r.vids||[]).concat({lib:String(c.libraryId),id:c.videoId});if(i===parts.length-1)delete r.vp;A.save()}sid&&BK.done(sid,pis[i])}
     catch(e){uploading=false;const url=URL.createObjectURL(new Blob(parts.slice(i),{type:b.type}));
       show(`<b>⚠️ Video yüklənmədi</b><span class="mini">${esc(e.message||String(e))}</span><div class="row"><button type="button" class="btn s y" data-vupre>↻ Yenidən cəhd et</button><a class="btn s ghost" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a></div>`);
-      panel.querySelector('[data-vupre]').onclick=()=>upload(rid,gid,parts,i);return}}
-  uploading=false;show('<b>✅ Dərs videosu yükləndi</b><span class="mini">Video bir neçə dəqiqəyə hazır olacaq və qrupun şagirdləri onu «Dərs yazıları» bölməsində izləyəcək.</span>');setTimeout(hide,9000)}
+      panel.querySelector('[data-vupre]').onclick=()=>upload(rid,gid,parts,i,sid,pis);return}}
+  uploading=false;sid&&BK.clear(sid);bkAsked=false;show('<b>✅ Dərs videosu yükləndi</b><span class="mini">Video bir neçə dəqiqəyə hazır olacaq və qrupun şagirdləri onu «Dərs yazıları» bölməsində izləyəcək.</span>');setTimeout(hide,9000)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-vupx]'))hide()});
 
 /* resumable upload straight to Bunny (tus protocol) */
