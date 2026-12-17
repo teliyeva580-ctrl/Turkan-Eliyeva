@@ -182,7 +182,7 @@ footer .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .side em:empty{display:none}
 .main{padding:clamp(18px,3vw,40px);display:grid;gap:22px;align-content:start}
 .tab{display:none;gap:22px;align-content:start}
-.tab.on{display:grid;animation:viewIn .4s ease both}
+.tab.on{display:grid;animation:viewIn .4s ease both}.tab.on.still{animation:none}
 .two{display:grid;gap:22px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -2641,10 +2641,15 @@ function testFlow(id){const t=A.test(id);if(!t)return;if(A.closedFor(t)){A.toast
 /* ---------- cabinets: side tabs, one section at a time ---------- */
 /* on phones the side tabs fold into one «Bölmələr» button that opens all sections as a grid */
 function cab(v,side,main,tabs,fns,top=''){const cur=S.tab[v]&&tabs.some(t=>t[0]===S.tab[v])?S.tab[v]:tabs[0][0];S.tab[v]=cur;
-  const badge=t=>t[2]?t[2]()||'':'',tot=tabs.reduce((s,t)=>s+(+badge(t)||0),0),curT=tabs.find(t=>t[0]===cur);
-  const sd=$(side);sd.classList.remove('open');
-  sd.innerHTML=`<button type="button" class="sidet" data-sidet aria-expanded="false"><span class="hb" aria-hidden="true"><i></i><i></i><i></i></span><span>Bölmə: <b>${curT[1]}</b></span>${tot?`<em>${tot}</em>`:''}</button><div class="sidel">`+tabs.map(t=>`<button data-tab="${t[0]}" data-v="${v}" class="${t[0]===cur?'on':''}" ${t[0]===cur?'aria-current="page"':''}>${t[1]}<em>${badge(t)}</em></button>`).join('')+'</div>';
-  $(main).innerHTML=top+`<div class="tab on">${fns[cur]()}</div>`;const b=$(side+' .sidel .on');b&&!matchMedia('(max-width:820px)').matches&&b.scrollIntoView({block:'nearest',inline:'nearest'})}
+  /* a number on a section goes away once that section has been opened; it comes back only when something new arrives */
+  let seen={};const SK='osa_seen:'+(S.user||'');try{seen=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){}
+  const raw=t=>t[2]?t[2]()||'':'',badge=t=>{const r=raw(t),n=+r,k=v+':'+t[0];if(!(n>0))return r;if(t[0]===cur||(seen[k]||0)>n)seen[k]=n;const d=n-(seen[k]||0);return d>0?d:''};
+  const tot=tabs.reduce((s,t)=>s+(+badge(t)||0),0),curT=tabs.find(t=>t[0]===cur);try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}
+  const sd=$(side),wasOpen=sd.classList.contains('open'),same=cab.last&&cab.last[v]===cur;cab.last=cab.last||{};cab.last[v]=cur;
+  const sh=`<button type="button" class="sidet" data-sidet aria-expanded="false"><span class="hb" aria-hidden="true"><i></i><i></i><i></i></span><span>Bölmə: <b>${curT[1]}</b></span>${tot?`<em>${tot}</em>`:''}</button><div class="sidel">`+tabs.map(t=>`<button data-tab="${t[0]}" data-v="${v}" class="${t[0]===cur?'on':''}" ${t[0]===cur?'aria-current="page"':''}>${t[1]}<em>${badge(t)}</em></button>`).join('')+'</div>';
+  /* the menu is only rebuilt when it really changed, and a page that is only refreshed does not fade in again (no flicker) */
+  if(!same||sd.dataset.h!==sh){sd.innerHTML=sh;sd.dataset.h=sh;sd.classList.remove('open')}else if(wasOpen)sd.classList.add('open');
+  $(main).innerHTML=top+`<div class="tab on${same?' still':''}">${fns[cur]()}</div>`;const b=$(side+' .sidel .on');b&&!matchMedia('(max-width:820px)').matches&&b.scrollIntoView({block:'nearest',inline:'nearest'})}
 const pend=()=>A.reqs.filter(r=>r.st==='Gözləyir').length;
 const newRegs=()=>A.regs.filter(r=>r.st==='Yeni').length+A.tapps.filter(t=>t.st==='Gözləyir').length;
 
@@ -5642,11 +5647,11 @@ const ra=P.R.admin;P.R.admin=(...a)=>{try{A.fillUsernames()}catch(e){}return ra(
 /* admin: a new password for a student, shown once */
 const gen=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-newpw]');if(!b||S.role!=='admin')return;e.preventDefault();e.stopPropagation();const n=b.dataset.newpw,s=A.stus.find(x=>x.n===n);if(!s)return;
-  A.ask('Yeni şifrə verilsin?',`<b>${esc(n)}</b> üçün yeni şifrə yaradılacaq. Köhnə şifrə işləməyəcək.`,'Yeni şifrə ver',()=>{if(!s.u)s.u=A.uSuggest(n);const pw=gen();A.adminRpc('osa_admin_set_password',{p_role:'sagird',p_name:n,p_pw:pw}).then(x=>{if(!x||!x.ok){A.close();A.toast('Yeni şifrə verilmədi: '+A.pwErr(x))}});A.logA(`${S.user} ${n} üçün yeni şifrə verdi`);A.save();
+  A.ask('Yeni şifrə verilsin?',`<b>${esc(n)}</b> üçün yeni şifrə yaradılacaq. Köhnə şifrə işləməyəcək.`,'Yeni şifrə ver',()=>{if(!s.u)s.u=A.uSuggest(n);const pw=gen();A.adminRpc('osa_admin_set_password',{p_role:'sagird',p_name:n,p_pw:pw}).then(x=>{if(!x||!x.ok){A.close();A.info('Yeni şifrə verilmədi',`<p>${esc(A.pwErr(x))}</p><p class="mini">Şifrə dəyişmədi, köhnə şifrə qüvvədədir. Saytdan çıxıb yenidən admin kimi daxil olun və təkrar cəhd edin.</p>`);return}A.logA(`${S.user} ${n} üçün yeni şifrə verdi`);A.save();
     const msg=`Salam! Onlayn Sınaq Akademiyası.\nGiriş üçün:\nİstifadəçi adı: ${s.u}\nŞifrə: ${pw}\nDaxil olandan sonra şifrəni «Profil və şifrə» bölməsində dəyişə bilərsiniz.`;
-    setTimeout(()=>{const c=A.dlg(`<h3>Yeni şifrə</h3><p><b>${esc(n)}</b></p><div class="cardno"><span>İstifadəçi adı: <b>${esc(s.u)}</b><br>Şifrə: <b>${pw}</b></span><button type="button" class="btn s" id="npCp">Kopyala</button></div><p class="mini">Bu şifrəni yalnız indi görürsünüz. Şagirdə göndərin.</p>
+    {const c=A.dlg(`<h3>Yeni şifrə</h3><p><b>${esc(n)}</b></p><div class="cardno"><span>İstifadəçi adı: <b>${esc(s.u)}</b><br>Şifrə: <b>${pw}</b></span><button type="button" class="btn s" id="npCp">Kopyala</button></div><p class="mini">Bu şifrəni yalnız indi görürsünüz. Şagirdə göndərin.</p>
       <div class="row end">${s.tel?`<a class="btn wa" target="_blank" rel="noopener" href="${A.waLink(msg,A.waNum(s.tel))}">WhatsApp-a göndər</a>`:''}<button class="btn y" data-x>Bağla</button></div>`);
-      c.querySelector('#npCp').onclick=()=>{try{navigator.clipboard.writeText(msg);A.toast('Kopyalandı')}catch(x){}}},50)})},true);
+      c.querySelector('#npCp').onclick=()=>{try{navigator.clipboard.writeText(msg);A.toast('Kopyalandı')}catch(x){}}}})},true)});
 })();
 </script>
 
