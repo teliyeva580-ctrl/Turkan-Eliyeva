@@ -5951,5 +5951,20 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-copyright]
 })();
 </script>
 
+<script>
+/* live lesson banner: a student of the group sees «Canlı dərs gedir» on every page at once, without waiting for a redraw, with a sound and a toast when it starts */
+(()=>{'use strict';const A=window.A,{esc}=A,S=A.S,P=A.app;let el=null,shown='',first=true;
+ const beep=()=>{try{const C=new(window.AudioContext||window.webkitAudioContext)(),o=C.createOscillator(),g=C.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(C.destination);o.start();o.stop(C.currentTime+.25);setTimeout(()=>C.close(),600)}catch(e){}};
+ function tick(){const n=S.user,stu=S.role==='sagird'&&n;let l=null;
+  if(stu){const gs=A.myGroups(n).map(g=>g.id);l=A.lessons.find(x=>A.isLive(x)&&gs.includes(x.g))}
+  const inL=P.curH==='ders'||P.curH==='ders-sagird';const key=l&&!inL?l.g+'|'+l.ls:'';
+  if(key===shown)return;
+  if(key&&key.split('|')[1]!==String((shown||'|').split('|')[1])&&!first){A.toast&&A.toast('🔴 Canlı dərs başladı: '+l.g);beep();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+  shown=key;first=false;
+  if(!key){if(el)el.hidden=true;return}
+  if(!el){el=document.createElement('div');el.id='liveBar';el.setAttribute('role','alert');el.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9000;background:#c62828;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:calc(100% - 20px);font-weight:600';document.body.appendChild(el)}
+  const g=A.grp(l.g)||{};el.innerHTML=`<span>🔴 Canlı dərs gedir · ${esc(l.g)}${g.subj?' · '+esc(g.subj):''}</span><button class="btn s" style="background:#fff;color:#c62828;border:0;font-weight:800" data-join="${esc(l.g)}">Dərsə qoşul</button>`;el.hidden=false}
+ setInterval(tick,1500);A.onData&&A.onData(ks=>{if(ks.includes('lessons')||ks.includes('groups'))tick()});setTimeout(tick,500)})();
+</script>
 </body>
 </html>
