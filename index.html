@@ -5503,6 +5503,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#jBig')){const b=docu
 const A=window.A,S=A.S,P=A.app,$=A.$,esc=A.esc||(s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 const V={gid:null,t0:0,ds:null,mic:null,ac:null,rec:null,mime:'',chunks:[],parts:[],stopping:false,ending:false};
 const can=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder);
+/* phones and tablets cannot film the screen; they can still record the board together with the teacher's voice */
+const canPhone=()=>!can()&&!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&HTMLCanvasElement.prototype.captureStream);
 const active=()=>!!(V.rec&&V.rec.state!=='inactive');
 A.vrecOn=g=>V.gid===g&&(active()||V.parts.length>0);
 const isHost=()=>P.curH==='ders'&&P.RM&&!P.RM.remote;
@@ -5511,15 +5513,42 @@ const isHost=()=>P.curH==='ders'&&P.RM&&!P.RM.remote;
 function btn(){let b=document.getElementById('bVid');if(!b){const r=document.getElementById('bRec');if(!r)return null;b=document.createElement('button');b.id='bVid';b.type='button';b.className='btn s t-only';r.parentNode.insertBefore(b,r)}return b}
 /* a clear banner in the room while the lesson is not being filmed */
 function ban(){let n=document.getElementById('vBan');if(!n){const bar=document.querySelector('#v-ders .bar');if(!bar)return null;n=document.createElement('div');n.id='vBan';n.className='vban t-only';
-    n.innerHTML='<span><b>🎥 Dərsin videosu yazılmır.</b> İndi yalnız lövhə yazılır: kamera, səs və ekran paylaşımı dərs yazısına düşməyəcək.</span><button type="button" class="btn s r" data-vstart>🎥 Videonu yaz</button>';bar.appendChild(n)}return n}
-function ui(){const n=ban();if(n)n.hidden=active()||!can()||!isHost();const st=document.getElementById('recSt');if(st&&active()&&!/video/.test(st.textContent))st.textContent+=' · 🎥 video yazılır';const b=btn();if(!b)return;const on=active();b.classList.toggle('on',on);b.textContent=on?(V.rec.state==='paused'?'🎥 Video: fasilə':'⏹ Videonu dayandır'):'🎥 Videonu yaz';
+    n.innerHTML=canPhone()?'<span><b>🎥 Dərsin videosu yazılmır.</b> Telefonda lövhə və sizin səsiniz video kimi yazıla bilər.</span><button type="button" class="btn s r" data-vstart>🎥 Videonu yaz</button>':'<span><b>🎥 Dərsin videosu yazılmır.</b> İndi yalnız lövhə yazılır: kamera, səs və ekran paylaşımı dərs yazısına düşməyəcək.</span><button type="button" class="btn s r" data-vstart>🎥 Videonu yaz</button>';bar.appendChild(n)}return n}
+function ui(){const n=ban();if(n)n.hidden=active()||!(can()||canPhone())||!isHost();const st=document.getElementById('recSt');if(st&&active()&&!/video/.test(st.textContent))st.textContent+=' · 🎥 video yazılır';const b=btn();if(!b)return;const on=active();b.classList.toggle('on',on);b.textContent=on?(V.rec.state==='paused'?'🎥 Video: fasilə':'⏹ Videonu dayandır'):'🎥 Videonu yaz';
   b.title=on?'Video yazılır. Dərsi bitirəndə avtomatik yüklənəcək':'Dərsi tam video kimi yazın: kamera, səs, ekran, lövhə, PDF və quiz'}
 let hinted=null;
-setInterval(()=>{if(!isHost()){return}const b=btn();if(!b)return;ui();if(hinted!==P.RM.g&&!active()&&can()){hinted=P.RM.g;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),7000)}},1000);
+setInterval(()=>{if(!isHost()){return}const b=btn();if(!b)return;ui();if(hinted!==P.RM.g&&!active()&&(can()||canPhone())){hinted=P.RM.g;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),7000)}},1000);
 
 document.addEventListener('click',e=>{if(!e.target.closest('#bVid,[data-vstart]'))return;if(active()){V.stopping=true;V.rec.stop();A.toast('Video dayandırıldı. Yenidən başlada bilərsiniz: dərs bitəndə hamısı yüklənəcək');return}
+  if(!can()&&canPhone()){A.ask('Dərs telefonda yazılsın?','<p>Telefon brauzerləri ekranı yazmağa icazə vermir. Ona görə burada <b>lövhə və sizin səsiniz</b> video kimi yazılacaq. Mikrofon icazəsi soruşulanda <b>icazə verin</b>.</p><p class="mini">Şagirdlərin səsi və kameraları bu videoya düşmür. Bütün dərsi yazmaq üçün kompüterdə Chrome və ya Edge ilə daxil olun. Dərs bitəndə video özü yüklənəcək, yüklənmə bitənə qədər səhifəni bağlamayın.</p>','Başlat',startPhone);return}
   if(!can()){A.info('Video yazısı bu cihazda işləmir','<p>Dərsi video kimi yazmaq üçün kompüterdə <b>Google Chrome</b> və ya <b>Microsoft Edge</b> ilə daxil olun. Telefon brauzerləri ekranı yazmağa icazə vermir.</p><p class="mini">Şagirdlər yazılmış dərsi telefonda da izləyə bilər.</p>');return}
   A.ask('Dərs video ilə yazılsın?','<p>İndi açılan pəncərədə <b>«Bu tab»</b> (This tab) seçin və <b>«Tab səsini də paylaş»</b> işarəsini açıq saxlayın. Mikrofon icazəsi soruşulsa, <b>icazə verin</b>.</p><p class="mini">Video bu tabda görünən hər şeyi yazır: kameraları, ekran paylaşımını, lövhəni, PDF-i, quizi və səsləri. Videonun yaxşı görünməsi üçün video pəncərəsini «⛶ Böyüt» ilə böyüdə bilərsiniz. Dərs bitəndə video özü yüklənəcək.</p>','Başlat',start)},true);
+
+async function startPhone(){const gid=P.RM&&P.RM.g;if(!gid)return;
+  if(V.gid&&V.gid!==gid){V.parts=[];V.chunks=[]}
+  let mic=null;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){A.toast('Mikrofona icazə verilmədi: yalnız lövhə yazılacaq')}
+  /* the board is copied 15 times a second onto a fixed 1280×720 picture */
+  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;cv.style.cssText='position:fixed;left:-2000px;top:0;width:2px;height:2px;pointer-events:none';document.body.appendChild(cv);
+  const cx=cv.getContext('2d');
+  const fit=(img,x,y,W,H)=>{const iw=img.width,ih=img.height;if(!iw||!ih)return 0;const k=Math.min(W/iw,H/ih),w=iw*k,h=ih*k;try{cx.drawImage(img,x+(W-w)/2,y,w,h)}catch(e){}return h};
+  const wrap=(t,x,y,W,maxY,lh)=>{for(const para of String(t).split(/\n+/)){const ws=para.trim().split(/\s+/);let line='';for(const w of ws){const tt=line?line+' '+w:w;if(cx.measureText(tt).width>W&&line){cx.fillText(line,x,y);y+=lh;line=w;if(y>maxY)return y}else line=tt}if(line){cx.fillText(line,x,y);y+=lh}if(y>maxY)return y}return y};
+  /* a quiz or a subject tool open beside the board goes into the right part of the picture: its text and any drawings it has */
+  const panel=(el,x,y,W,H)=>{cx.fillStyle='#f4f6f8';cx.fillRect(x,y,W,H);cx.fillStyle='#14202b';cx.font='600 20px system-ui,sans-serif';let yy=y+34;
+    for(const c of el.querySelectorAll('canvas')){if(!c.getClientRects().length||!c.width)continue;yy+=fit(c,x+14,yy,W-28,Math.min(300,y+H-yy-20))+12;if(yy>y+H-60)break}
+    cx.font='18px system-ui,sans-serif';wrap(el.innerText||'',x+18,yy+6,W-36,y+H-24,25)};
+  const draw=()=>{cx.fillStyle='#10201a';cx.fillRect(0,0,1280,720);const b=document.getElementById('bc');
+    const shown=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';const ov=['qzOv','tkOv'].map(id=>document.getElementById(id)).find(shown);const BW=ov?760:1280;
+    if(b&&b.width&&b.height){const k=Math.min(BW/b.width,720/b.height),w=b.width*k,h=b.height*k;try{cx.drawImage(b,(BW-w)/2,(720-h)/2,w,h)}catch(e){}}
+    if(ov)panel(ov,BW,0,1280-BW,720)};draw();
+  const loop=setInterval(draw,1000/15),vs=cv.captureStream(15);
+  const ms=new MediaStream([...vs.getVideoTracks(),...(mic?mic.getAudioTracks():[])]);
+  const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  let rec;try{rec=new MediaRecorder(ms,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:700000,audioBitsPerSecond:64000})}catch(e){clearInterval(loop);cv.remove();vs.getTracks().forEach(t=>t.stop());mic&&mic.getTracks().forEach(t=>t.stop());A.toast('Video yazısı başlamadı: '+(e.message||e));return}
+  Object.assign(V,{gid,ds:vs,mic,ac:null,rec,loop,cv,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
+  rec.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];clearInterval(V.loop);V.cv&&V.cv.remove();V.loop=V.cv=null;
+    [V.ds,V.mic].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));V.ds=V.mic=null;V.rec=null;ui();if(V.ending)finish()};
+  rec.start(4000);ui();A.toast(mic?'🎥 Lövhə və səsiniz yazılır':'🎥 Lövhə yazılır (səssiz)')}
 
 async function start(){const gid=P.RM&&P.RM.g;if(!gid)return;
   if(V.gid&&V.gid!==gid){V.parts=[];V.chunks=[]}
