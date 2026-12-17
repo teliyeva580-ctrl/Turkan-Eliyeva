@@ -5504,7 +5504,8 @@ const A=window.A,S=A.S,P=A.app,$=A.$,esc=A.esc||(s=>String(s).replace(/[&<>"']/g
 const V={gid:null,t0:0,ds:null,mic:null,ac:null,rec:null,mime:'',chunks:[],parts:[],stopping:false,ending:false};
 const can=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder);
 /* phones and tablets cannot film the screen; they can still record the board together with the teacher's voice */
-const canPhone=()=>!can()&&!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&HTMLCanvasElement.prototype.captureStream);
+const canBoard=()=>!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&HTMLCanvasElement.prototype.captureStream);
+const canPhone=()=>!can()&&canBoard();
 const active=()=>!!(V.rec&&V.rec.state!=='inactive');
 A.vrecOn=g=>V.gid===g&&(active()||V.parts.length>0);
 const isHost=()=>P.curH==='ders'&&P.RM&&!P.RM.remote;
@@ -5514,17 +5515,20 @@ function btn(){let b=document.getElementById('bVid');if(!b){const r=document.get
 /* a clear banner in the room while the lesson is not being filmed */
 function ban(){let n=document.getElementById('vBan');if(!n){const bar=document.querySelector('#v-ders .bar');if(!bar)return null;n=document.createElement('div');n.id='vBan';n.className='vban t-only';
     n.innerHTML=canPhone()?'<span><b>🎥 Dərsin videosu yazılmır.</b> Telefonda lövhə və sizin səsiniz video kimi yazıla bilər.</span><button type="button" class="btn s r" data-vstart>🎥 Videonu yaz</button>':'<span><b>🎥 Dərsin videosu yazılmır.</b> İndi yalnız lövhə yazılır: kamera, səs və ekran paylaşımı dərs yazısına düşməyəcək.</span><button type="button" class="btn s r" data-vstart>🎥 Videonu yaz</button>';bar.appendChild(n)}return n}
-function ui(){const n=ban();if(n)n.hidden=active()||!(can()||canPhone())||!isHost();const st=document.getElementById('recSt');if(st&&active()&&!/video/.test(st.textContent))st.textContent+=' · 🎥 video yazılır';const b=btn();if(!b)return;const on=active();b.classList.toggle('on',on);b.textContent=on?(V.rec.state==='paused'?'🎥 Video: fasilə':'⏹ Videonu dayandır'):'🎥 Videonu yaz';
+function ui(){const n=ban();if(n)n.hidden=active()||!(can()||canPhone())||!isHost();const st=document.getElementById('recSt');if(st&&active()&&!/video/.test(st.textContent))st.textContent+=' · 🎥 video yazılır';const b=btn();if(!b)return;const on=active();b.classList.toggle('on',on);b.textContent=on?(V.rec.state==='paused'?'🎥 Video: fasilə':V.mode==='board'?(can()?'🎙 Lövhə+səs yazılır · tam video':'⏹ Videonu dayandır'):'⏹ Videonu dayandır'):'🎥 Videonu yaz';
   b.title=on?'Video yazılır. Dərsi bitirəndə avtomatik yüklənəcək':'Dərsi tam video kimi yazın: kamera, səs, ekran, lövhə, PDF və quiz'}
-let hinted=null;
-setInterval(()=>{if(!isHost()){return}const b=btn();if(!b)return;ui();if(hinted!==P.RM.g&&!active()&&(can()||canPhone())){hinted=P.RM.g;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),7000)}},1000);
+let hinted=null,autoTried=null;
+setInterval(()=>{if(!isHost()){return}const b=btn();if(!b)return;ui();
+  if(!active()&&!V.ending&&canBoard()&&P.RM&&P.RM.rec!==false&&autoTried!==P.RM.g){autoTried=P.RM.g;startPhone(true)}if(hinted!==P.RM.g&&!active()&&(can()||canPhone())){hinted=P.RM.g;b.classList.add('hint');setTimeout(()=>b.classList.remove('hint'),7000)}},1000);
 
-document.addEventListener('click',e=>{if(!e.target.closest('#bVid,[data-vstart]'))return;if(active()){V.stopping=true;V.rec.stop();A.toast('Video dayandırıldı. Yenidən başlada bilərsiniz: dərs bitəndə hamısı yüklənəcək');return}
+document.addEventListener('click',e=>{if(!e.target.closest('#bVid,[data-vstart]'))return;
+  if(active()&&V.mode==='board'&&can()){A.ask('Bütün ekran yazılsın?','<p>İndi lövhə, PDF, quiz, alətlər və sizin səsiniz yazılır. Şagirdlərin səsini, kameraları və ekran paylaşımını da yazmaq üçün tam video yazısına keçin: açılan pəncərədə <b>«Bu tab»</b> seçin və <b>«Tab səsini də paylaş»</b> işarəsini açıq saxlayın.</p>','Keç',()=>{V.stopping=true;V.rec.stop();setTimeout(start,400)});return}
+  if(active()){V.stopping=true;V.rec.stop();A.toast('Video dayandırıldı. Yenidən başlada bilərsiniz: dərs bitəndə hamısı yüklənəcək');return}
   if(!can()&&canPhone()){A.ask('Dərs telefonda yazılsın?','<p>Telefon brauzerləri ekranı yazmağa icazə vermir. Ona görə burada <b>lövhə və sizin səsiniz</b> video kimi yazılacaq. Mikrofon icazəsi soruşulanda <b>icazə verin</b>.</p><p class="mini">Şagirdlərin səsi və kameraları bu videoya düşmür. Bütün dərsi yazmaq üçün kompüterdə Chrome və ya Edge ilə daxil olun. Dərs bitəndə video özü yüklənəcək, yüklənmə bitənə qədər səhifəni bağlamayın.</p>','Başlat',startPhone);return}
   if(!can()){A.info('Video yazısı bu cihazda işləmir','<p>Dərsi video kimi yazmaq üçün kompüterdə <b>Google Chrome</b> və ya <b>Microsoft Edge</b> ilə daxil olun. Telefon brauzerləri ekranı yazmağa icazə vermir.</p><p class="mini">Şagirdlər yazılmış dərsi telefonda da izləyə bilər.</p>');return}
   A.ask('Dərs video ilə yazılsın?','<p>İndi açılan pəncərədə <b>«Bu tab»</b> (This tab) seçin və <b>«Tab səsini də paylaş»</b> işarəsini açıq saxlayın. Mikrofon icazəsi soruşulsa, <b>icazə verin</b>.</p><p class="mini">Video bu tabda görünən hər şeyi yazır: kameraları, ekran paylaşımını, lövhəni, PDF-i, quizi və səsləri. Videonun yaxşı görünməsi üçün video pəncərəsini «⛶ Böyüt» ilə böyüdə bilərsiniz. Dərs bitəndə video özü yüklənəcək.</p>','Başlat',start)},true);
 
-async function startPhone(){const gid=P.RM&&P.RM.g;if(!gid)return;
+async function startPhone(auto){const gid=P.RM&&P.RM.g;if(!gid||active())return;
   if(V.gid&&V.gid!==gid){V.parts=[];V.chunks=[]}
   let mic=null;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){A.toast('Mikrofona icazə verilmədi: yalnız lövhə yazılacaq')}
   /* the board is copied 15 times a second onto a fixed 1280×720 picture */
@@ -5544,11 +5548,11 @@ async function startPhone(){const gid=P.RM&&P.RM.g;if(!gid)return;
   const ms=new MediaStream([...vs.getVideoTracks(),...(mic?mic.getAudioTracks():[])]);
   const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let rec;try{rec=new MediaRecorder(ms,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:700000,audioBitsPerSecond:64000})}catch(e){clearInterval(loop);cv.remove();vs.getTracks().forEach(t=>t.stop());mic&&mic.getTracks().forEach(t=>t.stop());A.toast('Video yazısı başlamadı: '+(e.message||e));return}
-  Object.assign(V,{gid,ds:vs,mic,ac:null,rec,loop,cv,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
+  Object.assign(V,{gid,mode:'board',ds:vs,mic,ac:null,rec,loop,cv,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
   rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
   rec.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];clearInterval(V.loop);V.cv&&V.cv.remove();V.loop=V.cv=null;
     [V.ds,V.mic].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));V.ds=V.mic=null;V.rec=null;ui();if(V.ending)finish()};
-  rec.start(4000);ui();A.toast(mic?'🎥 Lövhə və səsiniz yazılır':'🎥 Lövhə yazılır (səssiz)')}
+  rec.start(4000);ui();A.toast(mic?(auto?'🎙 Dərs avtomatik yazılır: lövhə, PDF, quiz, alətlər və səsiniz':'🎥 Lövhə və səsiniz yazılır'):'🎥 Lövhə yazılır (mikrofona icazə verilmədi, səs yoxdur)')}
 
 async function start(){const gid=P.RM&&P.RM.g;if(!gid)return;
   if(V.gid&&V.gid!==gid){V.parts=[];V.chunks=[]}
@@ -5561,7 +5565,7 @@ async function start(){const gid=P.RM&&P.RM.g;if(!gid)return;
   const ms=new MediaStream([...ds.getVideoTracks(),...dest.stream.getAudioTracks()]);
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   let rec;try{rec=new MediaRecorder(ms,{...(mime?{mimeType:mime}:{}),videoBitsPerSecond:1200000,audioBitsPerSecond:64000})}catch(e){ds.getTracks().forEach(t=>t.stop());mic&&mic.getTracks().forEach(t=>t.stop());A.toast('Video yazısı başlamadı: '+(e.message||e));return}
-  Object.assign(V,{gid,ds,mic,ac,rec,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
+  Object.assign(V,{gid,mode:'tab',ds,mic,ac,rec,mime:rec.mimeType||mime||'video/webm',chunks:[],stopping:false});if(!V.t0||V.parts.length===0)V.t0=Date.now();
   rec.ondataavailable=e=>{if(e.data&&e.data.size)V.chunks.push(e.data)};
   rec.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];
     [V.ds,V.mic].forEach(s=>s&&s.getTracks().forEach(t=>t.stop()));try{V.ac&&V.ac.close()}catch(e){}V.ds=V.mic=V.ac=null;V.rec=null;ui();if(V.ending)finish()};
