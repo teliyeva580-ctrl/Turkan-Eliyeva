@@ -2396,7 +2396,7 @@ addEventListener('hashchange',route);
 function header(){const home=curH==='home';$('#hdr').classList.toggle('home',home);$('#hdr').classList.remove('open');
   $('#links').innerHTML=home?['teach:Müəllimlər','fenn:Fənlər','about:Haqqımızda','kurs:Kurslar','kitab:Kitab','tests:Sınaqlar','books:Nəşrlər','news:Xəbərlər','faq:Suallar'].map(x=>{const[a,b]=x.split(':');return`<a href="#${a}">${b}</a>`}).join('')
     :`<a href="#home">Ana səhifə</a>${S.role?`<a href="#${cabOf(S.role)}">Kabinetim</a>`:''}`;
-  $('#acts').innerHTML=S.role?`${home?`<a class="btn s y" href="#${cabOf(S.role)}">Kabinetim</a>`:''}<div class="user">${uava(S.user)}<span class="nm"><b>${esc(S.user)}</b><small>${ROLE[S.role]}${S.role==='sagird'&&A.uOf(S.user)?' · @'+esc(A.uOf(S.user)):''}${S.user==='Türkan Əliyeva'?' · saytın developeri və rəhbəri':''}</small></span></div>${A.ADMINS.includes(S.user)&&S.role!=='sagird'?`<button class="btn s swr" data-swrole="${S.role==='admin'?'muellim':'admin'}" title="${S.role==='admin'?'Müəllim kabinetinə keç':'Admin panelinə keç'}">⇄ <span>${S.role==='admin'?'Müəllim kabineti':'Admin paneli'}</span></button>`:''}<button class="btn s ghost" data-logout>Çıxış</button>`
+  $('#acts').innerHTML=S.role?`${home?`<a class="btn s y" href="#${cabOf(S.role)}">Kabinetim</a>`:''}<div class="user">${uava(S.user)}<span class="nm"><b>${esc(S.role==='valideyn'&&A.pName?A.pName(S.user):S.user)}</b><small>${ROLE[S.role]}${S.role==='sagird'&&A.uOf(S.user)?' · @'+esc(A.uOf(S.user)):S.role==='valideyn'?' · @'+esc(S.user):''}${S.user==='Türkan Əliyeva'?' · saytın developeri və rəhbəri':''}</small></span></div>${A.ADMINS.includes(S.user)&&S.role!=='sagird'?`<button class="btn s swr" data-swrole="${S.role==='admin'?'muellim':'admin'}" title="${S.role==='admin'?'Müəllim kabinetinə keç':'Admin panelinə keç'}">⇄ <span>${S.role==='admin'?'Müəllim kabineti':'Admin paneli'}</span></button>`:''}<button class="btn s ghost" data-logout>Çıxış</button>`
     :`<button class="btn s ghost" data-reg>Qeydiyyat</button><button class="btn s y" data-login>Giriş</button>`;
   if(S.role&&A.drawBell)A.drawBell();
   {const h=$('#hdr'),l=$('#links');h.classList.remove('crowd');if(home&&l.scrollWidth>l.clientWidth+4)h.classList.add('crowd')}
@@ -2497,10 +2497,10 @@ function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teache
    <div class="row end"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Daxil ol</button></div>
    <div class="row"><button type="button" class="tname mini" id="lgForgot">Şifrəni unutmusunuz? Şifrəni dəyişin</button><button type="button" class="tname mini" data-reg>Qeydiyyatdan keçin</button></div>
 </form>`);
-  let r=role,fails=0;const fill=()=>{const st=r==='sagird'||r==='valideyn',N=c.querySelector('#lgN'),U=c.querySelector('#lgU');N.hidden=st;U.hidden=!st;U.required=st;U.placeholder=r==='valideyn'?'Qeydiyyatda yazdığınız ad, soyad':'məs.: abbasovasevinc';c.querySelector('#lgNT').textContent=r==='sagird'?'İstifadəçi adı':'Ad, soyad';
+  let r=role,fails=0;const fill=()=>{const st=r==='sagird'||r==='valideyn',N=c.querySelector('#lgN'),U=c.querySelector('#lgU');N.hidden=st;U.hidden=!st;U.required=st;U.placeholder=r==='valideyn'?'məs.: sebinehesenova':'məs.: abbasovasevinc';c.querySelector('#lgNT').textContent=r==='sagird'||r==='valideyn'?'İstifadəçi adı':'Ad, soyad';
     N.innerHTML=st?'':names[r].map(n=>`<option>${esc(n)}</option>`).join('');c.querySelector('#lgE').hidden=true};fill();
   /* a student is found by username; an old account without one also by its full name */
-  const pickN=()=>{if(r==='valideyn')return c.querySelector('#lgU').value.trim().replace(/\s+/g,' ');if(r!=='sagird')return c.querySelector('#lgN').value;const v=c.querySelector('#lgU').value.trim(),u=A.uNorm(v);const s=A.stus.find(x=>x.u&&x.u===u)||A.stus.find(x=>x.n.toLowerCase()===v.toLowerCase())||A.stus.find(x=>A.uSuggest&&x.n&&String(x.n).toLowerCase().replace(/\s+/g,'')===v.toLowerCase().replace(/\s+/g,''));return s?s.n:''};
+  const pickN=()=>{if(r==='valideyn')return A.uNorm(c.querySelector('#lgU').value);if(r!=='sagird')return c.querySelector('#lgN').value;const v=c.querySelector('#lgU').value.trim(),u=A.uNorm(v);const s=A.stus.find(x=>x.u&&x.u===u)||A.stus.find(x=>x.n.toLowerCase()===v.toLowerCase())||A.stus.find(x=>A.uSuggest&&x.n&&String(x.n).toLowerCase().replace(/\s+/g,'')===v.toLowerCase().replace(/\s+/g,''));return s?s.n:''};
   c.querySelector('.roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;r=b.dataset.r;$$('[data-r]',c).forEach(x=>x.classList.toggle('on',x===b));fill()};
   c.querySelector('#lgForgot').onclick=()=>forgotPw(r,pickN());
   c.querySelector('#lgF').onsubmit=e=>{e.preventDefault();const n=pickN(),p=c.querySelector('#lgP');if(!n){const er=c.querySelector('#lgE');er.hidden=false;er.textContent='Belə istifadəçi adı tapılmadı. Yazılışı yoxlayın.';p.value='';return}
@@ -2542,7 +2542,7 @@ A.uNorm=u=>String(u||'').trim().toLowerCase().replace(/^@+/,'');
 A.uOk=u=>/^[a-z0-9][a-z0-9._]{1,28}[a-z0-9_]$/.test(u)&&!u.includes('..');
 A.uOf=n=>{const s=A.stus.find(x=>x.n===n);return s&&s.u?s.u:''};
 A.uTag=n=>{const u=A.uOf(n);return u?' @'+u:''};
-A.uTaken=(u,except)=>A.stus.some(x=>x.u===u&&x.n!==except);
+A.uTaken=(u,except)=>A.stus.some(x=>x.u===u&&x.n!==except)||(A.parents||[]).some(x=>x.n===u&&x.n!==except);
 A.uSuggest=n=>{const m={'ə':'e','ı':'i','ö':'o','ü':'u','ş':'s','ç':'c','ğ':'g','i̇':'i'};let b=String(n||'').toLowerCase().replace(/[əıöüşçğ]/g,c=>m[c]).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'').slice(0,26)||'sagird';if(b.length<3)b=(b+'sagird').slice(0,26);
   let u=b,k=1;while(A.uTaken(u))u=b+(++k);return u};
 A.uCheck=(u,except)=>!A.uOk(u)?'İstifadəçi adı 3–30 simvol olmalıdır: yalnız kiçik latın hərfləri, rəqəm, nöqtə və alt xətt (məs.: abbasovasevinc).':A.uTaken(u,except)?'Bu istifadəçi adı artıq tutulub, başqasını seçin.':'';
@@ -5817,25 +5817,29 @@ A.loadKids=async()=>{const t=A.tok();if(!t||S.role!=='valideyn')return;const r=a
 A.parentRegHTML=()=>`<form id="prgF" class="fgrid" style="margin-top:12px">
   <p class="mini full" style="margin:0">Valideyn hesabı ilə uşağınızın sınaq nəticələrini, dərslərini, ev tapşırıqlarını və ödənişlərini izləyirsiniz. Valideyn hesabında mesajlaşma və paylaşımlar yoxdur.</p>
   <label class="f full">Ad, soyad<input name="ad" required autocomplete="name" placeholder="Məs.: Səbinə Həsənova"></label>
+  <label class="f full">İstifadəçi adı (girişdə bununla daxil olacaqsınız)<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: sebinehesenova"></label>
+  <p class="mini full" style="margin:-6px 0 0">Ad, soyad başqası ilə eyni ola bilər, istifadəçi adı isə hər kəsdə fərqlidir.</p>
   <label class="f full">Uşağın kodu<input name="kod" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Məs.: K7MQ2XPA" style="text-transform:uppercase;letter-spacing:.12em"></label>
   <p class="mini full" style="margin:-6px 0 0">Kodu uşağınız öz kabinetində, «Profil və şifrə» bölməsində görür.</p>
   <label class="f full">Şifrə (ən azı 6 simvol)<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label>
   <label class="sw full consent"><input type="checkbox" name="ok" required> <span><button type="button" class="tname" data-privacy>Məxfilik qaydası</button> ilə tanış oldum və razıyam.</span></label>
   <p class="err full" id="prgE" role="alert" hidden></p>
   <div class="row end full"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Qeydiyyatdan keç</button></div></form>`;
-A.parentRegBind=body=>{const f=body.querySelector('#prgF');f.onsubmit=async e=>{e.preventDefault();const ad=f.ad.value.trim().replace(/\s+/g,' '),kod=f.kod.value.trim().toUpperCase(),E=f.querySelector('#prgE'),b=f.querySelector('button.y');
-  E.hidden=true;if(A.stus.some(x=>x.n===ad)||A.teachers.some(x=>x.n===ad)||A.ADMINS.includes(ad)){E.hidden=false;E.textContent='Bu ad saytda başqa hesabdadır. Adınızın yanına, məsələn, «(ana)» yazın.';return}
-  b.disabled=true;const r=await A.rpc('osa_parent_register',{p_name:ad,p_pw:f.pw.value,p_code:kod});b.disabled=false;
-  if(!r||!r.ok){E.hidden=false;E.textContent=kidErr(r);return}
-  const x=await A.rpc('osa_login',{p_role:'valideyn',p_name:ad,p_pw:f.pw.value});if(x&&x.ok)A.setTok(x.token);
-  A.parents=A.parents||[];if(!A.parents.some(q=>q.n===ad))A.parents.push({n:ad,ts:Date.now()});A.logA&&A.logA(`${ad} valideyn kimi qeydiyyatdan keçdi (uşağı: ${r.kid})`);A.save&&A.save();
-  A.close();S.role='valideyn';S.user=ad;S.kids=[r.kid];S.viewStu=r.kid;A.toast('Xoş gəldiniz, '+ad);P.go('sagird')}};
+A.pName=u=>((A.parents||[]).find(x=>x.n===u)||{}).d||u;
+A.parentRegBind=body=>{const f=body.querySelector('#prgF');let typed=false;f.u.addEventListener('input',()=>typed=true);f.ad.addEventListener('input',()=>{if(!typed)f.u.value=f.ad.value.trim()&&A.uSuggest?A.uSuggest(f.ad.value):''});
+  f.onsubmit=async e=>{e.preventDefault();const ad=f.ad.value.trim().replace(/\s+/g,' '),un=A.uNorm(f.u.value),kod=f.kod.value.trim().toUpperCase(),E=f.querySelector('#prgE'),b=f.querySelector('button.y');
+  E.hidden=true;const uer=A.uCheck(un);if(uer){E.hidden=false;E.textContent=uer;return}
+  b.disabled=true;const r=await A.rpc('osa_parent_register',{p_name:un,p_pw:f.pw.value,p_code:kod});b.disabled=false;
+  if(!r||!r.ok){E.hidden=false;E.textContent=r&&r.err==='exists'?'Bu istifadəçi adı artıq tutulub, başqasını seçin.':kidErr(r);return}
+  const x=await A.rpc('osa_login',{p_role:'valideyn',p_name:un,p_pw:f.pw.value});if(x&&x.ok)A.setTok(x.token);
+  A.parents=A.parents||[];if(!A.parents.some(q=>q.n===un))A.parents.push({n:un,d:ad,ts:Date.now()});A.logA&&A.logA(`${ad} (@${un}) valideyn kimi qeydiyyatdan keçdi (uşağı: ${r.kid})`);A.save&&A.save();
+  A.close();S.role='valideyn';S.user=un;S.kids=[r.kid];S.viewStu=r.kid;A.toast('Xoş gəldiniz, '+ad);P.go('sagird')}};
 /* the parent's view of the cabinet */
 const addKidHTML=()=>`<form class="card" id="pkF" style="display:grid;gap:10px;max-width:520px"><h3 style="margin:0">Uşaq əlavə et</h3><p class="mini" style="margin:0">Uşağınızın kabinetindəki «Profil və şifrə» bölməsində olan kodu yazın.</p><label class="f">Uşağın kodu<input name="kod" required autocomplete="off" spellcheck="false" maxlength="12" style="text-transform:uppercase;letter-spacing:.12em"></label><div class="row start"><button class="btn y">Əlavə et</button></div></form>`;
 const R0=P.R.sagird;
 P.R.sagird=()=>{if(S.role!=='valideyn')return R0();
   const kids=S.kids||[],k=S.viewStu&&kids.includes(S.viewStu)?S.viewStu:kids[0]||null;S.viewStu=k;
-  if(!k){document.querySelector('#sSide').innerHTML='';document.querySelector('#sMain').innerHTML=`<h1 class="sm">Salam, ${esc(S.user)}</h1><p class="banner">Hələ heç bir uşaq bağlanmayıb.</p>`+addKidHTML();return}
+  if(!k){document.querySelector('#sSide').innerHTML='';document.querySelector('#sMain').innerHTML=`<h1 class="sm">Salam, ${esc(A.pName(S.user))}</h1><p class="banner">Hələ heç bir uşaq bağlanmayıb.</p>`+addKidHTML();return}
   const tabs=P.ST.filter(t=>PT.includes(t[0])),top=`<p class="banner row adminv"><span>👪 <b>${esc(k)}</b> adlı uşağınızın kabinetinə baxırsınız. Burada heç nə dəyişmək olmur.</span>${kids.length>1?`<select id="pkS" aria-label="Uşaq">${kids.map(n=>`<option ${n===k?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<button type="button" class="btn s" data-pkadd>＋ Uşaq əlavə et</button></p>`;
   P.cab('sagird','#sSide','#sMain',tabs,P.SF,top)};
 document.addEventListener('change',e=>{if(e.target.id==='pkS'&&S.role==='valideyn'){S.viewStu=e.target.value;P.R.sagird()}});
@@ -5847,7 +5851,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='pkF')return;e.pre
 const codeCard=()=>`<div class="card" id="pcCard" style="display:grid;gap:10px;max-width:520px"><h3 style="margin:0">👪 Valideyn kodu</h3><p class="mini" style="margin:0">Valideyniniz qeydiyyatda «Valideyn kimi» seçib bu kodu yazanda sizin nəticələrinizi, dərslərinizi və ev tapşırıqlarınızı görə bilir. Mesajlarınızı görə bilmir. Kodu yalnız valideyninizə verin.</p><div id="pcBody"><button type="button" class="btn s y" data-pcshow>Kodu göstər</button></div></div>`;
 const pcDraw=r=>{const b=document.querySelector('#pcBody');if(!b)return;if(!r||!r.ok){b.innerHTML=`<p class="err">${esc(A.pwErr?A.pwErr(r):'Xəta')}</p>`;return}
   b.innerHTML=`<p style="margin:0"><b class="code" style="font-size:22px;letter-spacing:.18em">${esc(r.code)}</b></p><div class="row start" style="margin-top:8px"><button type="button" class="btn s ghost" data-pcnew>Yeni kod</button></div><p class="mini" style="margin:8px 0 0">Yeni kod yaradanda köhnə kod işləmir. Artıq bağlanmış valideynlər qalır.</p>`+
-   (r.parents&&r.parents.length?`<p class="lbl2" style="margin:10px 0 4px">Bağlı valideynlər</p><ul class="wait">${r.parents.map(n=>`<li><div><b>${esc(n)}</b></div><div class="acts"><button type="button" class="btn s ghost" data-pcun="${esc(n)}">Ayır</button></div></li>`).join('')}</ul>`:'<p class="mini" style="margin:8px 0 0">Hələ bağlı valideyn yoxdur.</p>')};
+   (r.parents&&r.parents.length?`<p class="lbl2" style="margin:10px 0 4px">Bağlı valideynlər</p><ul class="wait">${r.parents.map(n=>`<li><div><b>${esc(A.pName(n))}</b>${A.pName(n)!==n?` <span class="mini">@${esc(n)}</span>`:''}</div><div class="acts"><button type="button" class="btn s ghost" data-pcun="${esc(n)}">Ayır</button></div></li>`).join('')}</ul>`:'<p class="mini" style="margin:8px 0 0">Hələ bağlı valideyn yoxdur.</p>')};
 const SFp=P.SF.profil;P.SF.profil=()=>SFp()+(S.role==='sagird'?codeCard():'');
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pcshow],[data-pcnew],[data-pcun]');if(!b||S.role!=='sagird')return;const t=A.tok();
   if(b.dataset.pcun!=null){const n=b.dataset.pcun;A.ask('Valideyn ayrılsın?',`${n} bundan sonra sizin kabinetinizi görməyəcək.`,'Ayır',async()=>{await A.rpc('osa_kid_unlink',{p_token:t,p_parent:n});pcDraw(await A.rpc('osa_kid_code',{p_token:t,p_new:false}))},true);return}
