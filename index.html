@@ -1365,7 +1365,7 @@ A.cover=b=>{const h=A.hash(b.id+b.n),hue=[205,12,40,150,265][h%5],words=b.n.spli
 A.coverSrc=b=>b.img||A.cover(b);
 /* course requests: a student picks a course and a teacher; the teacher approves and adds them to a group */
 A.creqs=[{id:'K-201',s:'Fidan Cəfərova',course:'Blok hazırlığı',subj:'Riyaziyyat',t:'Leyla Məmmədova',msg:'I qrup üzrə hazırlaşıram, axşam saatları uyğundur.',at:'04.12, 13:20',st:'Gözləyir',g:null}];
-A.pwreqs=[];
+A.pwreqs=[];A.parents=[];
 A.bookVid=null; /* uploaded by an admin: Xəbərlər və media → Kitab təqdimatı videosu */
 A.news=[
  {id:'n1',d:'02.12.2026',l:'Qeydiyyat',ic:'✎',t:'Yeni buraxılış qrupları üçün qeydiyyat başladı',x:'9-cu və 11-ci siniflər üçün qruplar yanvarda başlayır.'},
@@ -1613,7 +1613,7 @@ window.claude={use:async n=>(await SB.ready)?(n==='db'?db:n==='room'?room:null):
    - A.bus sends live-lesson messages (board, chat, quiz) to everyone who has the site open: other tabs, and other viewers where a live room is available. */
 (()=>{'use strict';
 const A=window.A,VER='osa3';try{localStorage.removeItem(VER+':pw');localStorage.removeItem(VER+':pend:pw')}catch(e){}
-const KEYS=['teachers','stus','groups','lessons','books','creqs','pwreqs','news','ach','regs','tapps','logins','pays','reqs','mats','results','recs','tests','journal','quizzes','qruns','dms','hw','hws','fol','posts','reps','rates','blocks','bans','bills','likes','cmts','cfg','drops','spam'];A.KEYS=KEYS;
+const KEYS=['teachers','stus','groups','lessons','books','creqs','pwreqs','news','ach','regs','tapps','logins','pays','reqs','mats','results','recs','tests','journal','quizzes','qruns','dms','hw','hws','fol','posts','reps','rates','blocks','bans','bills','likes','cmts','cfg','drops','spam','parents'];A.KEYS=KEYS;
 A.likes=A.likes||[];A.cmts=A.cmts||[];A.cfg=A.cfg&&typeof A.cfg==='object'&&!Array.isArray(A.cfg)?A.cfg:{theme:'auto'};A.drops=A.drops||[];A.spam=A.spam||[];
 /* blob: links only live as long as the page that made them: never store them */
 const rep=(k,v)=>typeof v==='string'&&v.startsWith('blob:')?null:v;
@@ -1634,12 +1634,12 @@ function applyKey(k,json){let v;try{v=JSON.parse(json)}catch(e){return false}if(
 /* load what this browser saved before */
 for(const k of KEYS){const s=LS.get(k);if(s)applyKey(k,s)}
 A.prune&&A.prune();
-try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');if(me&&me.role){A.S.role=me.role;A.S.user=me.user}}catch(e){}
+try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');if(me&&me.role){A.S.role=me.role;A.S.user=me.user;if(me.role==='valideyn'){A.S.kids=me.kids||[];A.S.viewStu=me.vs||A.S.kids[0]||null}}}catch(e){}
 
 /* save what changed; called after every action */
 let tSave=0;
 A.save=()=>{clearTimeout(tSave);tSave=setTimeout(saveNow,250)};
-function saveNow(){try{sessionStorage.setItem(VER+':me',JSON.stringify({role:A.S.role,user:A.S.user}))}catch(e){}
+function saveNow(){try{sessionStorage.setItem(VER+':me',JSON.stringify({role:A.S.role,user:A.S.user,...(A.S.role==='valideyn'?{kids:A.S.kids||[],vs:A.S.viewStu}:{})}))}catch(e){}
   for(const k of KEYS){if(A[k]===undefined)continue;const s=JSON.stringify(A[k],rep);if(s===last[k])continue;last[k]=s;LS.set(k,s);remote.push(k,s)}}
 ['click','submit','change'].forEach(t=>document.addEventListener(t,A.save));
 document.addEventListener('keyup',e=>{if(e.key==='Enter')A.save()});
@@ -2366,9 +2366,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-back-builder]')
 /* app.js: pages, cabinets, live lesson room, recordings, payments, registration */
 (()=>{'use strict';
 const A=window.A,{$,$$,esc,tg}=A,S=A.S;
-const ROLE={sagird:'Şagird',muellim:'Müəllim',admin:'Admin'};
+const ROLE={sagird:'Şagird',muellim:'Müəllim',admin:'Admin',valideyn:'Valideyn'};
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
-const cabOf=r=>({sagird:'sagird',muellim:'muellim',admin:'admin'}[r]||'home');
+const cabOf=r=>({sagird:'sagird',muellim:'muellim',admin:'admin',valideyn:'sagird'}[r]||'home');
 const device=()=>matchMedia('(max-width:700px)').matches?'Telefon':'Kompüter';
 const uava=n=>{const ph=A.phOf&&A.phOf(n);return`<span class="uava">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`};
 const tbl=(cols,rows,cls='stack')=>`<div class="scroll"><table class="${cls}"><thead><tr>${cols.map(c=>`<th${c.endsWith('₼')?' class="n"':''}>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${cols.length}" class="empty">Hələ heç nə yoxdur.</td></tr>`}</tbody></table></div>`;
@@ -2376,7 +2376,7 @@ const stTag=s=>tg(s,{'Təsdiqlənib':'g','Ödənilib':'g','Rədd edildi':'r','Ge
 
 /* ---------- router ---------- */
 const VIEW={home:'home',admin:'admin',muellim:'muellim',qrup:'qrup',sagird:'sagird',ders:'ders','ders-sagird':'ders',sinaq:'sinaq','sinaq-hazirla':'sinaq-hazirla',izle:'izle',fennp:'fennp'};
-const NEED={admin:['admin'],muellim:['muellim','admin'],qrup:['muellim','admin'],sagird:['sagird','admin'],ders:['muellim','admin'],'ders-sagird':['sagird','admin'],'sinaq-hazirla':['muellim','admin'],izle:['sagird','muellim','admin']};
+const NEED={admin:['admin'],muellim:['muellim','admin'],qrup:['muellim','admin'],sagird:['sagird','admin','valideyn'],ders:['muellim','admin'],'ders-sagird':['sagird','admin'],'sinaq-hazirla':['muellim','admin'],izle:['sagird','muellim','admin']};
 let curH='',pending=null;
 function route(){let h=location.hash.slice(1)||'home';
   /* a subject's own page: #fenn-<n> lists that subject's teachers and tests */
@@ -2490,17 +2490,17 @@ sl.addEventListener('mouseenter',()=>{paused=true;clearTimeout(slideT);$('#sbar'
 $('#sPrev').onclick=()=>setSlide(slideI-1);$('#sNext').onclick=()=>setSlide(slideI+1);
 
 /* ---------- login and registration ---------- */
-function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teachers.map(t=>t.n),admin:A.ADMINS};
-  const c=A.dlg(`<h3>Giriş</h3><div class="roles" style="--n:3">${Object.keys(ROLE).map(r=>`<button type="button" data-r="${r}" class="${r===role?'on':''}">${ROLE[r]}</button>`).join('')}</div>
+function openLogin(role){const names={sagird:A.stus.map(s=>s.n),muellim:A.teachers.map(t=>t.n),admin:A.ADMINS,valideyn:(A.parents||[]).map(x=>x.n)};
+  const c=A.dlg(`<h3>Giriş</h3><div class="roles" style="--n:4">${Object.keys(ROLE).map(r=>`<button type="button" data-r="${r}" class="${r===role?'on':''}">${ROLE[r]}</button>`).join('')}</div>
    <form id="lgF" style="display:grid;gap:12px"><label id="lgNL"><span id="lgNT">Ad, soyad</span><select id="lgN"></select><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: abbasovasevinc" hidden></label><label>Şifrə<input type="password" id="lgP" autocomplete="current-password" required></label>
    <p class="err" id="lgE" role="alert" hidden></p>
    <div class="row end"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Daxil ol</button></div>
    <div class="row"><button type="button" class="tname mini" id="lgForgot">Şifrəni unutmusunuz? Şifrəni dəyişin</button><button type="button" class="tname mini" data-reg>Qeydiyyatdan keçin</button></div>
 </form>`);
-  let r=role,fails=0;const fill=()=>{const st=r==='sagird',N=c.querySelector('#lgN'),U=c.querySelector('#lgU');N.hidden=st;U.hidden=!st;U.required=st;c.querySelector('#lgNT').textContent=st?'İstifadəçi adı':'Ad, soyad';
+  let r=role,fails=0;const fill=()=>{const st=r==='sagird'||r==='valideyn',N=c.querySelector('#lgN'),U=c.querySelector('#lgU');N.hidden=st;U.hidden=!st;U.required=st;U.placeholder=r==='valideyn'?'Qeydiyyatda yazdığınız ad, soyad':'məs.: abbasovasevinc';c.querySelector('#lgNT').textContent=r==='sagird'?'İstifadəçi adı':'Ad, soyad';
     N.innerHTML=st?'':names[r].map(n=>`<option>${esc(n)}</option>`).join('');c.querySelector('#lgE').hidden=true};fill();
   /* a student is found by username; an old account without one also by its full name */
-  const pickN=()=>{if(r!=='sagird')return c.querySelector('#lgN').value;const v=c.querySelector('#lgU').value.trim(),u=A.uNorm(v);const s=A.stus.find(x=>x.u&&x.u===u)||A.stus.find(x=>x.n.toLowerCase()===v.toLowerCase())||A.stus.find(x=>A.uSuggest&&x.n&&String(x.n).toLowerCase().replace(/\s+/g,'')===v.toLowerCase().replace(/\s+/g,''));return s?s.n:''};
+  const pickN=()=>{if(r==='valideyn')return c.querySelector('#lgU').value.trim().replace(/\s+/g,' ');if(r!=='sagird')return c.querySelector('#lgN').value;const v=c.querySelector('#lgU').value.trim(),u=A.uNorm(v);const s=A.stus.find(x=>x.u&&x.u===u)||A.stus.find(x=>x.n.toLowerCase()===v.toLowerCase())||A.stus.find(x=>A.uSuggest&&x.n&&String(x.n).toLowerCase().replace(/\s+/g,'')===v.toLowerCase().replace(/\s+/g,''));return s?s.n:''};
   c.querySelector('.roles').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;r=b.dataset.r;$$('[data-r]',c).forEach(x=>x.classList.toggle('on',x===b));fill()};
   c.querySelector('#lgForgot').onclick=()=>forgotPw(r,pickN());
   c.querySelector('#lgF').onsubmit=e=>{e.preventDefault();const n=pickN(),p=c.querySelector('#lgP');if(!n){const er=c.querySelector('#lgE');er.hidden=false;er.textContent='Belə istifadəçi adı tapılmadı. Yazılışı yoxlayın.';p.value='';return}
@@ -2521,7 +2521,7 @@ function cabInfo(role,n){const L=[`Ad, soyad: ${n}`,`Rol: ${ROLE[role]}`];
     const bk=A.books.filter(b=>A.owns(n,b.id));if(bk.length)L.push('Alınmış kitablar: '+bk.map(b=>b.n).join(', '))}
   if(role==='muellim'){const t=A.teachers.find(x=>x.n===n)||{},gs=A.groups.filter(g=>g.t===n);L.push(`Fənn: ${t.f||'—'}`,`Qruplar: ${gs.map(g=>g.id).join(', ')||'—'}`,`Şagird sayı: ${gs.reduce((s,g)=>s+g.s.length,0)}`)}
   return L.join('\n')}
-function forgotPw(role,name){const lists={sagird:A.stus.map(s=>s.n),muellim:A.teachers.map(t=>t.n),admin:A.ADMINS};
+function forgotPw(role,name){const lists={sagird:A.stus.map(s=>s.n),muellim:A.teachers.map(t=>t.n),admin:A.ADMINS,valideyn:(A.parents||[]).map(x=>x.n)};
   const c=A.dlg(`<h3>Şifrəni dəyişmək</h3><p class="mini" style="margin:0">Yeni şifrəni admin təyin edir. Sorğunu admin panelinə göndərin və ya WhatsApp-da yazın: mesaj sizin məlumatlarınızla avtomatik hazırlanır.</p>
    <form id="fpF" style="display:grid;gap:12px"><div class="fgrid"><label class="f">Rol<select id="fpR">${Object.keys(ROLE).map(r=>`<option value="${r}" ${r===role?'selected':''}>${ROLE[r]}</option>`).join('')}</select></label><label class="f">Ad, soyad<select id="fpN"></select></label></div>
    <label>Əlaqə telefonu<input id="fpT" type="tel" required autocomplete="tel" placeholder="+994 50 000 00 00"></label>
@@ -2535,7 +2535,7 @@ function forgotPw(role,name){const lists={sagird:A.stus.map(s=>s.n),muellim:A.te
   const add=()=>{if(sent)return;sent=true;A.pwreqs.unshift({ts:Date.now(),id:'Ş-'+(301+A.pwreqs.length),n:N.value,role:R_.value,tel:T.value,info:msg(),at:A.nowStr(),st:'Gözləyir'});A.logA(`${N.value} (${ROLE[R_.value]}) şifrəni dəyişmək üçün sorğu göndərdi`)};
   c.querySelector('#fpWa').addEventListener('click',()=>{if(!T.value.trim()){A.toast('Telefon nömrənizi yazın');return}add();A.toast('Sorğu admin panelində də qeydə alındı')});
   c.querySelector('#fpF').onsubmit=e=>{e.preventDefault();add();A.close();A.info('Sorğu göndərildi','<p>Admin yeni şifrə təyin edib sizə WhatsApp-da göndərəcək. Daxil olandan sonra şifrəni «Profil və şifrə» bölməsində dəyişin.</p>')}}
-function login(role,name){S.role=role;S.user=name;S.viewStu=null;A.logins.unshift({w:name,r:ROLE[role],t:A.nowStr(),d:device()});A.close();
+function login(role,name){S.role=role;S.user=name;S.viewStu=null;if(role==='valideyn'){S.kids=[];A.loadKids&&A.loadKids()}A.logins.unshift({w:name,r:ROLE[role],t:A.nowStr(),d:device()});A.close();
   const to=pending&&NEED[pending]&&NEED[pending].includes(role)?pending:cabOf(role);pending=null;A.toast('Xoş gəldiniz, '+name);go(to);if(role==='sagird')setTimeout(A.askU,400)}
 /* usernames: every student has one, no two are the same; it is what they log in and are picked by */
 A.uNorm=u=>String(u||'').trim().toLowerCase().replace(/^@+/,'');
@@ -2554,7 +2554,7 @@ A.askU=()=>{const s=A.stus.find(x=>x.n===S.user);if(S.role!=='sagird'||!s||s.u)r
   c.querySelector('#uF').onsubmit=e=>{e.preventDefault();const u=A.uNorm(e.target.u.value),er=A.uCheck(u,s.n),E=c.querySelector('#uE');if(er){E.hidden=false;E.textContent=er;return}
     s.u=u;A.logA(`${s.n} istifadəçi adını seçdi: @${u}`);A.save();A.close();try{header()}catch(x){}A.toast('İstifadəçi adınız: @'+u)}};
 function openReg(kind='sagird'){
-  const c=A.dlg(`<h3>Qeydiyyat</h3><div class="roles" style="--n:2"><button type="button" data-k="sagird" class="${kind==='sagird'?'on':''}">Şagird kimi</button><button type="button" data-k="muellim" class="${kind==='muellim'?'on':''}">Müəllim kimi</button></div><div id="regBody"></div>`,true);
+  const c=A.dlg(`<h3>Qeydiyyat</h3><div class="roles" style="--n:3"><button type="button" data-k="sagird" class="${kind==='sagird'?'on':''}">Şagird kimi</button><button type="button" data-k="muellim" class="${kind==='muellim'?'on':''}">Müəllim kimi</button><button type="button" data-k="valideyn" class="${kind==='valideyn'?'on':''}">Valideyn kimi</button></div><div id="regBody"></div>`,true);
   const body=c.querySelector('#regBody');let offerOk=false;
   /* a teacher first sees the payment terms; only after «Razıyam» does the sign-up form open */
   const offer=()=>`<div class="offer" style="display:grid;gap:14px;margin-top:12px"><h3 style="margin:0">Müəllimlər üçün təklif: Free və Pro</h3>
@@ -2562,7 +2562,8 @@ function openReg(kind='sagird'){
       ${A.planCards?A.planCards():''}
       <ul class="steps"><li>Tarif şagird sayınıza görə avtomatik seçilir: 7 şagirdə qədər pulsuz, 8–15 şagird 15 ₼, 16–50 şagird 21 ₼, 51–100 şagird 30 ₼, 101–200 şagird 51 ₼ (aylıq).</li><li>Ödəniş hər ay ilk giriş etdiyiniz gündə şəxsi kabinetinizdə «Tarif və ödəniş» bölməsində görünür. Ödəniş üçün 7 gün vaxt verilir.</li><li>Ödəniş gecikərsə, ödənənə qədər yeni şagird, qrup, sınaq və PDF əlavə etmək dayanır. Ödəniş edilənə qədər dərsə başlamaq da mümkün olmur.</li><li>Ödənişli sınaq satışından ${A.COM.test} ₼, PDF satışından ${A.COM.pdf} ₼ kursun payıdır. Şagird başına ayrıca komissiya yoxdur.</li></ul>
       <div class="row end"><button type="button" class="btn ghost" data-x>Razı deyiləm</button><button type="button" class="btn y" id="offOk">Razıyam, qeydiyyata davam et</button></div></div>`;
-  const draw=k=>{if(k==='muellim'&&!offerOk){body.innerHTML=offer();body.querySelector('#offOk').onclick=()=>{offerOk=Date.now();draw('muellim');const sc=body.closest('.box,.dlg,#mdl');if(sc)sc.scrollTop=0;const i=body.querySelector('input[name="ad"]');if(i)i.focus({preventScroll:true})};return}
+  const draw=k=>{if(k==='valideyn'){body.innerHTML=A.parentRegHTML();A.parentRegBind(body);return}
+    if(k==='muellim'&&!offerOk){body.innerHTML=offer();body.querySelector('#offOk').onclick=()=>{offerOk=Date.now();draw('muellim');const sc=body.closest('.box,.dlg,#mdl');if(sc)sc.scrollTop=0;const i=body.querySelector('input[name="ad"]');if(i)i.focus({preventScroll:true})};return}
     body.innerHTML=k==='sagird'?`<form id="rgF" class="fgrid" style="margin-top:12px">
       <label class="f full">Ad, soyad<input name="ad" required autocomplete="name"></label><label class="f full">İstifadəçi adı (girişdə bununla daxil olacaqsınız)<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: abbasovasevinc"></label><label class="f">Telefon<input name="tel" type="tel" required placeholder="+994 50 000 00 00" autocomplete="tel"></label><label class="f">E-poçt (istəyə görə)<input name="mail" type="email" autocomplete="email"></label>
       <label class="f">Sinif<select name="sinif">${A.opts(A.CLASSES,'11-ci sinif')}</select></label><label class="f">Fənn<select name="fenn">${A.opts([...A.SUBJ,'Bir neçə fənn'])}</select></label>
@@ -2797,7 +2798,7 @@ function stuProfile(n){const s=A.stus.find(x=>x.n===n);if(!s||!S.role)return;con
    <div class="row end">${S.role==='admin'?`<button class="btn" data-viewstu="${esc(n)}">Kabinetinə bax</button>`:''}<button class="btn y" data-x>Bağla</button></div>`,true)}
 A.stuProfile=stuProfile;
 /* student */
-const who=()=>S.role==='sagird'?S.user:(S.viewStu||'Aysel Həsənova');
+const who=()=>S.role==='sagird'?S.user:(S.viewStu||(S.role==='valideyn'?'':'Aysel Həsənova'));
 const ST=[['umumi','Ümumi baxış'],['kurs','Kursa yazıl'],['ders','Dərslərim və yazılar'],['sinaq','Sınaqlar'],['kitab','Kitablarım'],['mat','Materiallar'],['odenis','Ödənişlər'],['netice','Nəticələrim'],['profil','Profil və şifrə']];
 S.ck={c:0,s:'Riyaziyyat'};
 const SF={
@@ -3816,6 +3817,7 @@ const redrawT=()=>{const v=P.curH;if(v==='home')P.teachList();else if(v==='fennp
 const sU=P.SF.umumi;P.SF.umumi=()=>{const n=P.who(),own=[...new Set([...A.myGroups(n).map(g=>g.t),...A.creqs.filter(q=>q.s===n&&q.g).map(q=>q.t)])].filter(t=>A.teachers.some(x=>x.n===t));
   const ts=[...own,...A.teachers.map(x=>x.n).filter(t=>!own.includes(t))];
   if(S.role==='sagird'&&A._rateAfter){const t=A._rateAfter;setTimeout(()=>{if(A._rateAfter===t)rateDlg(t)},60)}
+  if(S.role==='valideyn')return sU();
   return sU()+`<div class="card"><h3>Müəllimləri qiymətləndir</h3><p class="mini" style="margin:0 0 6px">1-dən 5-ə qədər ulduz verin və istəsəniz rəy yazın. Rəyiniz müəllimin səhifəsində adınızla görünür.</p><ul class="plist">${ts.map(t=>{const m=A.rates.find(r=>r.s===n&&r.t===t&&!r.hid),tt=A.teachers.find(x=>x.n===t);return`<li><span>${P.uava(t)} ${esc(t)} <span class="mini">${esc(tt?A.tF(tt):'')}${own.includes(t)?' · müəllimim':''}</span></span><span class="row" style="gap:8px">${m?stars(m.n):''}${S.role==='sagird'?`<button class="btn s ${m?'ghost':'y'}" data-rate="${esc(t)}">${m?'Dəyiş':'★ Qiymətləndir'}</button>`:''}</span></li>`}).join('')}</ul></div>`};
 /* teacher: own rating and reviews in «Paylaşımlar» */
 const pY=P.MF.paylas;P.MF.paylas=()=>{const me=P.meT(),r=A.rateOf(me);return pY().replace('</div>\n  <p class="mini">',`<div class="stat"><b>${r.n?r.avg.toFixed(1).replace('.',','):'—'}</b><span>orta qiymət (${r.n} rəy)</span></div></div>\n  <p class="mini">`)+`<div class="card">${A.reviewsHTML(me)}</div>`};
@@ -5804,6 +5806,55 @@ new MutationObserver(()=>document.querySelectorAll('[data-gtop]:not([data-gtd])'
 })();
 </script>
 
+<script>
+/* ---------- parent accounts: a parent follows their child's cabinet, read-only, with no messages or feed ---------- */
+(()=>{'use strict';const A=window.A,S=A.S,P=A.app,esc=A.esc||(x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+const PT=['umumi','ders','ev','sinaq','netice','odenis','ugur'];
+const kidErr=r=>r&&r.err==='code'?'Kod tapılmadı. Uşağın kabinetində «Profil və şifrə» bölməsindəki kodu yoxlayın.':r&&r.err==='locked'?'Çox sayda səhv kod yazıldı. 15 dəqiqə sonra yenidən cəhd edin.':r&&r.err==='exists'?'Bu adla valideyn hesabı artıq var. Daxil olun və ya başqa ad yazın.':A.pwErr?A.pwErr(r):'Xəta baş verdi';
+A.loadKids=async()=>{const t=A.tok();if(!t||S.role!=='valideyn')return;const r=await A.rpc('osa_my_kids',{p_token:t});if(!r||!r.ok)return;
+  S.kids=r.kids||[];if(!S.kids.includes(S.viewStu))S.viewStu=S.kids[0]||null;try{P.R.sagird()}catch(e){}};
+/* registration form for a parent */
+A.parentRegHTML=()=>`<form id="prgF" class="fgrid" style="margin-top:12px">
+  <p class="mini full" style="margin:0">Valideyn hesabı ilə uşağınızın sınaq nəticələrini, dərslərini, ev tapşırıqlarını və ödənişlərini izləyirsiniz. Valideyn hesabında mesajlaşma və paylaşımlar yoxdur.</p>
+  <label class="f full">Ad, soyad<input name="ad" required autocomplete="name" placeholder="Məs.: Səbinə Həsənova"></label>
+  <label class="f full">Uşağın kodu<input name="kod" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Məs.: K7MQ2XPA" style="text-transform:uppercase;letter-spacing:.12em"></label>
+  <p class="mini full" style="margin:-6px 0 0">Kodu uşağınız öz kabinetində, «Profil və şifrə» bölməsində görür.</p>
+  <label class="f full">Şifrə (ən azı 6 simvol)<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label>
+  <label class="sw full consent"><input type="checkbox" name="ok" required> <span><button type="button" class="tname" data-privacy>Məxfilik qaydası</button> ilə tanış oldum və razıyam.</span></label>
+  <p class="err full" id="prgE" role="alert" hidden></p>
+  <div class="row end full"><button type="button" class="btn ghost" data-x>Ləğv et</button><button class="btn y">Qeydiyyatdan keç</button></div></form>`;
+A.parentRegBind=body=>{const f=body.querySelector('#prgF');f.onsubmit=async e=>{e.preventDefault();const ad=f.ad.value.trim().replace(/\s+/g,' '),kod=f.kod.value.trim().toUpperCase(),E=f.querySelector('#prgE'),b=f.querySelector('button.y');
+  E.hidden=true;if(A.stus.some(x=>x.n===ad)||A.teachers.some(x=>x.n===ad)||A.ADMINS.includes(ad)){E.hidden=false;E.textContent='Bu ad saytda başqa hesabdadır. Adınızın yanına, məsələn, «(ana)» yazın.';return}
+  b.disabled=true;const r=await A.rpc('osa_parent_register',{p_name:ad,p_pw:f.pw.value,p_code:kod});b.disabled=false;
+  if(!r||!r.ok){E.hidden=false;E.textContent=kidErr(r);return}
+  const x=await A.rpc('osa_login',{p_role:'valideyn',p_name:ad,p_pw:f.pw.value});if(x&&x.ok)A.setTok(x.token);
+  A.parents=A.parents||[];if(!A.parents.some(q=>q.n===ad))A.parents.push({n:ad,ts:Date.now()});A.logA&&A.logA(`${ad} valideyn kimi qeydiyyatdan keçdi (uşağı: ${r.kid})`);A.save&&A.save();
+  A.close();S.role='valideyn';S.user=ad;S.kids=[r.kid];S.viewStu=r.kid;A.toast('Xoş gəldiniz, '+ad);P.go('sagird')}};
+/* the parent's view of the cabinet */
+const addKidHTML=()=>`<form class="card" id="pkF" style="display:grid;gap:10px;max-width:520px"><h3 style="margin:0">Uşaq əlavə et</h3><p class="mini" style="margin:0">Uşağınızın kabinetindəki «Profil və şifrə» bölməsində olan kodu yazın.</p><label class="f">Uşağın kodu<input name="kod" required autocomplete="off" spellcheck="false" maxlength="12" style="text-transform:uppercase;letter-spacing:.12em"></label><div class="row start"><button class="btn y">Əlavə et</button></div></form>`;
+const R0=P.R.sagird;
+P.R.sagird=()=>{if(S.role!=='valideyn')return R0();
+  const kids=S.kids||[],k=S.viewStu&&kids.includes(S.viewStu)?S.viewStu:kids[0]||null;S.viewStu=k;
+  if(!k){document.querySelector('#sSide').innerHTML='';document.querySelector('#sMain').innerHTML=`<h1 class="sm">Salam, ${esc(S.user)}</h1><p class="banner">Hələ heç bir uşaq bağlanmayıb.</p>`+addKidHTML();return}
+  const tabs=P.ST.filter(t=>PT.includes(t[0])),top=`<p class="banner row adminv"><span>👪 <b>${esc(k)}</b> adlı uşağınızın kabinetinə baxırsınız. Burada heç nə dəyişmək olmur.</span>${kids.length>1?`<select id="pkS" aria-label="Uşaq">${kids.map(n=>`<option ${n===k?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<button type="button" class="btn s" data-pkadd>＋ Uşaq əlavə et</button></p>`;
+  P.cab('sagird','#sSide','#sMain',tabs,P.SF,top)};
+document.addEventListener('change',e=>{if(e.target.id==='pkS'&&S.role==='valideyn'){S.viewStu=e.target.value;P.R.sagird()}});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-pkadd]'))return;A.dlg(addKidHTML())});
+document.addEventListener('submit',async e=>{if(e.target.id!=='pkF')return;e.preventDefault();const f=e.target,b=f.querySelector('button.y');b.disabled=true;
+  const r=await A.rpc('osa_parent_add',{p_token:A.tok(),p_code:f.kod.value.trim().toUpperCase()});b.disabled=false;
+  if(!r||!r.ok){A.toast(kidErr(r));return}S.kids=[...new Set([...(S.kids||[]),r.kid])];S.viewStu=r.kid;A.close&&A.close();A.toast(r.kid+' əlavə olundu');P.R.sagird()});
+/* the student's side: the code for parents, and who is linked */
+const codeCard=()=>`<div class="card" id="pcCard" style="display:grid;gap:10px;max-width:520px"><h3 style="margin:0">👪 Valideyn kodu</h3><p class="mini" style="margin:0">Valideyniniz qeydiyyatda «Valideyn kimi» seçib bu kodu yazanda sizin nəticələrinizi, dərslərinizi və ev tapşırıqlarınızı görə bilir. Mesajlarınızı görə bilmir. Kodu yalnız valideyninizə verin.</p><div id="pcBody"><button type="button" class="btn s y" data-pcshow>Kodu göstər</button></div></div>`;
+const pcDraw=r=>{const b=document.querySelector('#pcBody');if(!b)return;if(!r||!r.ok){b.innerHTML=`<p class="err">${esc(A.pwErr?A.pwErr(r):'Xəta')}</p>`;return}
+  b.innerHTML=`<p style="margin:0"><b class="code" style="font-size:22px;letter-spacing:.18em">${esc(r.code)}</b></p><div class="row start" style="margin-top:8px"><button type="button" class="btn s ghost" data-pcnew>Yeni kod</button></div><p class="mini" style="margin:8px 0 0">Yeni kod yaradanda köhnə kod işləmir. Artıq bağlanmış valideynlər qalır.</p>`+
+   (r.parents&&r.parents.length?`<p class="lbl2" style="margin:10px 0 4px">Bağlı valideynlər</p><ul class="wait">${r.parents.map(n=>`<li><div><b>${esc(n)}</b></div><div class="acts"><button type="button" class="btn s ghost" data-pcun="${esc(n)}">Ayır</button></div></li>`).join('')}</ul>`:'<p class="mini" style="margin:8px 0 0">Hələ bağlı valideyn yoxdur.</p>')};
+const SFp=P.SF.profil;P.SF.profil=()=>SFp()+(S.role==='sagird'?codeCard():'');
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pcshow],[data-pcnew],[data-pcun]');if(!b||S.role!=='sagird')return;const t=A.tok();
+  if(b.dataset.pcun!=null){const n=b.dataset.pcun;A.ask('Valideyn ayrılsın?',`${n} bundan sonra sizin kabinetinizi görməyəcək.`,'Ayır',async()=>{await A.rpc('osa_kid_unlink',{p_token:t,p_parent:n});pcDraw(await A.rpc('osa_kid_code',{p_token:t,p_new:false}))},true);return}
+  b.disabled=true;pcDraw(await A.rpc('osa_kid_code',{p_token:t,p_new:b.dataset.pcnew!=null}))});
+if(S.role==='valideyn')setTimeout(A.loadKids,300);
+})();
+</script>
 <script>
 (()=>{'use strict';const A=window.A,S=A.S;
 /* a session restored after reload must still be valid on the server; otherwise log out */
