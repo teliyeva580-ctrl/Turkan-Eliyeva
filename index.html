@@ -166,7 +166,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ncard .nm{aspect-ratio:16/9;background:linear-gradient(135deg,var(--board),#2c5a4a);display:grid;place-items:center;font:800 40px "Noto Sans Math",serif;color:var(--acc);overflow:hidden}
 .ncard .nm img,.ncard .nm video{width:100%;height:100%;object-fit:cover}
 .ncard .nb{padding:16px 18px 20px}
-.ustg{margin:22px 0 10px;font-size:19px}.ustd>summary{list-style:none;display:inline-flex;gap:8px;cursor:pointer}.ustd>summary::-webkit-details-marker{display:none}.ustd[open]>summary span{transform:rotate(180deg)}.ustd>summary span{display:inline-block;transition:transform .2s}.ustgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.ustgrid.u3{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.ustg{margin:20px 0 6px;font-size:18px}.ustl{margin:0;padding-left:20px;max-width:720px;display:grid;gap:6px;line-height:1.55}.ustl li::marker{color:var(--y,#f6b93b)}.ustd>summary{list-style:none;display:inline-flex;gap:8px;cursor:pointer}.ustd>summary::-webkit-details-marker{display:none}.ustd[open]>summary span{transform:rotate(180deg)}.ustd>summary span{display:inline-block;transition:transform .2s}.ustgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.ustgrid.u3{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
 .about{display:grid;gap:28px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
 footer{background:linear-gradient(180deg,#0f211b,#09120f);border-top:1px solid var(--line)}
 footer .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -1117,12 +1117,12 @@ label.sw input[type=checkbox],label.sw input[type=radio]{flex:none}
     </div>
   </div></div>
 
-  <div class="band alt" id="ust"><div class="wrap"><h2 class="rv">Saytımızın üstünlükləri</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">Digər təhsil platformalarından fərqimiz budur: sınaq, canlı dərs, tapşırıq, fənn alətləri, oyunlar və ünsiyyət bir saytda, bir hesabla. Şagird bir yerdən o biri yerə keçmir, müəllim hər şeyi bir paneldən idarə edir.</p>
-    <details class="ustd"><summary class="btn y">Üstünlüklərə bax <span aria-hidden="true">▾</span></summary>
-    <h3 class="ustg">Şagird üçün</h3><div class="grid ustgrid u3"><div class="card hov"><h3>📝 Onlayn sınaq</h3><p class="k">Riyazi düsturlu, şəkilli və dinləmə tapşırıqlı sınaqlar. Nəticə və səhvlər dərhal görünür.</p></div><div class="card hov"><h3>✍️ Ətraflı həll vərəqi</h3><p class="k">Açıq tələb edən tapşırıqlarda həlli ekrandakı vərəqdə qələmlə, riyazi işarələr və fiqurlarla yazırsan. Müəllim yoxlayıb bal və rəy verir.</p></div><div class="card hov"><h3>🏠 Ev tapşırıqları</h3><p class="k">Müəllim tapşırığı qrupa göndərir, şagird cavabı həll vərəqində yazır, müəllim baxıb qiymət verir.</p></div><div class="card hov"><h3>📊 Nəticələrim</h3><p class="k">Bütün sınaq nəticələri, hər suala verdiyin cavab və düzgün cavab bir yerdə.</p></div><div class="card hov"><h3>📚 Dərs yazıları</h3><p class="k">Hər canlı dərs yazılır və mövzusu ilə kabinetdə qalır. Dərsə gələ bilməyən də sonra izləyir.</p></div><div class="card hov"><h3>🎮 Məntiq oyunları və rütbələr</h3><p class="k">Sudoku, KenKen, Kakuro, Nonoqram və başqa oyunlar. Qazandıqca xal toplanır, rütbə yüksəlir, hər ay reytinq var.</p></div></div>
-    <h3 class="ustg">Müəllim üçün</h3><div class="grid ustgrid u3"><div class="card hov"><h3>🎥 Canlı dərs otağı</h3><p class="k">Lövhə, kamera, ekran paylaşımı, çat və dərs yazısı bir otaqda.</p></div><div class="card hov"><h3>🧩 Sınaq qurucusu</h3><p class="k">Tək və çox seçimli, doğru-yanlış, uyğunlaşdırma, açıq və ətraflı həll sualları. Sınaq əvvəlcə bağlı yaranır, hazır olanda açılır.</p></div><div class="card hov"><h3>🎬 Öz video təqdimatı</h3><p class="k">Hər müəllim özünü təqdim edən video yükləyir və ya YouTube linki qoyur. Şagird müəllimi seçməzdən əvvəl baxır.</p></div><div class="card hov"><h3>👥 Qruplar və cədvəl</h3><p class="k">Qruplar, dərs cədvəli, davamiyyət və şagird sorğuları bir paneldə.</p></div><div class="card hov"><h3>💳 Satış və ödənişlər</h3><p class="k">Kitab, PDF və kurs satışı müəllimin öz kartına. Alınan PDF yalnız saytda oxunur, yüklənmir.</p></div><div class="card hov"><h3>🏁 Canlı yarış</h3><p class="k">Sinifə kod verirsən, hamı eyni anda cavab verir, sürətli və düzgün cavab daha çox xal qazanır.</p></div></div>
-    <h3 class="ustg">Fənn alətləri</h3><div class="grid ustgrid"><div class="card hov"><h3>🧮 Riyaziyyat</h3><p class="k">Qrafik qurucu, kvadrat tənlik, kəsrlər, say sistemləri, həndəsi fiqurlar və düstur həll edən.</p></div><div class="card hov"><h3>⚗️ Fizika və kimya</h3><p class="k">Sabitlər, maili atılma, dövri cədvəl, molyar kütlə, reaksiya bərabərləşdirmə.</p></div><div class="card hov"><h3>🧬 Biologiya və coğrafiya</h3><p class="k">DNT → zülal, Pennet cədvəli, ekoloji piramida, iqlim diaqramı, miqyas və məsafə.</p></div><div class="card hov"><h3>🔤 Dillər və tarix</h3><p class="k">Fonetik təhlil, ismin halları, felin zamanları, söz kartları, tələffüz, xronologiya.</p></div></div>
-    <h3 class="ustg">Sosial şəbəkə və ünsiyyət</h3><div class="grid ustgrid"><div class="card hov"><h3>📰 Paylaşımlar</h3><p class="k">Müəllim və şagirdlər paylaşım edir, bəyənir, şərh yazır və bir-birini izləyir.</p></div><div class="card hov"><h3>💬 Mesajlar</h3><p class="k">Müəllimə ayrıca və qrup söhbətində yazmaq. Kiçik siniflər yalnız müəllimlərə yaza bilir.</p></div><div class="card hov"><h3>🛡️ Təhlükəsizlik</h3><p class="k">Şifrələr serverdə şifrələnmiş saxlanılır, telefonlar gizlidir, şəxsi mesajları admin görmür.</p></div><div class="card hov"><h3>©️ Müəllif hüquqları</h3><p class="k">Saytın dizaynı, kodu və müəllimlərin materialları qorunur.</p></div></div>
+    <div class="band alt" id="ust"><div class="wrap"><h2 class="rv">Saytımızın üstünlükləri</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">Sınaq, dərs, tapşırıq və ünsiyyət bir saytda, bir hesabla.</p>
+    <details class="ustd"><summary class="btn y">Ətraflı bax <span aria-hidden="true">▾</span></summary>
+      <h3 class="ustg">Şagird üçün</h3><ul class="ustl"><li>Sınağı onlayn yazırsan, nəticəni və səhvlərini dərhal görürsən.</li><li>Açıq sualların həllini ekrandakı vərəqdə yazırsan, müəllim özü yoxlayır.</li><li>Ev tapşırıqları da buradadır, müəllim baxıb qiymət verir.</li><li>Dərsə gələ bilməsən, yazısına sonra baxırsan.</li><li>Boş vaxtında məntiq oyunları oynayıb xal toplayırsan.</li></ul>
+      <h3 class="ustg">Müəllim üçün</h3><ul class="ustl"><li>Canlı dərsi lövhə, kamera və ekran paylaşımı ilə bir yerdə keçirirsiniz.</li><li>Sınağı özünüz hazırlayırsınız: test, açıq sual, ətraflı həll.</li><li>Qruplar, cədvəl və davamiyyət bir paneldədir.</li><li>Kitab, PDF və sınaqlarınızı satırsınız, ödəniş öz kartınıza gəlir.</li><li>Sinifdə canlı yarış keçirə bilərsiniz.</li><li>Özünüzü tanıdan video qoya bilərsiniz.</li></ul>
+      <h3 class="ustg">Fənn alətləri</h3><ul class="ustl"><li>Riyaziyyat, fizika, kimya, biologiya, coğrafiya, dil və tarix üçün kiçik köməkçi alətlər: qrafik qurmaq, tənlik həll etmək, dövri cədvəl və s.</li></ul>
+      <h3 class="ustg">Ünsiyyət və təhlükəsizlik</h3><ul class="ustl"><li>Paylaşım edir, bir-birinizi izləyirsiniz.</li><li>Müəllimə yazmaq olur. Kiçik siniflər yalnız müəllimə yaza bilir.</li><li>Valideyn uşağının nəticələrini öz hesabından izləyir.</li><li>Şifrələr qorunur, telefon nömrələri heç kimə görünmür.</li></ul>
     </details>
   </div></div>
   <div class="band" id="fenn"><div class="wrap"><h2 class="rv">Fənlərimiz</h2><p class="note" style="margin-top:-8px;margin-bottom:16px">14 fənn üzrə dərs, sınaq və hazırlıq. Fənni seçin: müəllimlərini, sınaqlarını görün və kursa yazılın.</p><div class="subjg" id="subjList"></div></div></div>
@@ -1627,7 +1627,9 @@ function mergeDms(a,b){const out={...a};for(const id in b){const x=b[id],y=out[i
   const seen=new Map();for(const m of [...(y.m||[]),...(x.m||[])]){const p=seen.get(m.id);seen.set(m.id,p&&p.del?p:m)}
   /* «cleared for me» times: keep the later one */
   const h={...(y.h||{})};for(const k in x.h||{})h[k]=Math.max(h[k]||0,x.h[k]);
-  out[id]={...y,...x,m:[...seen.values()].sort((p,q)=>p.ts-q.ts),r:{...(y.r||{}),...(x.r||{})},h}}return out}
+  /* «read up to» times: keep the later one too, or two open windows keep undoing each other */
+  const r={...(y.r||{})};for(const k in x.r||{})r[k]=Math.max(r[k]||0,x.r[k]);
+  out[id]={...y,...x,m:[...seen.values()].sort((p,q)=>p.ts-q.ts),r,h}}return out}
 function applyKey(k,json){let v;try{v=JSON.parse(json)}catch(e){return false}if(v==null)return false;
   if(k==='dms')v=mergeDms(A.dms||{},v);A[k]=v;if(k==='teachers'&&A.ensureAdminT)A.ensureAdminT();if((k==='tests'||k==='quizzes')&&A.ensureSamples)A.ensureSamples();last[k]=JSON.stringify(A[k],rep);return true}
 
@@ -2640,11 +2642,14 @@ function testFlow(id){const t=A.test(id);if(!t)return;if(A.closedFor(t)){A.toast
 
 /* ---------- cabinets: side tabs, one section at a time ---------- */
 /* on phones the side tabs fold into one «Bölmələr» button that opens all sections as a grid */
+/* the number shown on a section: what is new since that section was last opened (shared by every place that writes a counter) */
+A.seenBadge=(v,tab,r,open)=>{const n=+r;if(!(n>0))return r;const SK='osa_seen:'+(S.user||'');let seen={};try{seen=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){}
+  const k=v+':'+tab;if(open||(seen[k]||0)>n){seen[k]=n;try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}}const d=n-(seen[k]||0);return d>0?d:''};
+const openTab=v=>(S.tab&&S.tab[v])||'';
 function cab(v,side,main,tabs,fns,top=''){const cur=S.tab[v]&&tabs.some(t=>t[0]===S.tab[v])?S.tab[v]:tabs[0][0];S.tab[v]=cur;
   /* a number on a section goes away once that section has been opened; it comes back only when something new arrives */
-  let seen={};const SK='osa_seen:'+(S.user||'');try{seen=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){}
-  const raw=t=>t[2]?t[2]()||'':'',badge=t=>{const r=raw(t),n=+r,k=v+':'+t[0];if(!(n>0))return r;if(t[0]===cur||(seen[k]||0)>n)seen[k]=n;const d=n-(seen[k]||0);return d>0?d:''};
-  const tot=tabs.reduce((s,t)=>s+(+badge(t)||0),0),curT=tabs.find(t=>t[0]===cur);try{localStorage.setItem(SK,JSON.stringify(seen))}catch(e){}
+  const raw=t=>t[2]?t[2]()||'':'',badge=t=>A.seenBadge(v,t[0],raw(t),t[0]===cur);
+  const tot=tabs.reduce((s,t)=>s+(+badge(t)||0),0),curT=tabs.find(t=>t[0]===cur);
   const sd=$(side),wasOpen=sd.classList.contains('open'),same=cab.last&&cab.last[v]===cur;cab.last=cab.last||{};cab.last[v]=cur;
   const sh=`<button type="button" class="sidet" data-sidet aria-expanded="false"><span class="hb" aria-hidden="true"><i></i><i></i><i></i></span><span>Bölmə: <b>${curT[1]}</b></span>${tot?`<em>${tot}</em>`:''}</button><div class="sidel">`+tabs.map(t=>`<button data-tab="${t[0]}" data-v="${v}" class="${t[0]===cur?'on':''}" ${t[0]===cur?'aria-current="page"':''}>${t[1]}<em>${badge(t)}</em></button>`).join('')+'</div>';
   /* the menu is only rebuilt when it really changed, and a page that is only refreshed does not fade in again (no flicker) */
@@ -3224,7 +3229,7 @@ const msgLock=n=>`<h2>Mesajlar</h2><p class="lock">Bu, <b>${esc(n)}</b> adlı is
 P.SF.mesaj=()=>S.role==='sagird'?msgsHTML():msgLock(P.who());
 P.MF.mesaj=()=>S.role==='muellim'||P.meT()===S.user?msgsHTML():msgLock(P.meT());
 document.addEventListener('click',e=>{if(!e.target.closest('[data-mymsg]'))return;const v=P.cabOf(S.role);S.viewStu=null;S.tab[v]='mesaj';if(location.hash==='#'+v)P.R[v]();else P.go(v)});
-function badges(){$$('.side [data-tab="mesaj"] em').forEach(e=>e.textContent=dmBadge());
+function badges(){$$('.side [data-tab="mesaj"] em').forEach(e=>{const v=e.closest('[data-v]')?.dataset.v||'';e.textContent=A.seenBadge(v,'mesaj',dmBadge(),(S.tab||{})[v]==='mesaj')});
   $$('.side').forEach(sd=>{const t=$('.sidet',sd);if(!t)return;const n=$$('.sidel em',sd).reduce((s,e)=>s+(+e.textContent||0),0);let em=$('em',t);if(!n){em&&em.remove();return}if(!em){em=document.createElement('em');t.append(em)}em.textContent=n})}
 function afterRender(){if($('#msgs')){scrollBody();markRead()}}
 ['admin','muellim','sagird'].forEach(v=>{const f=P.R[v];P.R[v]=()=>{f();afterRender();if(v==='muellim')quizAfter()}});
@@ -3562,7 +3567,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='hwF')return;e.preventDe
   if(!$('#hwQ').textContent.trim()&&!hwImg){A.toast('Tapşırığın mətnini yazın');return}
   const h={id:'h'+Date.now().toString(36),g:f.g.value,by:S.role==='admin'?S.user:P.meT(),t:f.t.value.trim(),q,img:hwImg,due:f.due.value,pts:+f.pts.value||5,ts:Date.now()};
   A.hw.push(h);hwImg=null;A.logA(`${h.by} ${h.g} qrupuna ev tapşırığı verdi: ${h.t}`);A.toast('Tapşırıq verildi: qrupun şagirdləri kabinetində görür');A.save();redraw()});
-A.onData(ks=>{if(ks.includes('results')&&S.role&&S.role!=='sagird')$$('.side [data-tab="yoxla"] em').forEach(x=>x.textContent=badge())});
+A.onData(ks=>{if(ks.includes('results')&&S.role&&S.role!=='sagird')$$('.side [data-tab="yoxla"] em').forEach(x=>{const v=x.closest('[data-v]')?.dataset.v||'';x.textContent=A.seenBadge(v,'yoxla',badge(),(S.tab||{})[v]==='yoxla')})});
 {const v=P.curH;if(v==='muellim'||v==='admin')P.R[v]()}
 })();
 
