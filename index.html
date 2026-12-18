@@ -1830,7 +1830,7 @@ addEventListener('online',()=>{failN=0;flushSoon(0)});
   async function putBlob(blob,mime){const name=(await hex(await blob.arrayBuffer()))+'.'+(EXT[mime]||mime.split('/')[1].replace(/[^a-z0-9]/g,'')||'bin');
     const url=A.SB_URL+'/storage/v1/object/public/'+BUCKET+'/'+name;
     const r=await fetch(A.SB_URL+'/storage/v1/object/'+BUCKET+'/'+name,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':mime,'cache-control':'31536000'},body:blob});
-    if(!r.ok){const t=await r.text().catch(()=>'');if(!(r.status===409||/exist|duplicate/i.test(t))){const e=new Error('store '+r.status+(/size|large|exceed/i.test(t)?' (fayl çox böyükdür)':''));e.big=/size|large|exceed/i.test(t)||r.status===413;throw e}}
+    if(!r.ok){const t=await r.text().catch(()=>'');if(!(r.status===409||/exist|duplicate/i.test(t))){const e=new Error(r.status+' '+String(t).replace(/<[^>]*>/g,'').slice(0,240));e.big=/size|large|exceed/i.test(t)||r.status===413;throw e}}
     return url}
   /* for the rest of the site: a picture (data: link) or a file (Blob) goes to the store and its link comes back */
   A.storePut=x=>put(x);
@@ -2190,7 +2190,7 @@ A.openDoc=async f=>{if(!f)return;
   catch(err){A.info('PDF açıla bilmədi','<p>PDF-i oxuyan kitabxana (pdf.js) internetdən yüklənir və bu dəfə yüklənmədi, ya da fayl zədəlidir. İnternet bağlantısını yoxlayıb yenidən cəhd edin.</p>');return}
   const n=doc.numPages;
   /* the whole file goes to the store once; the board and the students only get its link and the page count */
-  let url=null,why='';if(A.storePut){A.toast(`PDF yüklənir (${n} səhifə)…`);try{url=await A.storePut(new Blob([buf],{type:'application/pdf'}))}catch(e){why=e.big?'big':'store'}}
+  let url=null,why='';if(A.storePut){A.toast(`PDF yüklənir (${n} səhifə)…`);try{url=await A.storePut(new Blob([buf],{type:'application/pdf'}))}catch(e){why=e.big?'big':'store';A._storeErr=(e&&e.message||String(e))+' · '+(buf.byteLength/1048576).toFixed(1)+' MB'}}
   if(url){const first=B.pages.length,op={o:'pdf',url,n,name};addPdfPages(B.pages,op);rec(op);B.go(first);A.paint();
     A.toast(`«${f.name}»: ${n} səhifənin hamısı açıldı. Səhifə nömrəsini lövhənin altındakı xanaya yazıb Enter basın.`);return}
   /* no file store yet: the old way, pages as pictures (at most 40) */
@@ -2200,7 +2200,7 @@ A.openDoc=async f=>{if(!f)return;
     await p.render({canvasContext:x,viewport:v}).promise;const at=B.pg;B.newPage(null,`${name} · səh. ${i}`);B.put(imgObj(c.toDataURL('image/jpeg',.8),c.width,c.height,.96));
     if(i===1){B.go(first);A.paint()}else{if(B.pg!==at)B.go(at)}await new Promise(r=>setTimeout(r,0))}
   if(B.pg<first)B.go(first);
-  A.info('PDF-in yalnız ilk '+m+' səhifəsi açıldı',why==='big'?'<p>Fayl anbarın icazə verdiyi ölçüdən böyükdür. Supabase-də <b>OSA-fayl-limiti.sql</b> faylını işə salın, onda 50 MB-a qədər PDF-in bütün səhifələri açılacaq.</p>':'<p>PDF-in bütün səhifələrini açmaq üçün fayl anbarı lazımdır. Supabase-də <b>OSA-fayl-anbari.sql</b> faylını işə salın.</p>')};
+  A.info('PDF-in yalnız ilk '+m+' səhifəsi açıldı',why==='big'?'<p>Fayl anbarın icazə verdiyi ölçüdən böyükdür. Supabase-də <b>OSA-fayl-limiti.sql</b> faylını işə salın, onda 50 MB-a qədər PDF-in bütün səhifələri açılacaq.</p>':'<p>PDF-in bütün səhifələrini açmaq üçün fayl anbarı lazımdır. Supabase-də <b>OSA-fayl-anbari.sql</b> faylını işə salın.</p>')+(A._storeErr?'<p class="mini">Serverin cavabı: <code>'+A.esc(A._storeErr)+'</code></p>':''))};
 
 })();
 
