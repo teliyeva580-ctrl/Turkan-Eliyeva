@@ -2200,7 +2200,7 @@ A.openDoc=async f=>{if(!f)return;
     await p.render({canvasContext:x,viewport:v}).promise;const at=B.pg;B.newPage(null,`${name} · səh. ${i}`);B.put(imgObj(c.toDataURL('image/jpeg',.8),c.width,c.height,.96));
     if(i===1){B.go(first);A.paint()}else{if(B.pg!==at)B.go(at)}await new Promise(r=>setTimeout(r,0))}
   if(B.pg<first)B.go(first);
-  A.info('PDF-in yalnız ilk '+m+' səhifəsi açıldı',why==='big'?'<p>Fayl anbarın icazə verdiyi ölçüdən böyükdür. Supabase-də <b>OSA-fayl-limiti.sql</b> faylını işə salın, onda 50 MB-a qədər PDF-in bütün səhifələri açılacaq.</p>':'<p>PDF-in bütün səhifələrini açmaq üçün fayl anbarı lazımdır. Supabase-də <b>OSA-fayl-anbari.sql</b> faylını işə salın.</p>')+(A._storeErr?'<p class="mini">Serverin cavabı: <code>'+A.esc(A._storeErr)+'</code></p>':''))};
+  A.info('PDF-in yalnız ilk '+m+' səhifəsi açıldı',why==='big'?'<p>Fayl anbarın icazə verdiyi ölçüdən böyükdür. Supabase-də <b>OSA-fayl-limiti.sql</b> faylını işə salın, onda 50 MB-a qədər PDF-in bütün səhifələri açılacaq.</p>':'<p>PDF-in bütün səhifələrini açmaq üçün fayl anbarı lazımdır. Supabase-də <b>OSA-fayl-anbari.sql</b> faylını işə salın.</p>'+(A._storeErr?'<p class="mini">Serverin cavabı: <code>'+A.esc(A._storeErr)+'</code></p>':''))};
 
 })();
 
@@ -6264,10 +6264,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){fold(false);if(A.B&
 /* the back button on a phone first leaves full screen, and asks before leaving a live lesson */
 let backOk=false;A.leaveLesson=()=>{backOk=true;setTimeout(()=>backOk=false,1500)};
 document.addEventListener('click',e=>{if(e.target.closest('#v-ders a[href],[data-logout],#bEnd'))A.leaveLesson()},true);
-addEventListener('popstate',()=>{const was=document.body.dataset.view==='ders';if(!was||backOk)return;const P=A.app;if(!P||!P.RM)return;
-  const h=P.curH==='ders-sagird'?'#ders-sagird':'#ders';
+let lastDers='#ders';addEventListener('hashchange',()=>{if(/^#ders/.test(location.hash))lastDers=location.hash.split('?')[0]});if(/^#ders/.test(location.hash))lastDers=location.hash;
+addEventListener('popstate',()=>{const was=document.body.dataset.view==='ders';if(!was||backOk||/^#ders/.test(location.hash))return;const P=A.app;if(!P||!P.RM)return;
+  const h=lastDers;
   if(document.body.classList.contains('bfull')){history.pushState(null,'',h);A.toggleFull&&A.toggleFull(false);return}
-  history.pushState(null,'',h);A.ask&&A.ask('Dərsdən çıxırsınız?','Canlı dərs davam edir. Çıxmaq istəyirsiniz?','Çıx',()=>{backOk=true;location.hash=P.curH==='ders-sagird'?'#sagird':'#muellim'},true)});
+  history.pushState(null,'',h);A.ask&&A.ask('Dərsdən çıxırsınız?','Canlı dərs davam edir. Çıxmaq istəyirsiniz?','Çıx',()=>{backOk=true;location.hash=S.role==='sagird'?'#sagird':S.role==='admin'?'#admin':'#muellim'},true)});
 const tick=()=>{if(document.body.dataset.view==='ders')build();else fold(false)};
 addEventListener('hashchange',()=>setTimeout(tick,50));setInterval(tick,1500);setTimeout(tick,300);
 })();
