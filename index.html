@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=Noto+Sans+Math&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=Noto+Sans+Math&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE lively learning platform, confident and warm, at night
    IDEA a lit classroom after dark: slate-green chalkboard, glowing chalk colours, maths floating in the air
@@ -157,6 +157,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .ava{width:100%;aspect-ratio:4/3;border-radius:12px;background:linear-gradient(135deg,var(--board),#2c5a4a);display:grid;place-items:center;color:var(--acc);font:800 46px "Inter Tight",sans-serif;margin-bottom:14px;overflow:hidden;cursor:pointer;transition:transform .4s}
 .card:hover .ava{transform:scale(1.02)}
 .ava img{width:100%;height:100%;object-fit:cover}
+.srx{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .tname{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:rgba(246,185,59,0.7);text-underline-offset:5px;text-decoration-thickness:2px}
 .tname:hover{color:var(--acc)}
 .book{display:grid;grid-template-columns:70px minmax(0,1fr);gap:16px;align-items:start}
@@ -1834,9 +1835,9 @@ addEventListener('online',()=>{failN=0;flushSoon(0)});
   setInterval(run,5000);setTimeout(run,3000)})();
 /* one address for everyone: each address keeps its own copy in the browser, so the old addresses send the visitor to the main one,
    but only after everything this browser was still holding has reached the server */
-(()=>{const h=location.hostname.toLowerCase();if(!/\.vercel\.app$/.test(h)&&h!=='www.onlaynsinaqakademiyasi.com')return;
+(()=>{const h=location.hostname.toLowerCase();if(!/\.vercel\.app$/.test(h))return;
   const t=setInterval(()=>{if(!ready||failN||DBK.some(k=>pend[k].size)||inflight.size||/^#(ders|sinaq)/.test(location.hash))return;clearInterval(t);
-    location.replace('https://onlaynsinaqakademiyasi.com/'+location.search+location.hash)},800)})();
+    location.replace('https://www.onlaynsinaqakademiyasi.com/'+location.search+location.hash)},800)})();
 
 /* ---------- live messages ---------- */
 const TAB=Math.random().toString(36).slice(2,10);A.TAB=TAB;
@@ -2504,13 +2505,13 @@ let tsSubj='';
 /* the 14 subjects: each card shows how many teachers and free tests it has */
 /* the whole card opens the subject's own page: its teachers and its tests */
 function subjList(){$('#subjList').innerHTML=A.SUBJ.map((s,i)=>{const nt=A.teachers.filter(t=>A.tHas(t,s)).length,nx=A.tests.filter(t=>t.pub&&t.subj===s).length;
-  return stag(`<div class="card hov subj" data-fp="${i}" role="link" tabindex="0" aria-label="${esc(s)}: müəllimlər və sınaqlar"><span class="sic" aria-hidden="true">${esc(A.SUBJ_IC[s]||'✦')}</span><h3>${esc(s)}</h3><p class="mini">${nt?nt+' müəllim':'Müəllim tezliklə'} · ${nx} sınaq</p><div class="row start"><button class="btn s ghost" data-subjt="${esc(s)}">Müəllimlər</button><button class="btn s ghost" data-subjx="${esc(s)}">Sınaqlar</button></div></div>`,i)}).join('')}
+  return stag(`<div class="card hov subj" data-fp="${i}" role="link" tabindex="0"><span class="sic" aria-hidden="true">${esc(A.SUBJ_IC[s]||'✦')}</span><h3>${esc(s)}</h3><p class="mini">${nt?nt+' müəllim':'Müəllim tezliklə'} · ${nx} sınaq</p><div class="row start"><button class="btn s ghost" data-subjt="${esc(s)}">Müəllimlər</button><button class="btn s ghost" data-subjx="${esc(s)}">Sınaqlar</button></div></div>`,i)}).join('')}
 const testCard=(t,i)=>stag(`<div class="card hov"><div class="row start" style="margin-bottom:10px">${t.p?tg('Ödənişli · '+A.money(t.p),'y'):tg('Pulsuz','g')}${tg(t.subj)}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq</p><p class="k" style="margin-top:-4px">Müəllim: <b>${esc(t.by||'—')}</b></p><button class="btn ${t.p?'':'m'}" data-test="${t.id}">${t.p?'Ödə və başla':'Başla'}</button></div>`,i);
 function testList(){const subs=A.SUBJ.filter(s=>A.tests.some(t=>t.pub&&t.subj===s)),ts=A.tests.filter(t=>t.pub&&(!tsSubj||t.subj===tsSubj));
   $('#testF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tsSubj?'on':''}" data-xsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
   $('#testList').innerHTML=ts.map(testCard).join('')||'<p class="empty">Bu fənn üzrə hələ sınaq yoxdur.</p>'}
 /* a teacher's card on the home page and on a subject page: big photo, subjects, experience, education, short text */
-const tCard=(t,k)=>{const i=A.teachers.indexOf(t);return stag(`<div class="card hov tcard"><div class="ava" data-teach="${i}" role="button" tabindex="0" aria-label="${esc(t.n)}: önizləmə">${t.ph?`<img src="${t.ph}" alt="${esc(t.n)}">`:esc(A.ini(t.n))}${A.hasPv(t)?'<span class="pvb" aria-hidden="true">▶</span>':''}${t.adm?'<span class="tbadge">'+esc(A.titleOf(t.n))+'</span>':''}</div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button></h3><p class="k">${esc(A.tF(t))}${t.y?' · '+esc(t.y):''}</p>${A.rateBadge?A.rateBadge(t.n):''}${t.e?`<p class="mini tedu">🎓 ${esc(t.e)}</p>`:''}${t.pi||t.b?`<p class="mini tclip">${esc(t.pi||t.b)}</p>`:''}<div class="row start"><button class="btn s ghost" data-teach="${i}">${A.hasPv(t)?'▶ Önizləmə':'Ətraflı'}</button><button class="btn s y" data-tpick="${i}">Müəllimi seç</button>${A.folBtn?A.folBtn(t.n):''}</div></div>`,k)};
+const tCard=(t,k)=>{const i=A.teachers.indexOf(t);return stag(`<div class="card hov tcard"><div class="ava" data-teach="${i}" role="button" tabindex="0" ><span class="srx">${esc(t.n)}: önizləmə</span>${t.ph?`<img src="${t.ph}" alt="">`:`<span aria-hidden="true">${esc(A.ini(t.n))}</span>`}${A.hasPv(t)?'<span class="pvb" aria-hidden="true">▶</span>':''}${t.adm?'<span class="tbadge" aria-hidden="true">'+esc(A.titleOf(t.n))+'</span>':''}</div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button></h3><p class="k">${esc(A.tF(t))}${t.y?' · '+esc(t.y):''}</p>${A.rateBadge?A.rateBadge(t.n):''}${t.e?`<p class="mini tedu">🎓 ${esc(t.e)}</p>`:''}${t.pi||t.b?`<p class="mini tclip">${esc(t.pi||t.b)}</p>`:''}<div class="row start"><button class="btn s ghost" data-teach="${i}">${A.hasPv(t)?'▶ Önizləmə':'Ətraflı'}</button><button class="btn s y" data-tpick="${i}">Müəllimi seç</button>${A.folBtn?A.folBtn(t.n):''}</div></div>`,k)};
 const noTeach=s=>`<div class="card empty-c"><span class="sic" aria-hidden="true">${esc(A.SUBJ_IC[s]||'✦')}</span><h3>${esc(s)}: müəllim tezliklə əlavə olunacaq</h3><p class="mini">Bu fənn üzrə qrup açılanda kursa yazıla bilərsiniz. İndi pulsuz sınağı həll edin və ya bizə yazın.</p><div class="row start"><a class="btn s wa" href="${A.waLink('Salam! '+s+' fənni üzrə kursla maraqlanıram.')}" target="_blank" rel="noopener">WhatsApp-da yaz</a><button class="btn s ghost" data-regt>Müəllim kimi qoşul</button></div></div>`;
 function teachList(){const subs=A.SUBJ,ts=A.teachers.filter(t=>!tSubj||A.tHas(t,tSubj));
   $('#teachF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tSubj?'on':''}" data-tsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
@@ -2923,7 +2924,7 @@ A.bus.on('lesson',(m,from)=>{
    case 'notes':if(!host){RM.notes=m.notes;notes()}break;
    case 'emo':flyEmo(m.em,m.n);if(m.em==='✋'&&host){const p=RM.ppl.find(x=>x.n===m.n);if(p){p.hand=!p.hand;sys(m.n+(p.hand?' əl qaldırdı ✋':' əlini endirdi'));ppl();cams()}}break;
    case 'kick':if(!host&&m.n===S.user){RM=null;A.B.reset();go('sagird');A.info('Dərsdən çıxarıldınız','<p>Müəllim sizi bu dərsdən çıxardı.</p>')}break;
-   case 'end':if(!host){const el=A.lessons.find(x=>x.g===d.g);if(el)el.st='Bitib';RM=null;A.B.reset();go('sagird');A.info('Dərs bitdi','<p>Müəllim dərsi bitirdi. Dərsin yazısı «Dərslərim və yazılar» bölməsindədir.</p>')}break}});
+   case 'end':if(!host){const el=A.lessons.find(x=>x.g===m.g);if(el)el.st='Bitib';RM=null;A.B.reset();go('sagird');A.info('Dərs bitdi','<p>Müəllim dərsi bitirdi. Dərsin yazısı «Dərslərim və yazılar» bölməsindədir.</p>')}break}});
 function startLesson(gid,student){const g=A.grp(gid);if(!g)return;S.group=gid;
   if(!RM||RM.g!==gid){A.B.reset();const ppl=g.s.map(n=>({n,late:null,j:null,cam:false,mic:false,hand:false,out:false}));
     RM={g:gid,name:g.id+' '+g.subj,start:Date.now(),dur:+g.dur||60,spen:false,rec:true,segs:[[0,null]],chat:[{id:mid(),w:'Sistem',x:'Dərs başladı. Yazı aparılır: müəllim istədiyi vaxt dayandırıb yenidən başlada bilər.',t:A.hm(new Date()),ts:Date.now(),sys:1}],notes:[],ppl,teacher:g.t};
@@ -5438,11 +5439,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-spdel],[da
 const prevN2=A.moreNotifs;A.moreNotifs=(add,r,n,out)=>{if(prevN2)prevN2(add,r,n,out);if(r==='admin')(A.spam||[]).filter(s=>s.st==='Gözləyir').forEach(s=>add(s.ts,'⚑',`Spam şikayəti: ${s.w} · «${String(s.x).slice(0,50)}»`,'admin','spam'))};
 
 /* ========== header: when the section links do not fit next to the buttons, they fold into the menu ========== */
-function crowdFix(){const hd=$('#hdr'),l=$('#links'),ac=$('#acts');if(!hd||!l||!ac||!hd.classList.contains('home'))return;hd.classList.remove('crowd');
+let cfq=0;const crowdQ=()=>{if(!cfq)cfq=requestAnimationFrame(()=>{cfq=0;crowdFix()})};
+function crowdFix(){const hd=$('#hdr'),l=$('#links'),ac=$('#acts');if(!hd||!l||!ac||!hd.classList.contains('home'))return;if(hd.classList.contains('crowd'))hd.classList.remove('crowd');
   const lr=l.getBoundingClientRect(),ar0=ac.getBoundingClientRect(),kids=[...ac.children].filter(x=>x.offsetParent),ar={top:ar0.top,bottom:ar0.bottom,width:ar0.width,left:Math.min(ar0.left,...kids.map(x=>x.getBoundingClientRect().left))},lg=(hd.querySelector('.logo')||l).getBoundingClientRect();
-  if(l.scrollWidth>l.clientWidth+4||(lr.width&&ar.width&&lr.top<ar.bottom&&ar.top<lr.bottom&&(lr.right>ar.left+2||lr.left<lg.right-2)))hd.classList.add('crowd')}
-{const ac=$('#acts');if(ac)new MutationObserver(()=>requestAnimationFrame(crowdFix)).observe(ac,{childList:true,subtree:true});const hd=$('#hdr');if(hd)new MutationObserver(m=>{if(m.some(x=>x.attributeName==='class'&&!hd.classList.contains('crowd')))requestAnimationFrame(crowdFix)}).observe(hd,{attributes:true,attributeFilter:['class']})}
-addEventListener('resize',()=>requestAnimationFrame(crowdFix));if(document.fonts)document.fonts.ready.then(crowdFix);setTimeout(crowdFix,500);
+  if(l.scrollWidth>l.clientWidth+4||(lr.width&&ar.width&&lr.top<ar.bottom&&ar.top<lr.bottom&&(lr.right>ar.left+2||lr.left<lg.right-2))&&!hd.classList.contains('crowd'))hd.classList.add('crowd')}
+{const ac=$('#acts');if(ac)new MutationObserver(crowdQ).observe(ac,{childList:true,subtree:true});const hd=$('#hdr');if(hd)new MutationObserver(m=>{if(m.some(x=>x.attributeName==='class'&&x.oldValue!==hd.className&&!hd.classList.contains('crowd')))crowdQ()}).observe(hd,{attributes:true,attributeFilter:['class'],attributeOldValue:true})}
+addEventListener('resize',crowdQ);if(document.fonts)document.fonts.ready.then(crowdFix);setTimeout(crowdFix,500);
 
 /* ========== seasonal decoration: snow, New Year tree, sakura, golden leaves ========== */
 const THEMES=[['auto','📅 Avtomatik (tarixə görə)'],['winter','❄️ Qış: qar'],['newyear','🎄 Yeni il: yolka və qar'],['spring','🌸 Yaz: sakura və çiçəklər'],['autumn','🍂 Payız: qızılı yarpaqlar'],['none','Söndür']];
@@ -5455,10 +5457,12 @@ function mkPart(init){const W=innerWidth,H=innerHeight;const p={x:Math.random()*
   else if(th==='spring'){p.s=5+Math.random()*5;p.vy=.6+Math.random()*.9;p.vx=.3+Math.random()*.6;p.flower=Math.random()<.12}
   else{p.s=8+Math.random()*8;p.vy=.7+Math.random()*1;p.vx=(Math.random()-.5)*.8;p.hue=30+Math.random()*25}return p}
 const busy=()=>['ders','sinaq','izle','sinaq-hazirla'].includes(document.body.dataset.view);
-function draw(){if(busy()){ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';raf=0;return}cv.style.display='';ctx.clearRect(0,0,cv.width,cv.height);const dpr=devicePixelRatio||1;
+let lastF=0;
+function draw(t){if(t&&t-lastF<31){raf=document.hidden?0:requestAnimationFrame(draw);return}lastF=t||0;if(busy()){ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';raf=0;return}cv.style.display='';ctx.clearRect(0,0,cv.width,cv.height);const dpr=devicePixelRatio||1;
   for(const p of parts){p.ph+=.02;p.x+=p.vx+Math.sin(p.ph)*.3;p.y+=p.vy;p.r+=p.vr;if(p.y>innerHeight+20||p.x>innerWidth+30||p.x<-30)Object.assign(p,mkPart(false));
+    if(th==='winter'||th==='newyear'){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(p.x*dpr,p.y*dpr,p.s*dpr,0,7);ctx.fill();continue}
     ctx.save();ctx.translate(p.x*dpr,p.y*dpr);ctx.rotate(p.r);ctx.scale(dpr,dpr);
-    if(th==='winter'||th==='newyear'){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(0,0,p.s,0,7);ctx.fill()}
+    if(false){}
     else if(th==='spring'){if(p.flower){ctx.font=`${p.s*2.2}px serif`;ctx.fillText('🌸',-p.s,p.s)}else{ctx.fillStyle='rgba(255,183,205,.92)';ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.6,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,140,175,.8)';ctx.beginPath();ctx.ellipse(p.s*.3,0,p.s*.35,p.s*.2,0,0,7);ctx.fill()}}
     else{ctx.fillStyle=`hsla(${p.hue},85%,52%,.92)`;ctx.beginPath();ctx.moveTo(0,-p.s);ctx.quadraticCurveTo(p.s*.8,0,0,p.s);ctx.quadraticCurveTo(-p.s*.8,0,0,-p.s);ctx.fill();ctx.strokeStyle='rgba(120,70,10,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-p.s);ctx.lineTo(0,p.s);ctx.stroke()}
     ctx.restore()}
@@ -5473,7 +5477,7 @@ function applyTheme(){const t=curTheme();if(t===th)return;th=t;document.body.cla
   if(reduce){draw();cancelAnimationFrame(raf);raf=0}else raf=requestAnimationFrame(draw)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cv&&!raf&&!reduce)raf=requestAnimationFrame(draw)});
 addEventListener('hashchange',()=>setTimeout(()=>{if(cv&&!raf&&!reduce&&!document.hidden)raf=requestAnimationFrame(draw)},50));
-A.onData(ks=>{if(ks.includes('cfg'))applyTheme()});setTimeout(applyTheme,300);setInterval(applyTheme,36e5);
+A.onData(ks=>{if(ks.includes('cfg')&&th)applyTheme()});(document.readyState==='complete'?Promise.resolve():new Promise(r=>addEventListener('load',r,{once:true}))).then(()=>setTimeout(applyTheme,2500));setInterval(applyTheme,36e5);
 const gorunus=()=>{const cur=(A.cfg&&A.cfg.theme)||'auto';return`<h2>Görünüş: mövsüm temaları</h2><p class="lock">Saytın hamı üçün görünüşü. «Avtomatik» seçilsə, tarixə görə özü dəyişir: dekabrın 20-dən yanvarın 14-dək Yeni il (yolka və qar), qışda qar, yazda sakura və çiçəklər, payızda qızılı yarpaqlar, yayda tema yoxdur. Dəyişiklik dərhal bütün istifadəçilərdə görünür. Canlı dərsdə və sınaqda tema göstərilmir.</p>
   <div class="card"><div class="thopts">${THEMES.map(([k,n])=>`<label><input type="radio" name="thm" value="${k}" ${cur===k?'checked':''}> ${n}</label>`).join('')}</div><p class="mini" style="margin:10px 0 0">İndi göstərilən: <b>${esc((THEMES.find(x=>x[0]===curTheme())||['','Tema yoxdur'])[1])}</b></p></div>`};
 addTab(P.AT,'xeber',['gorunus','Görünüş (temalar)'],P.AF,gorunus);
@@ -6075,6 +6079,7 @@ const LETTER=/[A-Za-zƏəĞğIıİiŞşÇçÖöÜü]/;
 /* lüğəti hazırla: tam sətirlər + {0} şablonları */
 const exact=new Map(),pats=[],byHead=new Map();
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+let prepped=false;function prep(){if(prepped)return;prepped=true;
 for(const k in DICT){
   const v=DICT[k];if(!v||v===k)continue;
   if(!/\{\d+\}/.test(k)){exact.set(norm(k),v);continue}
@@ -6087,10 +6092,10 @@ for(const k in DICT){
   if(head.length===2){if(!byHead.has(head))byHead.set(head,[]);byHead.get(head).push(p)}else pats.push(p);
 }
 const sortL=a=>a.sort((x,y)=>y.len-x.len);
-sortL(pats);byHead.forEach(sortL);
+sortL(pats);byHead.forEach(sortL);}
 const viaPat=(t,list)=>{if(!list)return null;for(const p of list){const m=t.match(p.re);if(m){const g={};p.order.forEach((n,i)=>g[n]=m[i+1]);return p.v.replace(/\{(\d+)\}/g,(_,n)=>{const x=g[n];return x==null?'':(tr(x)||x)})}}return null};
 function tr(s){
-  if(!s)return null;const t=norm(s);if(!t||!LETTER.test(t))return null;
+  if(!s)return null;prep();const t=norm(s);if(!t||!LETTER.test(t))return null;
   const e=exact.get(t);if(e!=null)return e;
   if(t.length>600)return null;
   const v=viaPat(t,byHead.get(t.slice(0,2)))||viaPat(t,pats);if(v!=null)return v;
