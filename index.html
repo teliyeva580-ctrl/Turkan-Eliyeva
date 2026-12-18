@@ -1452,7 +1452,9 @@ A.test=id=>A.tests.find(t=>t.id===id);
 A.pwKey=(role,n)=>(role==='muellim'&&A.ADMINS.includes(n)?'admin':role)+'|'+n;
 A.pw={};
 /* passwords live only on the server (osa_passwords); the page asks the server to check or change them */
-A.SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co';A.SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
+A.SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co';
+/* pictures from the file store may be drawn on the board and recorded: ask for them with CORS so the canvas stays readable */
+try{const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(v){if(typeof v==='string'&&v.startsWith(A.SB_URL+'/storage/')&&!this.crossOrigin)this.crossOrigin='anonymous';d.set.call(this,v)}})}catch(e){}A.SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
 A.rpc=async(fn,args)=>{try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)return{ok:false,err:'net',status:r.status};return await r.json()}catch(e){return{ok:false,err:'net'}}};
 A.tok=()=>{try{return localStorage.getItem('osa_tok')||''}catch(e){return''}};
 A.setTok=t=>{try{t?localStorage.setItem('osa_tok',t):localStorage.removeItem('osa_tok')}catch(e){}};
@@ -1804,6 +1806,32 @@ addEventListener('online',()=>dmPush());
 const push0=remote.push.bind(remote);remote.push=(k,prev)=>{if(k==='dms'){dmPush();return}push0(k,prev)};
 addEventListener('pagehide',()=>{saveNow();flush()});
 addEventListener('online',()=>{failN=0;flushSoon(0)});
+/* files out of the database: photos, PDFs and audio are kept in the «osa-fayl» file store and only their link is saved.
+   The link is made from the file's own content, so the same file always gets the same link and two browsers never disagree.
+   Board drawings of live lessons stay as they are (the lesson recorder reads them). Until the store exists, nothing changes. */
+(()=>{const BUCKET='osa-fayl',SKIPK=new Set(['lessons','recs','journal','logins','nseen']);
+  const RX=/^data:(image\/(png|jpe?g|gif|webp)|application\/pdf|audio\/[a-z0-9.+-]+);base64,/i;
+  const EXT={'image/png':'png','image/jpeg':'jpg','image/jpg':'jpg','image/gif':'gif','image/webp':'webp','application/pdf':'pdf'};
+  const done=new Map(),seenStr={},bad=new Set();let off=0,busy=false,fails=0;
+  const hex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);
+  async function put(du){if(done.has(du))return done.get(du);const mime=du.slice(5,du.indexOf(';')).toLowerCase();
+    const blob=await (await fetch(du)).blob(),name=(await hex(await blob.arrayBuffer()))+'.'+(EXT[mime]||mime.split('/')[1].replace(/[^a-z0-9]/g,'')||'bin');
+    const url=A.SB_URL+'/storage/v1/object/public/'+BUCKET+'/'+name;
+    const r=await fetch(A.SB_URL+'/storage/v1/object/'+BUCKET+'/'+name,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':mime,'cache-control':'31536000'},body:blob});
+    if(!r.ok){const t=await r.text().catch(()=>'');if(!(r.status===409||/exist|duplicate/i.test(t)))throw new Error('store '+r.status)}
+    done.set(du,url);return url}
+  const big=x=>typeof x==='string'&&x.length>3000&&RX.test(x);
+  function find(v,out){if(big(v))out.add(v);else if(v&&typeof v==='object')for(const q in v)find(v[q],out);return out}
+  function swap(v,m){if(typeof v==='string')return m.has(v)?m.get(v):v;if(Array.isArray(v)){let ch=false;const o=v.map(x=>{const y=swap(x,m);if(y!==x)ch=true;return y});return ch?o:v}
+    if(v&&typeof v==='object'){let ch=false;const o={};for(const q in v){const y=swap(v[q],m);if(y!==v[q])ch=true;o[q]=y}return ch?o:v}return v}
+  async function run(){if(busy||!ready||Date.now()<off||!A.SB_URL)return;busy=true;
+    try{for(const k of DBK){if(SKIPK.has(k))continue;const cur=last[k];if(!cur||seenStr[k]===cur)continue;if(!cur.includes('data:')){seenStr[k]=cur;continue}
+        const list=[...find(A[k],new Set())];const m=new Map();
+        for(const du of list){if(bad.has(du))continue;try{m.set(du,await put(du));fails=0}catch(e){bad.add(du);if(++fails>=3){off=Date.now()+600000;fails=0;bad.clear();console.warn('Fayl anbarı hələ hazır deyil:',e.message);break}}}
+        if(m.size){const nv=swap(A[k],m);if(nv!==A[k]){A[k]=nv;A.save()}}
+        if(m.size===list.filter(x=>!bad.has(x)).length+0&&!list.some(x=>!m.has(x)&&!bad.has(x)))seenStr[k]=JSON.stringify(A[k],rep);if(Date.now()<off)break}}
+    finally{busy=false}}
+  setInterval(run,5000);setTimeout(run,3000)})();
 /* one address for everyone: each address keeps its own copy in the browser, so the old addresses send the visitor to the main one,
    but only after everything this browser was still holding has reached the server */
 (()=>{const h=location.hostname.toLowerCase();if(!/\.vercel\.app$/.test(h)&&h!=='www.onlaynsinaqakademiyasi.com')return;
@@ -1858,7 +1886,7 @@ B.applyRemote=op=>{B._remote=1;try{const P=B.pages[op.pg];
 
 /* cached background pictures; repaint everything when one loads */
 const imgs={};
-function img(src){let i=imgs[src];if(!i){i=imgs[src]=new Image();i.onload=()=>document.dispatchEvent(new Event('osa-img'));i.src=src}return i}
+function img(src){let i=imgs[src];if(!i){i=imgs[src]=new Image();if(/^https:/.test(src))i.crossOrigin='anonymous';i.onload=()=>document.dispatchEvent(new Event('osa-img'));i.src=src}return i}
 const fit=(cw,ch,v)=>{const s0=Math.min(cw/W,ch/H);if(!v||v.z===1&&v.cx===W/2&&v.cy===H/2)return{s:s0,ox:(cw-W*s0)/2,oy:(ch-H*s0)/2};const s=s0*v.z;return{s,ox:cw/2-v.cx*s,oy:ch/2-v.cy*s}};
 
 /* ---------- geometry of ready shapes ---------- */
