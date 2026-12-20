@@ -4853,7 +4853,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-goalet]'))retu
 {const local=/claude|anthropic/.test(location.hostname)||!/^https?:$/.test(location.protocol);let tag=null,shown=false;
  const sig=async()=>{const r=await fetch(location.pathname||'/',{method:'HEAD',cache:'no-store'});return r.headers.get('etag')||r.headers.get('last-modified')||''};
  const busy=()=>/^#(ders|sinaq)/.test(location.hash)||(A.syncPending&&A.syncPending()>0)||!!document.querySelector('#mdl.on')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')||document.activeElement?.isContentEditable;
- const bar=()=>{if(shown)return;shown=true;const d=document.createElement('div');d.className='instb';d.style.zIndex='9999';d.innerHTML='<span>🔄 Saytın yeni versiyası hazırdır</span><button type="button" class="btn s y">Yenilə</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)};
+ const bar=()=>{if(shown)return;if(document.getElementById('updBar'))return;shown=true;const d=document.createElement('div');d.className='instb';d.id='updOld';d.style.zIndex='9999';d.innerHTML='<span>🔄 Saytın yeni versiyası hazırdır</span><button type="button" class="btn s y">Yenilə</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)};
  async function check(){if(local||!navigator.onLine)return;try{const t=await sig();if(!t)return;if(tag===null){tag=t;return}if(t!==tag){if(!busy()&&document.visibilityState==='visible'&&!shown){location.reload()}else bar()}}catch(e){}}
  addEventListener('load',()=>setTimeout(check,1500));
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
@@ -6416,6 +6416,29 @@ const boot=()=>{const a=document.getElementById('acts');if(a)amo.observe(a,{chil
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
+</script>
+<script>
+/* new-version notice: the installed app (and any long-open tab) checks the site for a newer index.html;
+   when the code differs it shows «Yenilə», and one tap loads the new version */
+(()=>{'use strict';
+ const fp=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+':'+t.length};
+ const codeOf=doc=>[...doc.querySelectorAll('script:not([src])')].map(x=>x.textContent).join('\n\u0001\n');
+ const mine=fp(codeOf(document));
+ try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(null,'',u.pathname+u.search+u.hash)}}catch(e){}
+ if(!/^https?:$/.test(location.protocol))return;
+ let shown=false,busy=false,last=0;
+ const lang=()=>{try{return localStorage.getItem('osa_lang')==='ru'}catch(e){return false}};
+ function show(){if(shown||document.getElementById('updOld'))return;shown=true;const ru=document.documentElement.lang==='ru'||lang();
+  const b=document.createElement('div');b.id='updBar';b.setAttribute('role','alert');b.setAttribute('data-noi18n','');
+  b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:10000;display:flex;gap:12px;align-items:center;background:#14382A;color:#fff;border:1px solid #2F7D62;border-radius:14px;padding:10px 10px 10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.4);font:600 15px/1.3 Inter,system-ui,sans-serif;max-width:calc(100% - 20px)';
+  b.innerHTML=`<span>✨ ${ru?'На сайте есть обновления':'Saytda yeniliklər var'}</span><button type="button" style="background:#F5B841;color:#2A1A04;border:0;border-radius:10px;padding:9px 16px;font:800 15px Inter,system-ui,sans-serif;cursor:pointer">${ru?'Обновить':'Yenilə'}</button>`;
+  b.querySelector('button').onclick=()=>{b.querySelector('button').textContent='…';const u=new URL(location.href);u.searchParams.set('_v',Date.now());location.replace(u.toString())};
+  document.body.appendChild(b)}
+ async function check(){if(shown||busy||document.hidden)return;const now=Date.now();if(now-last<30000)return;last=now;busy=true;
+  try{const r=await fetch('/?_c='+now,{cache:'no-store'});if(r.ok){const h=await r.text();const d=new DOMParser().parseFromString(h,'text/html');const c=codeOf(d);if(c.length>1000&&fp(c)!==mine)show()}}catch(e){}busy=false}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('focus',check);addEventListener('online',check);
+ setInterval(check,3*60000);setTimeout(check,15000);
+})();
 </script>
 </body>
 </html>
