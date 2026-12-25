@@ -7,7 +7,7 @@ self.addEventListener('fetch',()=>{});
 /* a notification sent by the osa-push function: new message or a lesson that started */
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():''}}
   e.waitUntil(self.registration.showNotification(d.title||'Onlayn Sınaq Akademiyası',{
-    body:d.body||'',icon:'/icon-192.png',badge:'/icon-192.png',lang:'az',
+    body:d.body||'',icon:'/icon-192.png',badge:'/badge-96.png',lang:'az',
     tag:d.tag||undefined,renotify:!!d.tag,data:{url:d.url||'/'}}))});
 
 /* a tap opens the site (or the open window) at the message or the lesson */
