@@ -2392,7 +2392,7 @@ function act(a){if(a==='cancel'){location.hash='muellim';return}
   const d=finalTest(),p=problems(d);
   if(a==='preview'){if(!d.items.length){A.toast('Əvvəlcə sual əlavə edin');return}A.startTest(d,true);return}
   if(p.length){A.info('Sınaqda düzəltmək lazımdır',`<ul class="steps">${p.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);return}
-  if(!d.id){d.id='t'+Date.now().toString(36);d.by=A.S.user||'Leyla Məmmədova';A.tests.unshift(d)}else{const i=A.tests.findIndex(t=>t.id===d.id);if(i<0)A.tests.unshift(d);else A.tests[i]=d}
+  if(A.proTestBlock&&A.proTestBlock(d))return;if(!d.id){d.id='t'+Date.now().toString(36);d.by=A.S.user||'Leyla Məmmədova';A.tests.unshift(d)}else{const i=A.tests.findIndex(t=>t.id===d.id);if(i<0)A.tests.unshift(d);else A.tests[i]=d}
   A.bkPut&&A.bkPut(d);A.draftClear&&A.draftClear();
   A.BD=null;A.S.tab.muellim='sinaq';location.hash='muellim';A.toast(d.pub?'Sınaq yerləşdirildi: ön səhifədə və şagird kabinetlərində görünür':'Sınaq yadda saxlanıldı. Bağlıdır: şagirdlər görmür. Hazır olanda «Aç» düyməsini basın')}
 
@@ -3046,6 +3046,7 @@ function startLesson(gid,student){const g=A.grp(gid);if(!g)return;S.group=gid;
   if(!RM||RM.g!==gid){A.B.reset();const ppl=g.s.map(n=>({n,late:null,j:null,cam:false,mic:false,hand:false,out:false}));
     let spen0=true;try{const v=localStorage.getItem('osa_spen_'+gid);if(v!=null)spen0=v==='1'}catch(e){}
     RM={g:gid,name:g.id+' '+g.subj,start:Date.now(),dur:+g.dur||60,spen:spen0,rec:true,segs:[[0,null]],chat:[{id:mid(),w:'Sistem',x:'Dərs başladı. Yazı aparılır: müəllim istədiyi vaxt dayandırıb yenidən başlada bilər.',t:A.hm(new Date()),ts:Date.now(),sys:1}],notes:[],ppl,teacher:g.t};
+    if(!student&&A.proOK&&!A.proOK(g.t)){RM.rec=false;RM.segs=[]}
     if(!student){const l=A.lessons.find(x=>x.g===gid);
       if(l&&A.isLive(l)&&Date.now()-l.ls>30000){RM.start=l.ls;RM.dur=+l.dur||RM.dur;RM.restoring=true;setTimeout(()=>{if(RM&&RM.restoring){RM.restoring=false;sendState()}},6000);setTimeout(()=>LV('askb'),400)}
       else{if(l){l.st='Canlı';l.ls=Date.now();l.dur=RM.dur}else A.lessons.push({t:A.hm(new Date()),g:gid,st:'Canlı',ls:Date.now(),dur:RM.dur});A.save();A.pushLesson&&A.pushLesson(g)}}}
@@ -4081,8 +4082,8 @@ const tObj=tn=>A.teachers.find(t=>t.n===tn);
 /* make sure every month since the first sign-in has a bill; the open month follows the student count */
 function ensureBills(tn){const t=tObj(tn);if(!t||isAdm(tn)||!t.since)return false;A.bills=A.bills||[];let ch=false,k=0;const now=Date.now();
   while(addM(t.since,k)<=now&&k<240){const id=tn+'|'+k,from=addM(t.since,k),to=addM(t.since,k+1),open=now<to;let b=A.bills.find(x=>x.id===id);const cnt=stuCnt(tn);
-    if(!b){const pl=t.planFree?{n:'Güzəşt',p:0}:planFor(cnt);b={id,t:tn,k,from,to,stu:cnt,plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz',ts:now};A.bills.push(b);ch=true}
-    else if(open&&b.st!=='Ödənilib'){const c2=Math.max(b.stu,cnt),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(c2);if(c2!==b.stu||pl.p!==b.p){Object.assign(b,{stu:c2,plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz'});ch=true}}
+    if(!b){const pl=t.planFree?{n:'Güzəşt',p:0}:planFor(t&&t.proOpt?Math.max(cnt,8):cnt);b={id,t:tn,k,from,to,stu:cnt,plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz',ts:now};A.bills.push(b);ch=true}
+    else if(open&&b.st!=='Ödənilib'){const c2=Math.max(b.stu,cnt),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(t&&t.proOpt?Math.max(c2,8):c2);if(c2!==b.stu||pl.p!==b.p){Object.assign(b,{stu:c2,plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz'});ch=true}}
     k++}
   if(ch)A.save();return ch}
 const billsOf=tn=>(A.bills||[]).filter(b=>b.t===tn).sort((a,b)=>b.k-a.k);
@@ -4092,21 +4093,30 @@ A.planBlocked=tn=>!isAdm(tn)&&overdue(tn).length>0;
 /* a student taken out because they do not come: this month's count goes down with them */
 A.dropAdjust=tn=>{const t=tObj(tn);if(!t||isAdm(tn))return;const b=billsOf(tn).find(x=>Date.now()<x.to&&x.st!=='Ödənilib');if(!b)return;const cnt=stuCnt(tn);b.stu=Math.max(cnt,b.stu-1);const pl=t.planFree?{n:'Güzəşt',p:0}:planFor(b.stu);Object.assign(b,{plan:pl.n,p:pl.p,st:pl.p?'Gözləyir':'Pulsuz'});A.save()};
 A.billNow=tn=>{ensureBills(tn);return billsOf(tn)[0]||null};A.billTag=b=>billTag(b);A.dstr=dstr;
-const planCards=(cur)=>`<div class="plans">${A.PLANS.map(p=>`<div class="card plan ${p.p?'pro':'free'} ${cur&&cur===p.n?'cur':''}">${cur&&cur===p.n?'<span class="chosen-l">Sizin tarifiniz</span>':''}<span class="pn">${p.p?'PRO':'FREE'}</span><h3>${p.x}</h3><p class="pp">${p.p?`<s class="old">${Math.round(p.p/0.7)} ₼</s> <b>${p.p} ₼</b> / ay <span class="disc">−30%</span>`:'<b>Pulsuz</b>'}</p>${p.p?'<p class="mini lock-price">Endirim qiyməti: indi qoşulanlar bu qiyməti həmişə ödəyir.</p>':''}<ul class="steps"><li>Canlı dərs, lövhə, dərs yazıları</li><li>Sınaq və quiz hazırlamaq</li><li>Mesajlar, ev tapşırıqları</li>${p.p?'<li>Şagird sayı artdıqca tarif özü dəyişir</li>':'<li>Başlamaq üçün ideal</li>'}</ul></div>`).join('')}</div>`;
+const planCards=(cur)=>{const tag={'Pro 50':'Ən populyar','Pro 200':'Ən sərfəli'};
+  const per=p=>{const q=Math.round(p.p*100/p.max);return q>=100?(q/100).toFixed(2).replace('.',',')+' ₼':q+' qəpik'};
+  const FREE=[['Canlı dərs: lövhə, kamera, ekran',1],['Ayda 3 sınaq',1],['Ev tapşırığı, mesajlar, bildirişlər',1],['Valideyn kabineti, davamiyyət',1],['Dərsin yazısı',0],['Quiz və canlı yarış',0],['Ödənişli sınaq, kitab və PDF satışı',0]],PRO=[['Canlı dərs və dərs yazıları',1],['Limitsiz sınaq',1],['Quiz və canlı yarış',1],['Ödənişli sınaq, kitab və PDF satışı',1],['Ev tapşırığı, mesajlar, bildirişlər',1],['Valideyn kabineti, davamiyyət',1],['Endirim qiyməti həmişə qalır',1]];
+  return`<div class="plans pv2">${A.PLANS.map(p=>{const me=cur&&cur===p.n,t=tag[p.n];return`<div class="plan2 ${p.p?'pro':'free'}${p.n==='Pro 200'?' best':''}${me?' cur':''}">${t?`<span class="ptag">${t}</span>`:''}
+    <p class="pname">${p.p?p.n.replace('Pro','Pro ·'):'Pulsuz'}</p><p class="psub">${p.x}</p>
+    <p class="pprice">${p.p?`<b>${p.p} ₼</b><span>/ ay</span>`:'<b>0 ₼</b><span>həmişə</span>'}</p>
+    ${p.p?`<p class="pchip"><span>Şagird başına ayda ${per(p)}</span><s>${Math.round(p.p/0.7)} ₼</s></p>`:'<p class="pchip"><span>Kart tələb olunmur</span></p>'}
+    <ul class="pf">${(p.p?PRO:FREE).map(([f,ok])=>`<li${ok?'':' class="no"'}>${f}</li>`).join('')}</ul>
+    ${me?'<p class="pme">Sizin tarifiniz</p>':''}</div>`}).join('')}</div>
+  <p class="mini pnote">Tarif şagird sayına görə özü seçilir: 8-ci şagirddən Pro başlayır. Az şagirdlə də Pro imkanları istəsəniz, kabinetdə «Pro tarifə keç» düyməsi var. Ödəniş hər ay ilk giriş gününüzdə kabinetdə görünür, 7 gün vaxt verilir.</p>`};
 A.planCards=planCards;
 const billTag=b=>tg(b.st==='Gözləyir'&&Date.now()>b.from+GRACE?'Gecikir':b.st,{'Ödənilib':'g','Pulsuz':'g','Gözləyir':'y','Gecikir':'r'}[b.st==='Gözləyir'&&Date.now()>b.from+GRACE?'Gecikir':b.st]||'');
 const tarif=()=>{const me=P.meT(),t=tObj(me)||{};if(isAdm(me))return`<h2>Tarif və ödəniş</h2><p class="lock">Siz saytın rəhbərisiniz: tarif ödənişi sizə aid deyil.</p>${planCards()}`;
-  ensureBills(me);const cnt=stuCnt(me),pl=t.planFree?{n:'Güzəşt',p:0,max:1e9}:planFor(cnt),nx=A.PLANS.find(x=>x.max>=cnt&&x.p>pl.p)||null,cur=billsOf(me)[0],od=overdue(me),pend=A.reqs.filter(r=>r.bill&&r.st==='Gözləyir'&&r.s===me).map(r=>r.bill);
+  ensureBills(me);const cnt=stuCnt(me),pl=t.planFree?{n:'Güzəşt',p:0,max:1e9}:planFor(t&&t.proOpt?Math.max(cnt,8):cnt),nx=A.PLANS.find(x=>x.max>=cnt&&x.p>pl.p)||null,cur=billsOf(me)[0],od=overdue(me),pend=A.reqs.filter(r=>r.bill&&r.st==='Gözləyir'&&r.s===me).map(r=>r.bill);
   return`<h2>Tarif və ödəniş</h2>${od.length?`<p class="banner err">Ödəniş gecikir: ${od.length} ay. Ödəniş edilənə qədər yeni şagird əlavə etmək, qrup, sınaq və PDF yaratmaq dayandırılıb. Ödəniş edilənə qədər dərsə başlamaq da mümkün olmur.</p>`:''}
   <div class="stats"><div class="stat"><b>${cnt}</b><span>şagirdiniz</span></div><div class="stat"><b>${esc(pl.n)}</b><span>indiki tarif</span></div><div class="stat"><b>${pl.p?pl.p+' ₼':'0 ₼'}</b><span>aylıq</span></div><div class="stat"><b>${t.since?dstr(t.since):'—'}</b><span>ilk giriş günü</span></div></div>
   ${t.planFree?'<p class="lock">Admin sizə güzəşt edib: tarif ödənişi alınmır.</p>':`<p class="lock">Tarif şagird sayınıza görə avtomatik seçilir və hər ay ilk giriş etdiyiniz gündə (${t.since?new Date(t.since).getDate():'—'}-i) yeni ödəniş yaranır. 7 şagirdə qədər pulsuzdur. Ödənişə 7 gün vaxt verilir.${pl.max<1e9&&pl.p===0?` Yenə ${pl.max-cnt+1} şagird əlavə etsəniz, Pro tarifə keçəcəksiniz.`:''}</p>`}
   ${cur?`<div class="card billc"><div class="row"><h3 style="margin:0">Bu ay: ${dstr(cur.from)} – ${dstr(cur.to-864e5)}</h3>${billTag(cur)}</div><p style="margin:8px 0">${esc(cur.plan)} · ${cur.stu} şagird · <b style="font:800 24px 'Inter Tight',sans-serif;color:var(--acc)">${A.money(cur.p)}</b></p>${cur.st==='Gözləyir'?(pend.includes(cur.id)?tg('Ödənişiniz adminin təsdiqini gözləyir','y'):`<button class="btn y" data-billpay="${esc(cur.id)}">Ödə: ${A.money(cur.p)}</button> <span class="mini">Son gün: ${dstr(cur.from+GRACE)}</span>`):''}</div>`:''}
-  ${planCards(pl.n)}
+  ${A.proSwitch?A.proSwitch(me,cnt):''}${planCards(pl.n)}
   <div class="card"><h3>Ödəniş tarixçəsi</h3>${P.tbl(['Dövr','Şagird','Tarif','Məbləğ, ₼','Status',''],billsOf(me).map(b=>`<tr><td class="nw">${dstr(b.from)} – ${dstr(b.to-864e5)}</td><td>${b.stu}</td><td>${esc(b.plan)}</td><td class="n">${A.money(b.p)}</td><td>${billTag(b)}</td><td>${b.st==='Gözləyir'&&b!==cur&&!pend.includes(b.id)?`<button class="btn s y" data-billpay="${esc(b.id)}">Ödə</button>`:''}</td></tr>`))}</div>`};
 at(P.MT,'hesabat',['tarif','Tarif və ödəniş',()=>{const me=P.meT();return isAdm(me)?'':unpaid(me).length||''}]);P.MF.tarif=tarif;
 /* the teacher's first sign-in starts the plan; the overview shows the plan and any unpaid month */
 const mR=P.R.muellim;P.R.muellim=()=>{if(S.role==='muellim'){const t=tObj(S.user);if(t&&!isAdm(t.n)&&!t.since){t.since=Date.now();A.logA(`${t.n}: tarif dövrü başladı (ilk giriş)`);A.save()}ensureBills(S.user)}else ensureBills(P.meT());mR()};
-const mU2=P.MF.umumi;P.MF.umumi=()=>{const me=P.meT();if(isAdm(me))return mU2();const t=tObj(me)||{},cnt=stuCnt(me),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(cnt),u=unpaid(me);
+const mU2=P.MF.umumi;P.MF.umumi=()=>{const me=P.meT();if(isAdm(me))return mU2();const t=tObj(me)||{},cnt=stuCnt(me),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(t&&t.proOpt?Math.max(cnt,8):cnt),u=unpaid(me);
   return mU2().replace('</div>\n  <div class="card"><h3>Bu gün',`</div><div class="card planbar"><div class="row"><span><span class="pn ${pl.p?'pro':'free'}">${pl.p?'PRO':'FREE'}</span> <b>${esc(pl.n)}</b> · ${cnt} şagird · ${pl.p?pl.p+' ₼ / ay':'pulsuz'}</span><button class="btn s ${u.length?'y':''}" data-tab="tarif" data-v="muellim">${u.length?`Ödə: ${A.money(u.reduce((a,b)=>a+b.p,0))}`:'Tarifə bax'}</button></div>${A.planBlocked(me)?'<p class="mini" style="margin:8px 0 0;color:var(--coral)">Ödəniş gecikdiyi üçün dərsə başlamaq, yeni şagird, qrup, sınaq və PDF əlavə etmək dayandırılıb.</p>':''}</div>\n  <div class="card"><h3>Bu gün`)};
 /* restrictions while a payment is late */
 const stopIfLate=e=>{if(S.role!=='muellim'||!A.planBlocked(S.user))return false;e.preventDefault();e.stopPropagation();A.info('Ödəniş gecikir',`<p>Tarif ödənişi vaxtında edilmədiyi üçün yeni şagird əlavə etmək, qrup, sınaq və PDF yaratmaq dayandırılıb. Ödəniş edilənə qədər dərsə başlamaq da mümkün olmur.</p><div class="row end"><button class="btn y" data-tab="tarif" data-v="muellim" data-x>Ödənişə keç</button></div>`);return true};
@@ -4118,7 +4128,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-billpay]')
 const tarifA=()=>{const ts=A.teachers.filter(t=>!isAdm(t.n));ts.forEach(t=>ensureBills(t.n));const all=(A.bills||[]),paid=all.filter(b=>b.st==='Ödənilib').reduce((a,b)=>a+b.p,0),due=all.filter(b=>b.st==='Gözləyir').reduce((a,b)=>a+b.p,0);
   return`<h2>Müəllim tarifləri</h2><p class="lock">Tarif müəllimin şagird sayına görə avtomatik hesablanır: 7-ə qədər pulsuz, 8–15 şagird 15 ₼, 16–50 şagird 21 ₼, 51–100 şagird 30 ₼, 101–200 şagird 51 ₼ (aylıq). Dövr müəllimin ilk giriş günündən başlayır. 7 gün ərzində ödənilməsə, müəllim yeni şagird, qrup, sınaq və PDF əlavə edə bilmir.</p>
   <div class="stats"><div class="stat"><b>${A.money(paid)}</b><span>ödənilib</span></div><div class="stat"><b>${A.money(due)}</b><span>gözlənilir</span></div><div class="stat"><b>${ts.filter(t=>A.planBlocked(t.n)).length}</b><span>gecikən müəllim</span></div></div>
-  <div class="card">${P.tbl(['Müəllim','Şagird','Tarif','Bu ay','Status',''],ts.map(t=>{const cnt=stuCnt(t.n),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(cnt),b=billsOf(t.n)[0];
+  <div class="card">${P.tbl(['Müəllim','Şagird','Tarif','Bu ay','Status',''],ts.map(t=>{const cnt=stuCnt(t.n),pl=t.planFree?{n:'Güzəşt',p:0}:planFor(t&&t.proOpt?Math.max(cnt,8):cnt),b=billsOf(t.n)[0];
     return`<tr><td><b>${esc(t.n)}</b><br><span class="mini">${t.since?'İlk giriş: '+dstr(t.since):'Hələ daxil olmayıb'}</span></td><td>${cnt}</td><td>${esc(pl.n)}</td><td class="n">${b?A.money(b.p):'—'}</td><td>${b?billTag(b):tg('Başlamayıb')}${unpaid(t.n).length?`<br><span class="mini">Borc: ${A.money(unpaid(t.n).reduce((x,y)=>x+y.p,0))} (${unpaid(t.n).length} ay)</span>`:''}</td><td class="nw">${unpaid(t.n).length?`<button class="btn s m" data-billok="${esc(unpaid(t.n)[0].id)}">Ödənildi</button> `:''}<button class="btn s ghost" data-planfree="${esc(t.n)}">${t.planFree?'Güzəşti ləğv et':'Güzəşt et'}</button></td></tr>`}))}</div>`};
 at(P.AT,'hesab',['tarif','Müəllim tarifləri',()=>(A.teachers||[]).filter(t=>A.planBlocked(t.n)).length||'']);P.AF.tarif=tarifA;
 document.addEventListener('click',e=>{if(S.role!=='admin')return;const b=e.target.closest('[data-billok],[data-planfree]');if(!b)return;
@@ -7458,5 +7468,62 @@ addEventListener('popstate',()=>{setPage(slugOf(location.pathname));dispatchEven
 })();
 </script>
 
+<style>
+/* teacher plans: cards in one style, the current plan marked */
+.plans.pv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;align-items:stretch;margin-top:14px}
+.plan2{position:relative;display:flex;flex-direction:column;gap:6px;padding:22px 18px 18px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.plan2.pro{background:linear-gradient(160deg,#1f6b4e,#17563e);border-color:#17563e;color:#fff}
+.plan2.best{background:linear-gradient(160deg,#123d2d,#0c2a1f);border-color:#0c2a1f}
+.plan2.cur{box-shadow:0 0 0 3px var(--gold)}
+.plan2 .ptag{position:absolute;top:-11px;left:16px;background:var(--gold);color:#2a1d00;font:700 12px/1 Inter,sans-serif;padding:6px 10px;border-radius:999px}
+.plan2 .pname{margin:0;font:800 18px/1.2 'Inter Tight',Inter,sans-serif}
+.plan2 .psub{margin:0;font-size:14px;color:var(--mut)}.plan2.pro .psub{color:#cfe3d8}
+.plan2 .pprice{margin:10px 0 0;display:flex;align-items:baseline;gap:6px}.plan2 .pprice b{font:800 34px/1 'Inter Tight',Inter,sans-serif}.plan2 .pprice span{font-size:14px;color:var(--mut)}.plan2.pro .pprice span{color:#cfe3d8}
+.plan2 .pchip{margin:2px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plan2 .pchip span{background:#fff;color:var(--ink);font:600 12px/1 Inter,sans-serif;padding:5px 9px;border-radius:999px;border:1px solid var(--line)}.plan2 .pchip s{font-size:13px;color:#b9cfc3}
+.plan2 .pf{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:14px;line-height:1.35}
+.plan2 .pf li{position:relative;padding-left:22px}
+.plan2 .pf li::before{content:"";position:absolute;left:2px;top:3px;width:6px;height:11px;border:solid var(--acc);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.plan2.pro .pf li::before{border-color:#8fe0b9}
+.plan2 .pf li.no{color:var(--mut)}.plan2 .pf li.no::before{border:0;width:12px;height:2px;top:9px;left:0;background:#9aa9a1;transform:rotate(45deg);box-shadow:none}
+.plan2 .pf li.no::after{content:"";position:absolute;left:0;top:9px;width:12px;height:2px;background:#9aa9a1;transform:rotate(-45deg)}
+.plan2 .pme{margin:auto 0 0;padding-top:12px;font-weight:700;color:var(--gold)}.plan2.free .pme{color:var(--acc)}
+.pnote{margin-top:10px}
+</style>
+<script>
+/* free plan limits for teachers: no lesson recording, 3 tests a month, no quiz or live contest, no selling.
+   Pro (8+ students, chosen Pro, or a discount from the admin) has everything. Admins are never limited. */
+(()=>{'use strict';const A=window.A,S=A.S,P=A.app;
+const FREEMAX=()=>((A.PLANS||[])[0]||{}).max||7;
+const cnt=n=>new Set((A.groups||[]).filter(g=>g.t===n).flatMap(g=>g.s||[])).size;
+const tObj=n=>(A.teachers||[]).find(t=>t.n===n);
+A.proOK=n=>{if(!n||(A.ADMINS||[]).includes(n))return true;const t=tObj(n);if(!t)return true;return !!(t.planFree||t.proOpt)||cnt(n)>FREEMAX()};
+const meT=()=>P&&P.meT?P.meT():S.user;
+const limited=()=>S.role==='muellim'&&!A.proOK(meT());
+const lock=what=>A.info('Bu imkan Pro tarifdədir',`<p><b>${what}</b> pulsuz tarifdə yoxdur. Pro tarifdə dərs yazıları, limitsiz sınaq, quiz, canlı yarış və satış açıqdır.</p><p class="mini">Pro tarif ayda 15 ₼-dan başlayır. «Tarif və ödəniş» bölməsində «Pro tarifə keç» düyməsini basın.</p><div class="row end"><button class="btn ghost" data-x>Bağla</button><button class="btn y" data-tab="tarif" data-v="muellim" data-x>Tariflərə bax</button></div>`);
+const monthTests=n=>{const d=new Date(),m0=+new Date(d.getFullYear(),d.getMonth(),1);return(A.tests||[]).filter(t=>t.by===n&&/^t[0-9a-z]+$/.test(t.id||'')&&parseInt(t.id.slice(1),36)>=m0).length};
+A.proTestBlock=d=>{if(!limited())return false;
+  if(+d.p>0){lock('Ödənişli sınaq');return true}
+  if(!d.id&&monthTests(meT())>=3){lock('Ayda 3-dən çox sınaq');return true}return false};
+document.addEventListener('click',e=>{if(!limited())return;let what='';
+  if(e.target.closest('#bRec'))what='Dərsin yazısı';
+  else if(e.target.closest('#bVid,[data-vstart]'))what='Dərsin video yazısı';
+  else if(e.target.closest('#bQuiz,[data-qzgo]'))what='Dərsdə quiz';
+  else if(e.target.closest('[data-newtest]')&&monthTests(meT())>=3)what='Ayda 3-dən çox sınaq';
+  if(!what)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();lock(what)},true);
+document.addEventListener('submit',e=>{if(e.target.id==='sbF'&&limited()){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();lock('Kitab və PDF satışı')}},true);
+const box=(t,x)=>`<h2>${t}</h2><div class="card prolock"><h3>Bu bölmə Pro tarifdədir</h3><p>${x}</p><div class="row start"><button class="btn y" data-tab="tarif" data-v="muellim">Tariflərə bax</button></div></div>`;
+if(P&&P.MF){const wrap=(k,t,x)=>{const f=P.MF[k];if(!f)return;P.MF[k]=(...a)=>limited()?box(t,x):f(...a)};
+  wrap('quiz','Quizlərim','Dərsdə quiz keçirmək pulsuz tarifdə yoxdur. Pro tarifə keçəndə quiz hazırlayıb dərsdə başlada bilərsiniz.');
+  wrap('yaris','Canlı yarış','Sinifdə canlı yarış keçirmək Pro tarifdədir.');
+  const sf=P.MF.satis;if(sf)P.MF.satis=(...a)=>limited()?`<p class="banner">Kitab, PDF və ödənişli sınaq satmaq Pro tarifdədir. <button class="btn s y" data-tab="tarif" data-v="muellim">Tariflərə bax</button></p>`+sf(...a):sf(...a)}
+A.proSwitch=(me,c)=>{const t=tObj(me);if(!t||t.planFree||c>FREEMAX())return'';
+  return t.proOpt?`<div class="card prosw"><p><b>Siz Pro tarifi seçmisiniz.</b> Şagird sayınız ${FREEMAX()}-dən az olsa da bütün imkanlar açıqdır.</p><button class="btn s ghost" data-profree>Pulsuz tarifə qayıt</button></div>`
+  :`<div class="card prosw"><p><b>Pulsuz tarifdəsiniz.</b> Dərs yazısı, quiz, canlı yarış, satış və limitsiz sınaq üçün Pro tarifə keçin. Qiymət: ayda 15 ₼.</p><button class="btn s y" data-gopro>Pro tarifə keç</button></div>`};
+document.addEventListener('click',e=>{if(S.role!=='muellim')return;const t=tObj(meT());if(!t)return;
+  if(e.target.closest('[data-gopro]')){A.ask('Pro tarifə keçilsin?','<p>Bütün imkanlar dərhal açılacaq. Bu ayın ödənişi 15 ₼ olacaq və «Tarif və ödəniş» bölməsində görünəcək. Ödəniş üçün 7 gün vaxtınız var.</p>','Keç',()=>{t.proOpt=true;A.logA&&A.logA(`${t.n} Pro tarifə keçdi`);A.save();A.toast('Pro tarif açıldı');P.R.muellim&&P.R.muellim()});return}
+  if(e.target.closest('[data-profree]')){A.ask('Pulsuz tarifə qayıdılsın?','<p>Dərs yazısı, quiz, canlı yarış və satış bağlanacaq, ayda 3 sınaq hazırlaya biləcəksiniz.</p>','Qayıt',()=>{t.proOpt=false;A.logA&&A.logA(`${t.n} pulsuz tarifə qayıtdı`);A.save();A.toast('Pulsuz tarifə qayıtdınız');P.R.muellim&&P.R.muellim()});return}});
+})();
+</script>
+<style>.prolock{border-left:4px solid var(--gold)}.prosw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border-left:4px solid var(--acc)}.prosw p{margin:0}</style>
 </body>
 </html>
