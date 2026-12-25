@@ -5682,7 +5682,7 @@ document.addEventListener('change',e=>{if(e.target.name==='showbooks'&&S.role===
 .jaas{height:250px;display:flex;flex-direction:column;border-bottom:1px solid var(--line);background:#000}
 .jaas[hidden]{display:none}
 body[data-view=ders] .cur-ring{display:none}
-.jaas .jbar{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;background:#0c1814;color:var(--mut)}
+.jaas .jbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;background:#0c1814;color:var(--mut)}
 .jaas .jbar,.jaas .jfr{width:100%;box-sizing:border-box;align-self:stretch}.jaas .jfr{flex:1;min-height:0}.jaas iframe{border:0;display:block;width:100%;height:100%}
 .jaas.big{position:fixed;right:16px;bottom:16px;width:min(960px,94vw);height:min(600px,72vh);z-index:49;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px -10px rgba(0,0,0,.7)}
 body.jon #cams,body.jon #bCam,body.jon #bMic,body.jon #bShare{display:none}
@@ -5712,6 +5712,15 @@ async function start(){const gid=gidNow();if(!gid||!S.user||!window.SB||!window.
       const tp=ps.find(x=>x.displayName===tn)||ps.find(x=>x.role==='moderator');if(tp&&tp.id)api.pinParticipant(tp.id)}catch(e){}};
     api.addListener('videoConferenceJoined',()=>setTimeout(pinT,800));
     api.addListener('participantJoined',p=>{if(!t.moderator&&p&&P.RM&&p.displayName===P.RM.teacher)setTimeout(()=>{try{api.setLargeVideoParticipant&&api.setLargeVideoParticipant(p.id);api.pinParticipant(p.id)}catch(e){}},500)});
+    /* microphone: students join muted, so they get a big «Mikrofonu aç» button; the teacher can ask everyone to unmute */
+    {const bar=document.querySelector('#jaas .jbar');let mb=document.getElementById('jMic');if(!mb&&bar){mb=document.createElement('button');mb.type='button';mb.id='jMic';mb.className='btn s';bar.insertBefore(mb,bar.lastElementChild)}
+     const show=m=>{if(!mb)return;mb.hidden=false;mb.classList.toggle('y',m);mb.classList.toggle('ghost',!m);mb.textContent=m?'🎙 Mikrofonunuz bağlıdır: aç':'🎙 Mikrofon açıqdır';mb.dataset.m=m?'1':''};
+     if(mb){mb.hidden=true;mb.onclick=()=>{try{api.executeCommand('toggleAudio')}catch(e){}}}
+     api.addListener('videoConferenceJoined',()=>{api.isAudioMuted().then(show).catch(()=>show(!t.moderator))});
+     api.addListener('audioMuteStatusChanged',e=>show(!!(e&&e.muted)));
+     api.addListener('micError',()=>A.info('Mikrofon işləmir','<p>Brauzer mikrofona icazə vermir və ya mikrofon tapılmadı.</p><ol><li>Ünvan sətrinin solundakı kilid və ya ayar işarəsinə basın.</li><li><b>Mikrofon</b> sətrini <b>«İcazə ver»</b> edin.</li><li>Səhifəni yeniləyib dərsə yenidən qoşulun.</li></ol><p class="mini">Telefonda: Ayarlar → Tətbiqlər → Chrome → İcazələr → Mikrofon → İcazə ver.</p>'));
+     if(t.moderator&&bar&&!document.getElementById('jAsk')){const ab=document.createElement('button');ab.type='button';ab.id='jAsk';ab.className='btn s ghost';ab.textContent='🎙 Şagirdlərdən mikrofonu açmağı istə';bar.insertBefore(ab,bar.lastElementChild);
+       ab.onclick=async()=>{try{const ps=await api.getRoomsInfo().then(r=>((r.rooms||[]).find(x=>x.isMainRoom)||{}).participants||[]).catch(()=>[]);let n=0;ps.forEach(x=>{if(x.role!=='moderator'&&x.id){try{api.executeCommand('askToUnmute',x.id);n++}catch(e){}}});A.toast(n?`${n} şagirdə xahiş göndərildi: ekranlarında «Mikrofonu aç» çıxacaq`:'Videoda hələ şagird yoxdur')}catch(e){A.toast('Göndərmək olmadı')}}}}
     api.addListener('readyToClose',()=>{st('📹 Videodan çıxdınız');document.body.classList.remove('jon');$('#jRe').hidden=false;try{api.dispose()}catch(e){}api=null})}
   catch(e){fails++;document.body.classList.remove('jon');st('📹 Video qoşulmadı: '+(e.message||e)+(e.status===404?' (Edge Function hələ yaradılmayıb)':''));const r=$('#jRe');if(r)r.hidden=false;if(cur===gid)cur='x:'+gid}}
 function stop(){if(api){try{api.dispose()}catch(e){}api=null}cur=null;loading=loading&&window.JitsiMeetExternalAPI?loading:null;const b=document.getElementById('jaas');if(b){b.hidden=true;b.classList.remove('big');const f=document.getElementById('jFr');if(f)f.innerHTML='';const g=document.getElementById('jBig');if(g)g.textContent='⛶ Böyüt'}document.body.classList.remove('jon')}
