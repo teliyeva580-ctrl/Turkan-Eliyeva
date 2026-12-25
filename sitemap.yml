@@ -1,0 +1,33 @@
+# When index.html or any page changes on GitHub:
+#  1) the section pages (/sinaqlar, /muellimler, /kurslar, /tarifler, /elaqe) are made again from index.html,
+#  2) sitemap.xml is updated with every public page.
+name: Pages and sitemap
+on:
+  push:
+    branches: [main]
+    paths: ["*.html"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages-sitemap
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Make section pages from index.html
+        run: python3 .github/scripts/pages.py .
+      - name: Build sitemap.xml
+        run: python3 .github/scripts/sitemap.py .
+      - name: Save if changed
+        run: |
+          git add -A -- '*.html' sitemap.xml
+          if git diff --cached --quiet; then echo "Everything is already up to date"; exit 0; fi
+          git config user.name "sitemap-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update section pages and sitemap.xml"
+          git push

@@ -1,10 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-       <loc>https://www.onlaynsinaqakademiyasi.com/</loc>
-       <lastmod>2026-12-17T16:36:11+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://www.onlaynsinaqakademiyasi.com/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.onlaynsinaqakademiyasi.com/elaqe</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.onlaynsinaqakademiyasi.com/informatika-onlayn-sinaq</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.onlaynsinaqakademiyasi.com/kurslar</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.onlaynsinaqakademiyasi.com/muellimler</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.onlaynsinaqakademiyasi.com/sinaqlar</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.onlaynsinaqakademiyasi.com/tarifler</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.8</priority>
   </url>
 </urlset>
