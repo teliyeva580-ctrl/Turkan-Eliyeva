@@ -1307,7 +1307,7 @@ A.WA='994556964250';A.WA_SHOW='055 696 42 50';A.CARD='890982773822';
 A.ADMINS=['Türkan Əliyeva','Əsma Abbasova'];
 A.SUBJ=['Riyaziyyat','İnformatika','Fizika','Azərbaycan dili','Ədəbiyyat','Tarix','Kimya','Biologiya','İngilis dili','Rus dili','Fransız dili','Ərəb dili','Alman dili','Coğrafiya'];
 A.SUBJ_IC={'Riyaziyyat':'∑','İnformatika':'⌨','Fizika':'⚛','Azərbaycan dili':'Ə','Ədəbiyyat':'✒','Tarix':'🏛','Kimya':'⚗','Biologiya':'🧬','İngilis dili':'En','Rus dili':'Ру','Fransız dili':'Fr','Ərəb dili':'ع','Alman dili':'De','Coğrafiya':'🌍'};
-A.COURSES=[{n:'Buraxılış fənləri hazırlığı',x:'9-cu və 11-ci siniflər üçün buraxılış imtahanına hazırlıq: riyaziyyat, Azərbaycan dili, xarici dil.'},{n:'Blok hazırlığı',x:'Qəbul imtahanı üçün seçdiyiniz ixtisas qrupu (blok) üzrə bütün fənlərə hazırlıq.'},{n:'Təkmilləşdirmə hazırlığı',x:'Fənn üzrə biliyi dərinləşdirmək və boşluqları bağlamaq istəyənlər üçün təkmilləşdirmə dərsləri.'},{n:'Magistratura hazırlığı',x:'Magistraturaya qəbul imtahanına hazırlıq: məntiq, informatika və xarici dil.'},{n:'Doktorantura hazırlığı',x:'Doktoranturaya qəbul imtahanlarına hazırlıq: ixtisas fənni, fəlsəfə və xarici dil.'}];
+A.COURSES=[{n:'Buraxılış fənləri hazırlığı',x:'9-cu və 11-ci siniflər üçün buraxılış imtahanına hazırlıq: riyaziyyat, Azərbaycan dili, xarici dil.'},{n:'Blok hazırlığı',x:'Qəbul imtahanı üçün seçdiyiniz ixtisas qrupu (blok) üzrə bütün fənlərə hazırlıq.'},{n:'Təkmilləşdirmə hazırlığı',x:'Fənn üzrə biliyi dərinləşdirmək və boşluqları bağlamaq istəyənlər üçün təkmilləşdirmə dərsləri.'},{n:'Magistratura hazırlığı',x:'Magistraturaya qəbul imtahanına hazırlıq: məntiq, informatika və xarici dil.'},{n:'Doktorantura hazırlığı',x:'Doktoranturaya qəbul imtahanlarına hazırlıq: ixtisas fənni, fəlsəfə və xarici dil.'},{n:'MİQ hazırlığı',x:'Müəllimlərin işə qəbulu (MİQ) imtahanına hazırlıq: ixtisas fənni və metodika.'},{n:'Sertifikasiya hazırlığı',x:'Müəllimlərin sertifikasiya imtahanına hazırlıq: ixtisas fənni və metodika.'},{n:'Xarici imtahanlara hazırlıq',x:'IELTS, TOEFL, SAT və digər beynəlxalq imtahanlara hazırlıq.'},{n:'Sürücülük imtahanına hazırlıq',x:'Sürücülük vəsiqəsi üçün nəzəri imtahana hazırlıq: yol hərəkəti qaydaları üzrə sınaqlar.'},{n:'Bilik yarışlarına hazırlıq',x:'Bilik yarışlarına və olimpiadalara hazırlıq: məntiq, dünyagörüşü və fənn sualları.'}];
 /* classes 1–11 and graduates */
 A.CLASSES=['1-ci sinif','2-ci sinif','3-cü sinif','4-cü sinif','5-ci sinif','6-cı sinif','7-ci sinif','8-ci sinif','9-cu sinif','10-cu sinif','11-ci sinif','Məzun','Bakalavr'];
 /* follows (student → teacher), teacher posts, monthly teacher reports; commission the course takes from teachers */
@@ -2700,7 +2700,7 @@ function openReg(kind='sagird'){
     if(k==='muellim'&&!offerOk){body.innerHTML=offer();body.querySelector('#offOk').onclick=()=>{offerOk=Date.now();draw('muellim');const sc=body.closest('.box,.dlg,#mdl');if(sc)sc.scrollTop=0;const i=body.querySelector('input[name="ad"]');if(i)i.focus({preventScroll:true})};return}
     const bak=k==='bakalavr';body.innerHTML=(k==='sagird'||bak)?`<form id="rgF" class="fgrid" style="margin-top:12px">${bak?'<p class="mini full" style="margin:0">Magistraturaya hazırlaşan bakalavrlar və məzunlar üçün.</p>':''}
       <label class="f full">Ad, soyad<input name="ad" required autocomplete="name"></label><label class="f full">İstifadəçi adı (girişdə bununla daxil olacaqsınız)<input name="u" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="məs.: abbasovasevinc"></label><label class="f">Telefon<input name="tel" type="tel" required placeholder="+994 50 000 00 00" autocomplete="tel"></label><label class="f">E-poçt (istəyə görə)<input name="mail" type="email" autocomplete="email"></label>
-      ${bak?`<input type="hidden" name="sinif" value="Bakalavr"><label class="f full">Fənn<select name="fenn">${A.opts([...A.SUBJ,'Bir neçə fənn'],'İnformatika')}</select></label>`:`<label class="f">Sinif<select name="sinif">${A.opts(A.CLASSES.filter(c=>c!=='Bakalavr'),'11-ci sinif')}</select></label><label class="f">Fənn<select name="fenn">${A.opts([...A.SUBJ,'Bir neçə fənn'])}</select></label>
+      ${bak?`<input type="hidden" name="sinif" value="Bakalavr">`:`<label class="f">Sinif<select name="sinif">${A.opts(A.CLASSES.filter(c=>c!=='Bakalavr'),'11-ci sinif')}</select></label>
       <p class="lbl2 full" style="margin:4px 0 0">Valideynlə əlaqə</p><label class="f">Valideynin adı, soyadı<input name="vn" required autocomplete="off" placeholder="Məs.: Səbinə Həsənova"></label><label class="f">Valideynin telefonu<input name="vt" type="tel" required placeholder="+994 50 000 00 00" autocomplete="off"></label>
       <label class="f full">Kimdir<select name="vr"><option>Ana</option><option>Ata</option><option>Qəyyum</option><option>Digər</option></select></label>`}
       <label class="f full">Şifrə (ən azı 6 simvol)<input name="pw" type="password" required minlength="6" autocomplete="new-password"></label>
@@ -2720,8 +2720,8 @@ function openReg(kind='sagird'){
         const sb=f.querySelector('button.y');if(sb)sb.disabled=true;
         A.rpc('osa_first_password',{p_role:'sagird',p_name:ad,p_pw:d.pw}).then(r1=>{if(sb)sb.disabled=false;if(!r1||!r1.ok){A.toast(r1&&r1.err==='exists'?'Bu adla hesab artıq var. Şifrəni unutmusunuzsa, girişdə «Şifrəni dəyişin» düyməsini basın.':A.pwErr(r1));return}
         A.rpc('osa_login',{p_role:'sagird',p_name:ad,p_pw:d.pw}).then(x=>{if(x&&x.ok)A.setTok(x.token)});
-        const vp=k==='bakalavr'?{}:{vn:d.vn.trim(),vt:d.vt.trim(),vr:d.vr};A.regs.unshift({ts:Date.now(),ad,tel:d.tel,sinif:d.sinif,fenn:d.fenn,...vp,t:A.nowStr(),st:'Yeni'});A.stus.push({n:ad,u:un,c:d.sinif,tel:d.tel,fenn:d.fenn,at:Date.now(),...vp});
-        A.logA(`${ad} ${k==='bakalavr'?'bakalavr':'şagird'} kimi qeydiyyatdan keçdi (${d.sinif}, ${d.fenn})`);
+        const vp=k==='bakalavr'?{}:{vn:d.vn.trim(),vt:d.vt.trim(),vr:d.vr};A.regs.unshift({ts:Date.now(),ad,tel:d.tel,sinif:d.sinif,fenn:d.fenn||'',...vp,t:A.nowStr(),st:'Yeni'});A.stus.push({n:ad,u:un,c:d.sinif,tel:d.tel,fenn:d.fenn||'',at:Date.now(),...vp});
+        A.logA(`${ad} ${k==='bakalavr'?'bakalavr':'şagird'} kimi qeydiyyatdan keçdi (${d.sinif})`);
         S.role='sagird';S.user=ad;A.logins.unshift({w:ad,r:'Şagird',t:A.nowStr(),d:device()});A.close();A.toast('Qeydiyyat tamamlandı. Məlumatınız adminə çatdı.');go('sagird')})}
       else{if(A.teachers.some(t=>t.n===ad)||A.tapps.some(t=>t.n===ad&&t.st==='Gözləyir')){A.toast('Bu adla müəllim və ya müraciət artıq var');return}{const uer=A.uCheck(A.uNorm(d.u||''));if(uer){A.toast(uer);return}}
         const save=ph=>A.rpc('osa_first_password',{p_role:'app',p_name:ad,p_pw:d.pw}).then(r1=>{if(!r1||!r1.ok){A.toast(r1&&r1.err==='exists'?'Bu adla müraciət artıq var.':A.pwErr(r1));return}A.tapps.unshift({ts:Date.now(),n:ad,u:A.uNorm(d.u),f:d.f,y:d.y,e:d.e,b:d.b,tel:d.tel,t:A.nowStr(),st:'Gözləyir',ph,planOk:offerOk||Date.now()});A.logA(`${ad} müəllim kimi müraciət etdi (${d.f})`);A.info('Müraciətiniz göndərildi','<p>Admin müraciətinizi yoxlayıb təsdiqləyəndən sonra müəllim kabinetinə daxil ola biləcəksiniz.</p>')});
@@ -5637,14 +5637,14 @@ const busy=()=>['ders','sinaq','izle','sinaq-hazirla'].includes(document.body.da
 let lastF=0;
 function draw(t){if(t&&t-lastF<31){raf=document.hidden?0:requestAnimationFrame(draw);return}lastF=t||0;if(busy()){ctx.clearRect(0,0,cv.width,cv.height);cv.style.display='none';raf=0;return}cv.style.display='';ctx.clearRect(0,0,cv.width,cv.height);const dpr=devicePixelRatio||1;
   for(const p of parts){p.ph+=.02;p.x+=p.vx+Math.sin(p.ph)*.3;p.y+=p.vy;p.r+=p.vr;if(p.y>innerHeight+20||p.x>innerWidth+30||p.x<-30)Object.assign(p,mkPart(false));
-    if(th==='winter'||th==='newyear'){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(p.x*dpr,p.y*dpr,p.s*dpr,0,7);ctx.fill();continue}
+    if(th==='winter'||th==='newyear'){ctx.fillStyle='rgba(120,160,195,.55)';ctx.beginPath();ctx.arc(p.x*dpr,p.y*dpr,p.s*dpr,0,7);ctx.fill();continue}
     ctx.save();ctx.translate(p.x*dpr,p.y*dpr);ctx.rotate(p.r);ctx.scale(dpr,dpr);
     if(false){}
     else if(th==='spring'){if(p.flower){ctx.font=`${p.s*2.2}px serif`;ctx.fillText('🌸',-p.s,p.s)}else{ctx.fillStyle='rgba(255,183,205,.92)';ctx.beginPath();ctx.ellipse(0,0,p.s,p.s*.6,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,140,175,.8)';ctx.beginPath();ctx.ellipse(p.s*.3,0,p.s*.35,p.s*.2,0,0,7);ctx.fill()}}
     else{ctx.fillStyle=`hsla(${p.hue},85%,52%,.92)`;ctx.beginPath();ctx.moveTo(0,-p.s);ctx.quadraticCurveTo(p.s*.8,0,0,p.s);ctx.quadraticCurveTo(-p.s*.8,0,0,-p.s);ctx.fill();ctx.strokeStyle='rgba(120,70,10,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-p.s);ctx.lineTo(0,p.s);ctx.stroke()}
     ctx.restore()}
   raf=document.hidden?0:requestAnimationFrame(draw)}
-function applyTheme(){document.documentElement.classList.toggle('showbooks',!!(A.cfg&&A.cfg.showBooks));const t='none';/* simple design: no snow, tree or leaves */if(t===th)return;th=t;document.body.classList.remove('th-winter','th-newyear','th-spring','th-autumn');cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv=null}if(tree){tree.remove();tree=null}
+function applyTheme(){document.documentElement.classList.toggle('showbooks',!!(A.cfg&&A.cfg.showBooks));const t=curTheme();if(t===th)return;th=t;document.body.classList.remove('th-winter','th-newyear','th-spring','th-autumn');cancelAnimationFrame(raf);raf=0;if(cv){cv.remove();cv=null}if(tree){tree.remove();tree=null}
   if(t==='none')return;document.body.classList.add('th-'+t);
   cv=document.createElement('canvas');cv.id='season';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);ctx=cv.getContext('2d');
   const size=()=>{const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'};size();addEventListener('resize',size);
@@ -6785,7 +6785,7 @@ body[data-view="sinaq"] #instB,body[data-view="ders"] #instB{display:none!import
 /* ===================== SIMPLE LIGHT DESIGN ===================== */
 body{background:#fff;color:var(--ink)}
 /* decorations off: snow, tree, floating symbols, glowing blobs, shining gradient text */
-#season,#seasonTree,.floaters,.aur{display:none!important}
+.floaters,.aur{display:none!important} /* seasonal theme: the tree stays bottom-left so it never covers the WhatsApp button */ #seasonTree{right:auto!important;left:14px!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))!important}
 .hero h1 span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:inherit!important;animation:none!important}
 .hero h1,.hero .lead,.hero .cta{animation:none!important}
 body.th-winter .card::after,body.th-newyear .card::after,.card::after{display:none!important}
@@ -7434,6 +7434,27 @@ document.addEventListener('click',async e=>{
 });
 A.pushAdminCard=()=>`<div class="card"><h3>Telefon bildirişləri</h3>${pub()?`<p class="mini">Qurulub. Şagird, müəllim və valideyn kabinetində «Bildirişləri aç» düyməsini görür. İcazə verəndə ona yeni mesaj yazılanda və dərsi başlayanda telefonuna bildiriş gəlir.</p><button class="btn s ghost" data-pushtest>Özümə sınaq bildirişi göndər</button>`:
   `<p class="mini">Yeni mesaj və dərsin başlaması haqqında telefona bildiriş göndərmək üçün bir dəfə açar yaradın. Açar yalnız bu brauzerdə yaranır, heç yerə göndərilmir.</p><div id="vapidBox"><button class="btn s y" data-vapidgen>Açarları yarat</button></div>`}</div>`;
+})();
+</script>
+
+<script>
+/* menu and footer links (/sinaqlar, /muellimler, /kurslar, /elaqe, /) switch the section in place,
+   without loading the whole site again: the click answers at once even on a slow phone */
+(()=>{'use strict';
+const T={sinaqlar:'Onlayn sınaqlar: pulsuz və ödənişli testlər | OSA',muellimler:'Müəllimlər: onlayn dərs və hazırlıq | OSA',kurslar:'Hazırlıq kursları: buraxılış, blok, magistratura | OSA',elaqe:'Əlaqə | Onlayn Sınaq Akademiyası'};
+const HOME='Onlayn Sınaq Akademiyası: təhsil sosial şəbəkəsi';
+const slugOf=p=>p.replace(/\/+$/,'').replace(/\.html$/,'').split('/').pop();
+function setPage(s){const d=document.documentElement;if(T[s])d.dataset.page=s;else delete d.dataset.page;document.title=T[s]||HOME;
+  document.querySelectorAll('#links a[href^="/"]').forEach(a=>{if(slugOf(a.getAttribute('href'))===s&&T[s])a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download'))return;
+  const u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin||u.hash)return;
+  const s=slugOf(u.pathname);if(!(T[s]||u.pathname==='/'))return;
+  e.preventDefault();
+  if(location.pathname!==u.pathname||location.hash)history.pushState(null,'',u.pathname);
+  setPage(s);scrollTo(0,0);dispatchEvent(new HashChangeEvent('hashchange'));
+  document.querySelectorAll('.hdr .open,#links.open').forEach(x=>x.classList.remove('open'))},true);
+addEventListener('popstate',()=>{setPage(slugOf(location.pathname));dispatchEvent(new HashChangeEvent('hashchange'))});
 })();
 </script>
 
