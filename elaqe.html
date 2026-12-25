@@ -1658,12 +1658,12 @@ function applyKey(k,json){let v;try{v=JSON.parse(json)}catch(e){return false}if(
 /* load what this browser saved before */
 for(const k of KEYS){const s=LS.get(k);if(s)applyKey(k,s)}
 A.prune&&A.prune();
-try{const me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');if(me&&me.role){A.S.role=me.role;A.S.user=me.user;if(me.role==='valideyn'){A.S.kids=me.kids||[];A.S.viewStu=me.vs||A.S.kids[0]||null}}}catch(e){}
+try{let me=JSON.parse(sessionStorage.getItem(VER+':me')||'null');/* the app stays signed in until «Çıxış»: the login is kept on this device too */if(!me||!me.role){try{if(localStorage.getItem('osa_tok'))me=JSON.parse(localStorage.getItem(VER+':me')||'null')}catch(e){}}if(me&&me.role){A.S.role=me.role;A.S.user=me.user;if(me.role==='valideyn'){A.S.kids=me.kids||[];A.S.viewStu=me.vs||A.S.kids[0]||null}}}catch(e){}
 
 /* save what changed; called after every action */
 let tSave=0;
 A.save=()=>{clearTimeout(tSave);tSave=setTimeout(saveNow,250)};
-function saveNow(){try{sessionStorage.setItem(VER+':me',JSON.stringify({role:A.S.role,user:A.S.user,...(A.S.role==='valideyn'?{kids:A.S.kids||[],vs:A.S.viewStu}:{})}))}catch(e){}
+function saveNow(){try{(()=>{const v=JSON.stringify({role:A.S.role,user:A.S.user,...(A.S.role==='valideyn'?{kids:A.S.kids||[],vs:A.S.viewStu}:{})});sessionStorage.setItem(VER+':me',v);try{localStorage.setItem(VER+':me',v)}catch(e){}})()}catch(e){}
   for(const k of KEYS){if(A[k]===undefined)continue;const s=JSON.stringify(A[k],rep);if(s===last[k])continue;const prev=last[k];last[k]=s;LS.set(k,s);remote.push(k,prev)}}
 ['click','submit','change'].forEach(t=>document.addEventListener(t,A.save));
 document.addEventListener('keyup',e=>{if(e.key==='Enter')A.save()});
@@ -3403,7 +3403,7 @@ function msgsHTML(){if(!S.role)return'';const own=S.role==='sagird'?A.app.who()=
 function markRead(){if(!S.dm||document.visibilityState!=='visible'||(document.hasFocus&&!document.hasFocus()))return;const c=getConv(S.dm);if(c&&unreadIn(c,S.user)){c.r=c.r||{};c.r[S.user]=Math.max(Date.now(),...vis(c,S.user).map(m=>m.ts||0));A.save();badges()}}
 addEventListener('focus',()=>setTimeout(markRead,300));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(markRead,300)});
 function scrollBody(){const b=$('#dmBody');if(b)b.scrollTop=b.scrollHeight}
-function refreshMsgs(){const box=$('#msgs');if(!box)return;const q=$('#dmQ'),L=$('#dmList'),lh=listHTML(q?q.value:'');if(L&&L._h!==lh){L.innerHTML=lh;L._h=lh}const b=$('#dmBody');if(b){const bh=bodyHTML();if(b._h!==bh){const at=b.scrollHeight-b.scrollTop-b.clientHeight<60;b.innerHTML=bh;b._h=bh;if(at)scrollBody()}}markRead()}
+function refreshMsgs(){const box=$('#msgs');if(!box)return;const q=$('#dmQ'),L=$('#dmList'),lh=listHTML(q?q.value:'');if(L&&L._h!==lh){/* do not reorder the chat list under the finger: a tap would open another chat */if(Date.now()-(A._dmTouch||0)<1500){clearTimeout(A._dmT);A._dmT=setTimeout(refreshMsgs,1600)}else{L.innerHTML=lh;L._h=lh}}const b=$('#dmBody');if(b){const bh=bodyHTML();if(b._h!==bh){const at=b.scrollHeight-b.scrollTop-b.clientHeight<60;b.innerHTML=bh;b._h=bh;if(at)scrollBody()}}markRead()}
 /* the «Mesajlar» tab in all three cabinets, with an unread count */
 const dmBadge=()=>S.role?A.unread(S.user)||'':'';
 P.AT.splice(1,0,['mesaj','Mesajlar',dmBadge]);P.MT.splice(1,0,['mesaj','Mesajlar',dmBadge]);P.ST.splice(1,0,['mesaj','Mesajlar',()=>S.role==='sagird'?dmBadge():'']);
@@ -6223,7 +6223,7 @@ if(S.role==='valideyn')setTimeout(A.loadKids,300);
 /* a session restored after reload must still be valid on the server; otherwise log out */
 (async()=>{if(!S.role)return;const t=A.tok();const r=t?await A.rpc('osa_session',{p_token:t}):{ok:false};
   if(r&&r.ok&&r.name===S.user)return;if(r&&r.err==='net')return;
-  A.setTok('');try{sessionStorage.removeItem('osa3:me')}catch(e){}S.role=null;S.user=null;S.viewStu=null;
+  A.setTok('');try{sessionStorage.removeItem('osa3:me');localStorage.removeItem('osa3:me')}catch(e){}S.role=null;S.user=null;S.viewStu=null;
   try{sessionStorage.setItem('osaRelogin','1')}catch(e){}location.hash='home';location.reload()})();
 try{if(sessionStorage.getItem('osaRelogin')){sessionStorage.removeItem('osaRelogin');setTimeout(()=>A.toast('Təhlükəsizlik üçün yenidən daxil olun.'),800)}}catch(e){}
 
@@ -7551,5 +7551,64 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vback]');i
 #about .about{display:block;max-width:none}#about .about>div{max-width:none}#about .about p{max-width:none;font-size:17px;line-height:1.75}
 @media (max-width:640px){#about .about p{font-size:16px;line-height:1.7}}
 </style>
+<script>
+/* profile photos: on upload the person frames the photo in a square (drag + zoom); the square is saved,
+   so the same face shows everywhere: cards, profile, posts, chat. "Şəkli düzəlt" re-frames a photo already placed. */
+(()=>{'use strict';const A=window.A,S=A.S;
+function cropper(src,done){const ov=document.createElement('div');ov.className='crop-ov';ov.innerHTML=`<div class="crop-card" role="dialog" aria-label="Şəkli düzəlt">
+  <button type="button" class="mback" data-cx><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Geri</span></button>
+  <h3>Şəkli düzəlt</h3><p class="mini">Şəkli barmaqla və ya siçanla sürüşdürün, ölçüsünü aşağıdakı xətlə dəyişin. Dairənin içindəki hissə hər yerdə eyni görünəcək.</p>
+  <div class="crop-box"><canvas width="560" height="560"></canvas><i></i></div>
+  <label class="crop-z"><span>Kiçilt</span><input type="range" min="1" max="4" step="0.01" value="1"><span>Böyüt</span></label>
+  <div class="row end"><button type="button" class="btn ghost" data-cx>Ləğv et</button><button type="button" class="btn y" data-cok>Yadda saxla</button></div></div>`;
+  document.body.appendChild(ov);const cv=ov.querySelector('canvas'),cx=cv.getContext('2d'),z=ov.querySelector('input[type=range]'),W=560;
+  const im=new Image();let base=1,sc=1,ox=0,oy=0;
+  const clamp=()=>{const w=im.width*base*sc,h=im.height*base*sc;ox=Math.min(0,Math.max(W-w,ox));oy=Math.min(0,Math.max(W-h,oy))};
+  const draw=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,W,W);cx.drawImage(im,ox,oy,im.width*base*sc,im.height*base*sc)};
+  im.onload=()=>{base=Math.max(W/im.width,W/im.height);ox=(W-im.width*base)/2;oy=(W-im.height*base)/2;draw()};im.src=src;
+  z.oninput=()=>{const c=W/2,ns=+z.value,k=ns/sc;ox=c-(c-ox)*k;oy=c-(c-oy)*k;sc=ns;clamp();draw()};
+  let drag=null;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*W/r.height]};
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);drag=pt(e)});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e);ox+=p[0]-drag[0];oy+=p[1]-drag[1];drag=p;clamp();draw()});
+  cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+  cv.addEventListener('wheel',e=>{e.preventDefault();z.value=Math.min(4,Math.max(1,+z.value-(e.deltaY>0?.1:-.1)));z.oninput()},{passive:false});
+  ov.addEventListener('click',e=>{if(e.target.closest('[data-cx]')||e.target===ov){ov.remove();done(null);return}
+    if(e.target.closest('[data-cok]')){const out=document.createElement('canvas');out.width=out.height=600;const o=out.getContext('2d');o.drawImage(cv,0,0,W,W,0,0,600,600);
+      out.toBlob(b=>{ov.remove();done(b,out.toDataURL('image/jpeg',.88))},'image/jpeg',.88)}})}
+A.cropImg=cropper;
+/* every photo picked for a profile goes through the frame first */
+const SEL='[data-uphoto],#tePhIn,form input[type=file][name=ph]';
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches(SEL)||t.dataset.cropped==='1'){if(t.dataset)delete t.dataset.cropped;return}
+  const f=t.files&&t.files[0];if(!f||!/^image\//.test(f.type))return;e.stopImmediatePropagation();e.stopPropagation();
+  const r=new FileReader();r.onload=()=>cropper(r.result,b=>{if(!b){t.value='';return}
+    try{const dt=new DataTransfer();dt.items.add(new File([b],'profil.jpg',{type:'image/jpeg'}));t.files=dt.files}catch(err){}
+    t.dataset.cropped='1';t.dispatchEvent(new Event('change',{bubbles:true}))});r.readAsDataURL(f)},true);
+/* re-frame a photo that is already there */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-phedit]'))return;const me=S.user;
+  const x=(A.teachers||[]).find(t=>t.n===me)||(A.stus||[]).find(s=>s.n===me);if(!x||!x.ph){A.toast('Əvvəlcə profil şəkli seçin');return}
+  cropper(x.ph,(b,url)=>{if(!b)return;x.ph=url;A.save();A.toast('Şəkil yeniləndi');(A.app&&A.app.R&&A.app.R[A.app.cabOf(S.role)]||(()=>{}))();document.querySelectorAll('.uprof img,.tbig img').forEach(i=>{if(i.closest('.ava,.pava'))i.src=url})})});
+/* add "Şəkli düzəlt" next to every "Profil şəkli" button */
+let q=0;new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;document.querySelectorAll('label.btn input[data-uphoto]').forEach(i=>{const l=i.closest('label');if(l&&!(l.nextElementSibling&&l.nextElementSibling.matches('[data-phedit]')))l.insertAdjacentHTML('afterend','<button type="button" class="btn s ghost" data-phedit>Şəkli düzəlt</button>')})})}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style>
+.crop-ov{position:fixed;inset:0;z-index:10050;background:rgba(10,20,15,.55);display:grid;place-items:center;padding:12px}
+.crop-card{background:#fff;border-radius:18px;padding:16px;width:min(420px,100%);max-height:96vh;overflow:auto;display:grid;gap:10px}
+.crop-card h3{margin:0}.crop-card .mback{justify-self:start;margin:0}
+.crop-box{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;touch-action:none;background:#eef3f0}
+.crop-box canvas{width:100%;height:100%;display:block;cursor:grab}
+.crop-box i{position:absolute;inset:0;pointer-events:none;border-radius:50%;box-shadow:0 0 0 999px rgba(255,255,255,.55);outline:2px solid rgba(31,107,78,.8);outline-offset:-2px}
+.crop-z{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}.crop-z input{flex:1}
+/* teacher photos: same square framing everywhere */
+.tcard .ava{aspect-ratio:1!important}
+.ava img,.pava img,.tbig .ava img{object-fit:cover;object-position:center}
+</style>
+<script>
+/* a tap on a chat opens exactly the chat that was under the finger, even if the list moved meanwhile */
+(()=>{const A=window.A;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#dmList [data-dm]');if(!b)return;A._dmTouch=Date.now();A._dmKey=b.dataset.dm},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#dmList [data-dm]');if(!b)return;if(A._dmKey!=null&&Date.now()-(A._dmTouch||0)<2500&&b.dataset.dm!==A._dmKey)b.dataset.dm=A._dmKey;A._dmKey=null},true);
+})();
+</script>
 </body>
 </html>
