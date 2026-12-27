@@ -792,6 +792,27 @@ body:not([data-view=home]) .wafab{display:none}
 @keyframes grow{from{transform:scaleX(0)}}
 /* ---------- homework, privacy ---------- */
 .setme{display:flex;align-items:center;gap:12px}.setme>div{flex:1}.setlist{padding:6px;display:grid}.setrow{display:flex;align-items:center;gap:14px;width:100%;padding:14px 12px;border:0;background:none;border-radius:12px;text-align:left;cursor:pointer;color:inherit;font:inherit}.setrow+.setrow{border-top:1px solid var(--line);border-radius:0}.setrow:hover{background:var(--bg2)}.setrow .sic{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--bg2);font-size:18px}.setrow .st{flex:1;min-width:0;display:grid;gap:2px}.setrow small{color:var(--mut);font-size:13px}.setrow .sar{font-size:22px;color:var(--mut)}.setrow.red b{color:#c0392b}.sethd{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.setone{display:grid;gap:12px;align-content:start;max-width:720px}
+.trank{display:inline-flex;align-items:center;gap:8px;margin:2px 0 4px;padding:5px 12px 5px 5px;border-radius:999px;font-size:13px;line-height:1.2;width:max-content;max-width:100%;border:1px solid transparent;white-space:nowrap}
+.trank i{width:20px;height:20px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 3px rgba(0,0,0,.25),0 1px 2px rgba(0,0,0,.2)}
+.trank b{font-weight:700;flex:none}.trank span{opacity:.85;overflow:hidden;text-overflow:ellipsis;min-width:0}.trank{overflow:hidden;font-size:clamp(11px,3.3vw,13px)}
+/* names with a blue tick, rank badges: always on one line; a long name is cut with «…» instead of wrapping */
+.tcard h3,.uprof .head h3{display:flex;align-items:center;min-width:0;white-space:nowrap}
+.tcard h3 .tname{overflow:hidden;text-overflow:ellipsis}
+.tcard h3 .tname{white-space:nowrap;min-width:0}
+.uprof .head h3{font-size:clamp(17px,5.6vw,26px)}.uprof .head h3 .hnm{overflow:hidden;text-overflow:ellipsis;min-width:0}.uprof .head h3 .vtick{flex:none}.tcard h3 .vtick{flex:none}
+.uprof .head>div{min-width:0;flex:1}
+.unm+.vtick,.slnk+.vtick{margin-left:3px}
+/* rating row on teacher cards: stars, score, count and «Qiymətləndir» stay on one line */
+.tcard .rbadge{flex-wrap:nowrap;white-space:nowrap;gap:5px;min-width:0;font-size:clamp(11.5px,3.4vw,14px)}
+.tcard .rbadge .rshow{gap:4px;min-width:0;flex:0 1 auto;overflow:hidden}
+.tcard .rbadge .stars{font-size:clamp(11px,3.3vw,14px);letter-spacing:0;gap:0}
+.tcard .rbadge .rshow .mini{font-size:.85em}
+.tcard .rbadge .rbtn{flex:none;font-size:.95em}
+.pava.trkp{overflow:visible!important}.pava.trkp img{border-radius:50%}
+.head .pava.lg.trkp{position:relative;box-shadow:0 0 0 3px var(--bg),0 6px 18px rgba(0,0,0,.12)!important}
+.pava.trkp::after,.tcard .ava.trkc::after{content:'';position:absolute;inset:-9px;border-radius:50%;padding:5px;background:var(--trg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.tcard .ava.trkc{overflow:visible}.tcard .ava.trkc::after{border-radius:22px;inset:-5px;padding:4px}
+.vtick{display:inline-grid;place-items:center;width:1.05em;height:1.05em;min-width:15px;min-height:15px;border-radius:50%;background:#1d9bf0;vertical-align:-.15em;margin-left:5px;flex:none}.vtick svg{width:62%;height:62%}
 .prvbox{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)} .prvbox .f{margin:0} .prvlock{padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center;background:var(--bg2)}
 .hwl{display:grid;gap:14px}
 .hwc{display:grid;gap:10px}
@@ -2587,12 +2608,19 @@ function testList(){const subs=A.SUBJ.filter(s=>A.tests.some(t=>t.pub&&t.subj===
   $('#testF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tsSubj?'on':''}" data-xsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
   $('#testList').innerHTML=ts.map(testCard).join('')||'<p class="empty">Bu fənn üzrə hələ sınaq yoxdur.</p>'}
 /* a teacher's card on the home page and on a subject page: big photo, subjects, experience, education, short text */
-const tCard=(t,k)=>{const i=A.teachers.indexOf(t);return stag(`<div class="card hov tcard"><div class="ava" data-teach="${i}" role="button" tabindex="0" ><span class="srx">${esc(t.n)}: önizləmə</span>${t.ph?`<img src="${t.ph}" alt="">`:`<span aria-hidden="true">${esc(A.ini(t.n))}</span>`}${A.hasPv(t)?'<span class="pvb" aria-hidden="true">▶</span>':''}${t.adm?'<span class="tbadge" aria-hidden="true">'+esc(A.titleOf(t.n))+'</span>':''}</div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button></h3><p class="k">${esc(A.tF(t))}${t.y?' · '+esc(t.y):''}</p>${A.rateBadge?A.rateBadge(t.n):''}${t.e?`<p class="mini tedu">🎓 ${esc(t.e)}</p>`:''}${t.pi||t.b?`<p class="mini tclip">${esc(t.pi||t.b)}</p>`:''}<div class="row start"><button class="btn s ghost" data-teach="${i}">${A.hasPv(t)?'▶ Önizləmə':'Ətraflı'}</button><button class="btn s y" data-tpick="${i}">Müəllimi seç</button>${A.folBtn?A.folBtn(t.n):''}</div></div>`,k)};
+const tCard=(t,k)=>{const i=A.teachers.indexOf(t);return stag(`<div class="card hov tcard"><div class="ava${A.tRingBg&&A.tRingBg(t.n)?' trkc':''}" style="${A.tRingBg&&A.tRingBg(t.n)?'--trg:'+A.tRingBg(t.n):''}" data-teach="${i}" role="button" tabindex="0" ><span class="srx">${esc(t.n)}: önizləmə</span>${t.ph?`<img src="${t.ph}" alt="">`:`<span aria-hidden="true">${esc(A.ini(t.n))}</span>`}${A.hasPv(t)?'<span class="pvb" aria-hidden="true">▶</span>':''}${t.adm?'<span class="tbadge" aria-hidden="true">'+esc(A.titleOf(t.n))+'</span>':''}</div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button>${A.tick?A.tick(t.n):''}</h3><p class="k">${esc(A.tF(t))}${t.y?' · '+esc(t.y):''}</p>${A.rateBadge?A.rateBadge(t.n):''}${A.tRankTag?A.tRankTag(t.n):''}${t.e?`<p class="mini tedu">🎓 ${esc(t.e)}</p>`:''}${t.pi||t.b?`<p class="mini tclip">${esc(t.pi||t.b)}</p>`:''}<div class="row start"><button class="btn s ghost" data-teach="${i}">${A.hasPv(t)?'▶ Önizləmə':'Ətraflı'}</button><button class="btn s y" data-tpick="${i}">Müəllimi seç</button>${A.folBtn?A.folBtn(t.n):''}</div></div>`,k)};
 const noTeach=s=>`<div class="card empty-c"><span class="sic" aria-hidden="true">${esc(A.SUBJ_IC[s]||'✦')}</span><h3>${esc(s)}: müəllim tezliklə əlavə olunacaq</h3><p class="mini">Bu fənn üzrə qrup açılanda kursa yazıla bilərsiniz. İndi pulsuz sınağı həll edin və ya bizə yazın.</p><div class="row start"><a class="btn s wa" href="${A.waLink('Salam! '+s+' fənni üzrə kursla maraqlanıram.')}" target="_blank" rel="noopener">WhatsApp-da yaz</a><button class="btn s ghost" data-regt>Müəllim kimi qoşul</button></div></div>`;
 function teachList(){const subs=A.SUBJ,ts=A.teachers.filter(t=>!tSubj||A.tHas(t,tSubj));
   $('#teachF').innerHTML=['',...subs].map(s=>`<button type="button" class="fchip ${s===tSubj?'on':''}" data-tsubj="${esc(s)}">${s?esc(s):'Hamısı'}</button>`).join('');
   /* one row that turns with the ‹ › arrows (or a swipe); cards are shown at once, without the scroll-in effect */
   const el=$('#teachList');el.innerHTML=ts.map((t,k)=>tCard(t,k)).join('')||noTeach(tSubj);el.scrollLeft=0}
+/* «Müəllimlərimiz» turns by itself, slowly, one card at a time, and starts again after the last one;
+   a touch, a wheel turn or an arrow press pauses it for a few seconds */
+{let hold=0;const row=()=>document.getElementById('teachList');
+ ['pointerdown','touchstart','wheel','focusin'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#teachList,.trow [data-tscroll]'))hold=Date.now()},{passive:true}));
+ document.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest('#teachList'))hold=Date.now()},{passive:true});
+ setInterval(()=>{const r=row();if(!r||!r.offsetParent||document.hidden||Date.now()-hold<5000||r.scrollWidth<=r.clientWidth+4)return;const c=r.firstElementChild;const w=c?c.getBoundingClientRect().width+(parseFloat(getComputedStyle(r).columnGap)||16):300;
+   const max=r.scrollWidth-r.clientWidth-2;if(r.scrollLeft>=max)r.scrollTo({left:0,behavior:'smooth'});else r.scrollBy({left:w,behavior:'smooth'})},3000)}
 /* ---------- rows that turn with ‹ › instead of long stacked lists ---------- */
 function rowArrows(el){const w=el.closest('.trow');if(!w)return;const max=el.scrollWidth-el.clientWidth-2;w.querySelectorAll(':scope>[data-tscroll]').forEach(b=>{const d=+b.dataset.tscroll;b.disabled=d<0?el.scrollLeft<=2:el.scrollLeft>=max;b.hidden=max<=0})}
 /* cards in a row are shown at once: the scroll-in effect would leave them blank */
@@ -2949,7 +2977,7 @@ function picker(){const g=A.grp(S.group),list=A.stus.filter(s=>!g.s.includes(s.n
   c.querySelector('#pkGo').onclick=()=>{const ns=$$('#pkL input:checked',c).map(x=>x.value);g.s.push(...ns);A.regs.forEach(r=>{if(ns.includes(r.ad))r.st='Qrupa əlavə edilib'});A.logA(`${S.user} ${g.id} qrupuna əlavə etdi: ${ns.join(', ')}`);A.close();A.toast(`${ns.length} şagird ${g.id} qrupuna əlavə olundu`);R.qrup()}}
 
 /* a student's name opens their profile (only for signed-in users; names of non-students stay plain text) */
-A.stuLink=n=>A.stus.some(x=>x.n===n)||A.teachers.some(x=>x.n===n)||A.ADMINS.includes(n)?`<button type="button" class="slnk" data-uprof="${esc(n)}" title="Profilə bax">${esc(n)}</button>`:esc(n);
+A.stuLink=n=>A.stus.some(x=>x.n===n)||A.teachers.some(x=>x.n===n)||A.ADMINS.includes(n)?`<button type="button" class="slnk" data-uprof="${esc(n)}" title="Profilə bax">${esc(n)}</button>${A.tick?A.tick(n):''}`:esc(n);
 /* attendance, phone and parent contact: only admins, the student and the teachers of the student's own groups */
 A.seesTel=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n);
 A.seesPriv=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n)||(S.role==='muellim'&&A.myGroups(n).some(g=>g.t===S.user));
@@ -2988,7 +3016,7 @@ const SF={
   return`<h2>Hazırlıq kursuna yazıl</h2><p class="lock">Kursu və fənni seçin, sonra müəllimi seçib sorğu göndərin. Müəllim təsdiqləyəndə onun dərs saatına uyğun qrupa əlavə olunacaqsınız və dərslər kabinetinizdə görünəcək.</p>
   <div class="card"><div class="fgrid"><label class="f">Kurs<select id="ckC">${A.COURSES.map((x,i)=>`<option value="${i}" ${i===S.ck.c?'selected':''}>${esc(x.n)}</option>`).join('')}</select></label><label class="f">Fənn<select id="ckS">${A.opts(A.SUBJ,S.ck.s)}</select></label></div><p class="mini" style="margin:10px 0 0">${esc(c.x)}</p></div>
   <div class="grid">${ts.map(t=>{const gs=A.groups.filter(g=>g.t===t.n),sent=mine.find(r=>r.t===t.n&&r.course===c.n&&r.st==='Gözləyir'),inG=gs.some(g=>g.s.includes(n));const i=A.teachers.indexOf(t);
-    return`<div class="card hov ${t.n===S.ck.t?'chosen':''}">${t.n===S.ck.t?'<span class="chosen-l">Seçdiyiniz müəllim</span>':''}<div class="row start" style="gap:12px;flex-wrap:nowrap;margin-bottom:10px"><div class="ava" style="width:56px;height:56px;aspect-ratio:1;margin:0;font-size:18px;flex:none" data-teach="${i}">${t.ph?`<img src="${t.ph}" alt="">`:esc(A.ini(t.n))}</div><div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button></h3><p class="k" style="margin:2px 0 0">${esc(A.tF(t))} · ${esc(t.y)}</p></div></div>
+    return`<div class="card hov ${t.n===S.ck.t?'chosen':''}">${t.n===S.ck.t?'<span class="chosen-l">Seçdiyiniz müəllim</span>':''}<div class="row start" style="gap:12px;flex-wrap:nowrap;margin-bottom:10px"><div class="ava" style="width:56px;height:56px;aspect-ratio:1;margin:0;font-size:18px;flex:none" data-teach="${i}">${t.ph?`<img src="${t.ph}" alt="">`:esc(A.ini(t.n))}</div><div><h3><button class="tname" data-teach="${i}">${esc(t.n)}</button>${A.tick?A.tick(t.n):''}</h3><p class="k" style="margin:2px 0 0">${esc(A.tF(t))} · ${esc(t.y)}</p></div></div>
      ${A.hasPv(t)?`<div class="pvbox sm">${A.pvHTML(t)}${t.pi?`<p class="pvi tclip">${esc(t.pi)}</p>`:''}<button class="tname mini" data-teach="${i}">Önizləməyə tam bax →</button></div>`:`<p class="mini tclip">${esc(t.b||'')}</p>`}
      
      ${!me?'':inG?tg('Siz bu müəllimin qrupundasınız','g'):sent?tg('Sorğu göndərilib, təsdiq gözləyir','y'):`<button class="btn y" style="white-space:normal;max-width:100%" data-creq="${i}">Müəllimi seç, sorğu göndər</button>`}</div>`}).join('')||`<p class="empty">${esc(S.ck.s)} fənni üzrə hələ müəllim yoxdur. Başqa fənn seçin və ya admin ilə əlaqə saxlayın.</p>`}</div>
@@ -4010,10 +4038,26 @@ const isOwnStu=(s,t)=>A.myGroups(s).some(g=>g.t===t)||A.creqs.some(q=>q.s===s&&q
 const canRate=(s,t)=>!!s&&A.teachers.some(x=>x.n===t);
 const ratesOf=t=>(A.rates||[]).filter(r=>r.t===t&&!r.hid&&!(A.isGone?A.isGone(r.s):false));
 A.rateOf=t=>{const rs=ratesOf(t);return{n:rs.length,avg:rs.length?rs.reduce((a,r)=>a+r.n,0)/rs.length:0}};
+/* teacher rank by the number of 5-star reviews */
+/* min 5-star reviews, name, ring colours, badge background, border, text, dot */
+A.TRANKS=[[700,'İlin müəllimi','#ff4d6d,#ffb020,#ffe066,#3ddc97,#36a3ff,#9b5cff,#ff4d6d','linear-gradient(90deg,#ff4d6d,#ffb020,#3ddc97,#36a3ff,#9b5cff)','#9b5cff','#fff','#fff7c2,#ffd24a'],
+ [500,'Ulduz müəllim','#ffe27a,#c99400,#ffe27a','#fff6d8','#eccd6a','#7a5800','#ffd95a,#c99400'],
+ [400,'Nümunəvi','#ff8a9a,#b3122f,#ff8a9a','#fdeaed','#f2aab6','#9e1030','#ff8a9a,#b3122f'],
+ [300,'Ustad','#ffc196,#c95a1f,#ffc196','#fdeee6','#f2bfa3','#9a3f12','#f5a271,#c95a1f'],
+ [200,'Peşəkar','#ffa8d6,#c22f80,#ffa8d6','#fbe9f3','#efb0d2','#9a1f62','#f08ac0,#c22f80'],
+ [150,'Təcrübəli','#c3adff,#5d3cc4,#c3adff','#efeafd','#c3b3f2','#4b2ea3','#a68bf5,#5d3cc4'],
+ [100,'Seçilmiş','#9cc0ff,#2f67c8,#9cc0ff','#e8f0fd','#a9c4f2','#1d4f9e','#7aa8f5,#2f67c8'],
+ [60,'Sevilən','#7fe0ec,#1d8f9e,#7fe0ec','#e6f4f6','#9fd6de','#13626e','#5cc8d6,#1d8f9e'],
+ [30,'Fəal','#8ee6b4,#2e9a62,#8ee6b4','#e8f6ee','#a9dcbf','#1f6b45','#6fd49a,#2e9a62'],
+ [10,'Başlanğıc','#b9c8c2,#6f8780,#b9c8c2','#eef3f1','#c9d6d1','#47605a','#9fb3ac,#6f8780']];
+A.TAC=[0,'Tac müəllim','#ffe58a,#7b2ff7,#2b1055,#d4a017,#ffe58a','linear-gradient(90deg,#2b1055,#7b2ff7)','#5a1fd0','#fff','#ffe58a,#d4a017'];
+A.tRank=t=>{const n=ratesOf(t).filter(r=>r.n===5).length;if((A.ADMINS||[]).includes(t))return{n,r:A.TAC};return{n,r:A.TRANKS.find(x=>n>=x[0])||null}};
+A.tRankTag=t=>{if(!(A.teachers||[]).some(x=>x.n===t))return'';const{n,r}=A.tRank(t);return r?`<p class="trank" style="background:${r[3]};border-color:${r[4]};color:${r[5]}" title="${r===A.TAC?'Saytın admini':n+' şagird 5 ulduz verib'}"><i style="background:linear-gradient(145deg,${r[6]})" aria-hidden="true"></i><span>Müəllim rütbəsi:</span><b>${r[1]}</b></p>`:''};
+A.tRingBg=t=>{if(!(A.teachers||[]).some(x=>x.n===t)&&!(A.ADMINS||[]).includes(t))return'';const{r}=A.tRank(t);return r?`conic-gradient(from 210deg,${r[2]})`:''};
 const stars=(v,cls='')=>`<span class="stars ${cls}" aria-label="${v.toFixed(1)} / 5">${[1,2,3,4,5].map(i=>`<i class="${v>=i-.25?'f':v>=i-.75?'h':''}">★</i>`).join('')}</span>`;
 /* the rate button on teacher cards: students and visitors see it (a visitor is asked to sign in first) */
 const rateBtn=t=>{if(S.role&&S.role!=='sagird')return'';const mine=S.role==='sagird'&&(A.rates||[]).find(r=>r.s===S.user&&r.t===t&&!r.hid);return`<button type="button" class="tname mini rbtn" data-rate="${esc(t)}">${mine?'✎ Rəyimi dəyiş':'★ Qiymətləndir'}</button>`};
-A.rateBadge=t=>{const r=A.rateOf(t);return`<p class="rbadge">${r.n?`<button type="button" class="tname rshow" data-revs="${esc(t)}" aria-label="${esc(t)}: rəylərə bax">${stars(r.avg)} <b>${r.avg.toFixed(1).replace('.',',')}</b> <span class="mini">(${r.n} rəy)</span></button>`:'<span class="mini">☆ Hələ rəy yoxdur</span>'} ${rateBtn(t)}</p>`};
+A.rateBadge=t=>{const r=A.rateOf(t);return`<p class="rbadge">${r.n?`<button type="button" class="tname rshow" data-revs="${esc(t)}" aria-label="${esc(t)}: rəylərə bax">${stars(r.avg)} <b>${r.avg.toFixed(1).replace('.',',')}</b> <span class="mini" title="${r.n} rəy">(${r.n})</span></button>`:'<span class="mini">☆ Hələ rəy yoxdur</span>'} ${rateBtn(t)}</p>`};
 const revItem=(r,mod)=>`<li class="rev"><div class="row"><span>${P.uava(r.s)} <b>${A.stuLink(r.s)}</b>${isOwnStu(r.s,r.t)?' <span class="tag g">✓ Müəllimin şagirdi</span>':''}</span>${stars(r.n)}</div>${r.x?`<p>${esc(r.x)}</p>`:''}<div class="row"><span class="mini">${ago(r.ts)}${r.ets?' · düzəliş edilib':''}</span>${mod?`<button type="button" class="btn s ghost" data-revdel="${esc(r.id)}">Sil</button>`:''}</div></li>`;
 A.reviewsHTML=t=>{const r=A.rateOf(t),rs=ratesOf(t).sort((a,b)=>b.ts-a.ts),me=S.role==='sagird'?S.user:null,mine=me&&rs.find(x=>x.s===me);
   return`<div class="revs"><div class="row"><h3 style="margin:0">Şagird rəyləri</h3>${r.n?`<span>${stars(r.avg,'lg')} <b>${r.avg.toFixed(1).replace('.',',')}</b> / 5 · ${r.n} rəy</span>`:''}</div>
@@ -4992,7 +5036,7 @@ const exists=n=>isAdm(n)||!!teacher(n)||!!student(n);
 const roleOf=n=>isAdm(n)?'Admin':teacher(n)?'Müəllim':student(n)?'Şagird':'';
 const subOf=n=>{const t=teacher(n);if(t)return A.tF(t);const s=student(n);return s?[s.c,s.fenn].filter(Boolean).join(' · '):''};
 const ava=(n,lg)=>{const ph=A.safeUrl((teacher(n)||student(n)||{}).ph);return`<span class="pava${lg?' lg':''}">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`};
-const nm=n=>`<button type="button" class="unm" data-uprof="${esc(n)}">${esc(n)}</button>`;
+const nm=n=>`<button type="button" class="unm" data-uprof="${esc(n)}">${esc(n)}</button>${A.tick?A.tick(n):''}`;
 A.uName=nm;
 /* follow graph (A.fol: {s: follower, t: followed}) */
 const fl=()=>A.fol||(A.fol=[]);
@@ -5001,6 +5045,8 @@ const follows=(a,b)=>fl().some(f=>f.s===a&&f.t===b);
 const alive=n=>!!n&&!(A.bans||[]).some(b=>b.del&&b.n===n)&&((A.ADMINS||[]).includes(n)||(A.teachers||[]).some(t=>t.n===n)||(A.stus||[]).some(x=>x.n===n)||(A.parents||[]).some(x=>x.n===n));
 A.folAlive=alive;
 A.folCount=(n,side)=>(side==='t'?followersOf(n):followingOf(n)).length;
+/* blue tick: admins always, everyone else from 500 followers */
+A.verified=n=>!!n&&((A.ADMINS||[]).includes(n)||A.folCount(n,'t')>=500);A.tick=n=>A.verified(n)?'<span class="vtick" title="Təsdiqlənmiş hesab" aria-label="Təsdiqlənmiş hesab"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.8-5" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
 const followersOf=n=>fl().filter((f,i,a)=>f.t===n&&alive(f.s)&&a.findIndex(g=>g.s===f.s&&g.t===f.t)===i);
 const followingOf=n=>fl().filter((f,i,a)=>f.s===n&&alive(f.t)&&a.findIndex(g=>g.s===f.s&&g.t===f.t)===i);
 const friends=(a,b)=>follows(a,b)&&follows(b,a);
@@ -5075,7 +5121,7 @@ function feed(){const v=me();if(!v)return'<p class="empty">Paylaşımları görm
 function profile(n){if(!n)return;const v=me(),self=v===n,ps=posts().filter(p=>p.by===n&&canSee(p,v)).sort((a,b)=>b.ts-a.ts);
   const t=teacher(n),o=t||student(n)||{},fr=v&&friends(v,n),lk=!profOK(n,v),hid=lk||(o.hideFol&&!self&&!isAdm(v));
   const regd=o.at?new Date(o.at):null,blk=v&&!self&&!isAdm(n)&&S.role!=='valideyn',iBlk=blk&&(A.blocks||[]).some(x=>x.by===v&&x.who===n);
-  A.upage(n,`<div class="uprof"><div class="head${A.rkAv&&A.isStu(n)?' rkh':''}">${A.rkAv&&A.isStu(n)?A.rkAv(n):ava(n,true)}<div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3><span class="mini">${esc(roleOf(n))}${subOf(n)?' · '+esc(subOf(n)):''}${fr?' · 🤝 dostsunuz':v&&follows(n,v)?' · sizi izləyir':''}</span>${A.rkInfo&&A.isStu(n)?A.rkInfo(n)+(A.rkHist?A.rkHist(n):''):''}
+  A.upage(n,`<div class="uprof"><div class="head${A.rkAv&&A.isStu(n)?' rkh':''}">${A.rkAv&&A.isStu(n)?A.rkAv(n):(A.tRingBg&&A.tRingBg(n)?ava(n,true).replace('class="pava lg"',`class="pava lg trkp" style="--trg:${A.tRingBg(n)}"`):ava(n,true))}<div style="min-width:0"><h3 style="margin:0"><span class="hnm">${esc(n)}</span>${A.tick?A.tick(n):''}</h3><span class="mini">${esc(roleOf(n))}${subOf(n)?' · '+esc(subOf(n)):''}${fr?' · 🤝 dostsunuz':v&&follows(n,v)?' · sizi izləyir':''}</span>${A.tRankTag?A.tRankTag(n):''}${A.rkInfo&&A.isStu(n)?A.rkInfo(n)+(A.rkHist?A.rkHist(n):''):''}
     ${self?`<div class="row start" style="margin-top:8px"><label class="btn s">📷 Profil şəkli<input type="file" accept="image/*" data-uphoto hidden></label>${o.ph?'<button type="button" class="btn s ghost" data-uphotodel>Şəkli sil</button>':''}</div>`:''}</div></div>
    ${t&&(t.e||t.y)?`<p class="mini" style="margin:0">${esc([t.e,t.y].filter(Boolean).join(' · '))}</p>`:''}${o.bio&&!lk?`<p class="ubio">${esc(o.bio)}</p>`:''}${self?`<button type="button" class="btn s ghost ubiob" data-ubio>✏️ ${o.bio?'Bionu dəyiş':'Bio yaz'}</button>`:''}${o.u||regd?`<p class="mini" style="margin:0">${o.u?'@'+esc(o.u):''}${o.u&&regd?' · ':''}${regd?'Qeydiyyat: '+A.p2(regd.getDate())+'.'+A.p2(regd.getMonth()+1)+'.'+regd.getFullYear():''}</p>`:''}
    <div class="ust"><div ${lk?'':`data-ulist="followers" data-uof="${esc(n)}" role="button" tabindex="0"`}><b>${followersOf(n).length}</b><span>izləyici</span></div><div ${hid?'':`data-ulist="following" data-uof="${esc(n)}" role="button" tabindex="0"`}><b>${hid?'🔒':followingOf(n).length}</b><span>izləyir</span></div><div ${lk?'':'data-gotoposts role="button" tabindex="0"'}><b>${lk?'🔒':ps.length}</b><span>paylaşım</span></div></div>
@@ -5255,7 +5301,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 /* ========== head of one's own page: picture, followers, following, posts ========== */
 const fl=()=>A.fol||[];
 A.igHead=n=>{if(!n)return'';const o=teacher(n)||student(n)||{},ph=A.safeUrl(o.ph),ps=(A.posts||[]).filter(p=>p&&p.by===n&&!(A.isGone&&A.isGone(n))).length;
-  return`<div class="card ighead">${`<span class="pava lg">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`}<div style="min-width:0"><h3 style="margin:0">${esc(n)}</h3><span class="mini">${isAdm(n)?'Admin':teacher(n)?'Müəllim':'Şagird'}</span><div class="row start" style="margin-top:6px"><button type="button" class="btn s" data-uprof="${esc(n)}">👤 Profilim</button><button type="button" class="btn s ghost" data-usearch>🔍 Axtar</button></div></div>
+  return`<div class="card ighead">${`<span class="pava lg">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`}<div style="min-width:0"><h3 style="margin:0"><span class="hnm">${esc(n)}</span>${A.tick?A.tick(n):''}</h3><span class="mini">${isAdm(n)?'Admin':teacher(n)?'Müəllim':'Şagird'}</span><div class="row start" style="margin-top:6px"><button type="button" class="btn s" data-uprof="${esc(n)}">👤 Profilim</button><button type="button" class="btn s ghost" data-usearch>🔍 Axtar</button></div></div>
   <div class="ust"><div data-ulist="followers" data-uof="${esc(n)}" role="button" tabindex="0"><b>${A.folCount(n,'t')}</b><span>izləyici</span></div><div data-ulist="following" data-uof="${esc(n)}" role="button" tabindex="0"><b>${A.folCount(n,'s')}</b><span>izlədiyim</span></div><div data-uprof="${esc(n)}" role="button" tabindex="0"><b>${ps}</b><span>paylaşım</span></div></div></div>`};
 /* teacher overview: the head, and what students think (without names) */
 const rateCard=tn=>{const rs=(A.rates||[]).filter(r=>r.t===tn);if(!rs.length)return`<div class="card"><h3>Şagirdlərin qiymətləndirməsi</h3><p class="empty">Hələ qiymət verilməyib.</p></div>`;
