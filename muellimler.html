@@ -2865,8 +2865,8 @@ function teacherInfo(i){const t=A.teachers[i],gs=A.groups.filter(g=>g.t===t.n),n
    <div class="row end"><button class="btn" data-tedit="${i}">Redaktə et</button><button class="btn m" data-viewt="${esc(t.n)}">Kabinetinə daxil ol</button><button class="btn y" data-x>Bağla</button></div>`,true)}
 R.admin=()=>{cab('admin','#aSide','#aMain',AT,AF);
   const bv=$('#bvIn');if(bv)bv.onchange=()=>A.vput(bv.files[0],'Kitab təqdimatı',u=>{A.bookVid=u;A.save();A.toast('Video ön səhifəyə qoyuldu');R.admin()});
-  const nf=$('#nwF');if(nf){let media=null,kind=null;$('#nwM').onchange=e=>{const f=e.target.files[0];if(!f)return;kind=/^video/.test(f.type)?'vid':'img';if(kind==='vid'){media=null;$('#nwPrev').innerHTML='<span class="mini">Video yüklənir…</span>';A.vput(f,'Xəbər',u=>{media=u;$('#nwPrev').innerHTML=A.vtag(u)},pc=>{const pv=$('#nwPrev');if(pv)pv.innerHTML=`<span class="mini">Video yüklənir: ${pc}%</span>`});return}A.readFile(f,u=>{media=u;$('#nwPrev').innerHTML=`<img src="${u}" alt="">`})};
-    nf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(nf));const n={id:'n'+Date.now(),d:A.today()+'.'+new Date().getFullYear(),l:d.l,ic:d.ic||'✦',t:d.t.trim(),x:d.x.trim()};if(media)n[kind]=media;A.news.unshift(n);slides();A.toast('Xəbər dərc olundu: ön səhifədə və slayderdə görünür');R.admin()}}};
+  const nf=$('#nwF');if(nf){let media=null,kind=null;$('#nwM').onchange=e=>{const f=e.target.files[0];if(!f)return;kind=/^video/.test(f.type)?'vid':'img';if(kind==='vid'){media=null;$('#nwPrev').innerHTML='<span class="mini">Video yüklənir…</span>';const loc=URL.createObjectURL(f);A.vput(f,'Xəbər',u=>{media=u;const pv=$('#nwPrev');if(pv)pv.innerHTML=A.vtag(u)},pc=>{const pv=$('#nwPrev');if(pv&&!pv.querySelector('video'))pv.innerHTML=`<video controls playsinline muted src="${loc}"></video>`;const st=$('#nwSt');if(st)st.textContent=`Video yüklənir: ${pc}%. Xəbəri indi dərc edə bilərsiniz, video yüklənib bitəndə özü görünəcək.`},u=>{media=u});$('#nwPrev').insertAdjacentHTML('afterend','<p class="mini" id="nwSt"></p>');return}A.readFile(f,u=>{media=u;$('#nwPrev').innerHTML=`<img src="${u}" alt="">`})};
+    nf.onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(nf));const n={id:'n'+Date.now(),d:A.today()+'.'+new Date().getFullYear(),l:d.l,ic:d.ic||'✦',t:d.t.trim(),x:d.x.trim()};if(media)n[kind]=media;A.news.unshift(n);slides();A.save&&A.save();A.toast(kind==='vid'&&media&&document.getElementById('vputBar')?'Xəbər dərc olundu. Video yüklənməyə davam edir: bitənə qədər səhifəni bağlamayın.':'Xəbər dərc olundu: ön səhifədə və slayderdə görünür');R.admin()}}};
 function teacherEdit(i){const isNew=i==='new',t=isNew?{n:'',f:'',y:'',e:'',b:'',a:'',ph:null}:A.teachers[i];let ph=t.ph;
   const c=A.dlg(`<h3>${isNew?'Yeni müəllim':'Müəllimi redaktə et'}</h3><form id="teF" class="fgrid"><div class="phprev full"><div class="ava" id="tePh">${ph?`<img src="${ph}" alt="">`:esc(A.ini(t.n||'?'))}</div><label class="btn s">Şəkil seç<input type="file" accept="image/*" id="tePhIn" hidden></label></div>
    <label class="f full">Ad, soyad<input name="n" required value="${esc(t.n)}"></label><label class="f">Fənn<select name="f" required>${A.opts(A.SUBJ,t.f)}</select></label><label class="f">İkinci fənn<select name="f2"><option value="">—</option>${A.opts(A.SUBJ,t.f2)}</select></label><label class="f full">Təcrübə<input name="y" value="${esc(t.y)}"></label>
@@ -5100,7 +5100,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-uprof],[da
   if(d.scdel!=null){const c=(A.cmts||[]).find(x=>x.id===d.scdel);if(!c)return;const p=posts().find(x=>x.id===c.p);if(!(c.w===v||(p&&p.by===v)||isAdm(v)))return;A.cmts=A.cmts.filter(x=>x.id!==c.id);A.save();redraw()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-uphoto]')){const f=t.files[0];if(!f)return;if(!/^image\//.test(f.type)){A.toast('Yalnız şəkil seçin');return}
     A.readFile(f,u=>{const x=teacher(me())||student(me());if(!x){A.toast('Profil tapılmadı');return}x.ph=u;A.save();A.toast('Profil şəkli yeniləndi');profile(me());redraw()});return}
-  if(t.id==='sPoVid'){const fv=t.files[0];if(!fv)return;const sp=$('#sPoImgN');A.vput(fv,'Paylaşım · '+(me()||''),u=>{A.poVid=u;const s2=$('#sPoImgN');if(s2)s2.textContent='✓ video hazırdır: '+fv.name},pc=>{const s2=$('#sPoImgN');if(s2)s2.textContent='Video yüklənir: '+pc+'%'});return}
+  if(t.id==='sPoVid'){const fv=t.files[0];if(!fv)return;const sp=$('#sPoImgN');A.vput(fv,'Paylaşım · '+(me()||''),u=>{A.poVid=u;const s2=$('#sPoImgN');if(s2)s2.textContent='✓ video hazırdır: '+fv.name},pc=>{const s2=$('#sPoImgN');if(s2)s2.textContent='Video yüklənir: '+pc+'%. Paylaşa bilərsiniz, video bitəndə özü görünəcək.'},u=>{A.poVid=u});return}
   if(t.id!=='sPoImg')return;const f=t.files[0];if(!f)return;if(!/^image\//.test(f.type)){A.toast('Yalnız şəkil seçin');return}
   A.readFile(f,u=>{poImg=u;const s=$('#sPoImgN');if(s)s.textContent='✓ '+f.name})});
 document.addEventListener('submit',e=>{const f=e.target,v=me();
@@ -5909,11 +5909,18 @@ async function bkCheck(){if(bkAsked||!S.user||!['muellim','admin'].includes(S.ro
     else r.vp=1;A.save();upload(r.id,m.gid,ps.map(x=>x.blob),0,m.sid,ps.map(x=>x.pi))}}
 setInterval(bkCheck,4000);
 
-async function finish(){const gid=V.gid,parts=V.parts.splice(0),t0=V.t0,sid=gid&&t0?gid+'|'+t0:'';Object.assign(V,{gid:null,ending:false,t0:0});if(!parts.length)return;
+async function finish(){const gid=V.gid,t0=V.t0,sid=gid&&t0?gid+'|'+t0:'';
+  /* parts already sent during the lesson are not sent again */
+  if(V.bgBusy)show('<b>🎥 Dərs videosunun əvvəlki hissəsi yüklənir…</b><span class="mini">Bu səhifəni bağlamayın.</span>');
+  await V.bgP;const up=(V.up||[]).slice().sort((a,b)=>a.idx-b.idx),sent=new Set(up.map(u=>u.idx)),all=V.parts.splice(0),idxs=all.map((_,i)=>i).filter(i=>!sent.has(i)),parts=idxs.map(i=>all[i]);
+  V.up=[];Object.assign(V,{gid:null,ending:false,t0:0,pStart:0});try{localStorage.removeItem('osaVup:'+sid)}catch(e){}
+  if(!parts.length&&!up.length)return;
   const r=A.recs.find(x=>x.g===gid&&+String(x.id).slice(1)>=t0-60000);
-  if(!r){sid&&BK.clear(sid);const url=URL.createObjectURL(new Blob(parts,{type:parts[0].type}));
-    show(`<b>🎥 Dərs yazısız bitdi</b><span class="mini">Dərs yadda saxlanmadığı üçün video saytda saxlanmadı. İstəsəniz kompüterə yükləyin.</span><div class="row"><a class="btn s y" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a><button type="button" class="btn s ghost" data-vupx>Bağla</button></div>`);return}
-  upload(r.id,gid,parts,0,sid)}
+  if(!r){sid&&BK.clear(sid);const url=parts.length?URL.createObjectURL(new Blob(parts,{type:parts[0].type})):'';
+    show(`<b>🎥 Dərs yazısız bitdi</b><span class="mini">Dərs yadda saxlanmadığı üçün video saytda saxlanmadı.${up.length?` Dərs zamanı göndərilən ${up.length} hissə Bunny kitabxanasında qalıb.`:''}${url?' İstəsəniz qalanını kompüterə yükləyin.':''}</span><div class="row">${url?`<a class="btn s y" href="${url}" download="ders-${esc(gid)}.webm">⬇ Kompüterə yüklə</a>`:''}<button type="button" class="btn s ghost" data-vupx>Bağla</button></div>`);return}
+  if(up.length){r.vids=(r.vids||[]).concat(up.map(u=>({lib:u.lib,id:u.id})));if(!parts.length)delete r.vp;A.save()}
+  if(parts.length)upload(r.id,gid,parts,0,sid,idxs);
+  else{sid&&BK.clear(sid);show('<b>✅ Dərs videosu yükləndi</b><span class="mini">Video bir neçə dəqiqəyə hazır olacaq və qrupun şagirdləri onu «Dərs yazıları» bölməsində izləyəcək.</span>');setTimeout(hide,9000)}}
 
 async function upload(rid,gid,parts,from,sid,pis){uploading=true;pis=pis||parts.map((_,i)=>i);const total=parts.reduce((s,b)=>s+b.size,0);let done=parts.slice(0,from).reduce((s,b)=>s+b.size,0);
   const rec=()=>A.recs.find(x=>x.id===rid);
@@ -5929,14 +5936,29 @@ async function upload(rid,gid,parts,from,sid,pis){uploading=true;pis=pis||parts.
       panel.querySelector('[data-vupre]').onclick=()=>upload(rid,gid,parts,i,sid,pis);return}}
   uploading=false;sid&&BK.clear(sid);bkAsked=false;show('<b>✅ Dərs videosu yükləndi</b><span class="mini">Video bir neçə dəqiqəyə hazır olacaq və qrupun şagirdləri onu «Dərs yazıları» bölməsində izləyəcək.</span>');setTimeout(hide,9000)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-vupx]'))hide()});
+/* long lessons: every 15 minutes the recording is cut into a part, and that part goes to Bunny while the lesson goes on.
+   At the end only the last part is left to send, so a long lesson is not lost if the page closes or the internet drops. */
+V.up=[];V.bgP=Promise.resolve();V.bgBusy=0;V.pStart=0;A.vPartMs=15*60*1000;
+function bgUp(idx){const gid=V.gid,sid=gid&&V.t0?gid+'|'+V.t0:'',b=V.parts[idx];if(!b||!gid)return;V.bgBusy++;
+  V.bgP=V.bgP.then(async()=>{try{const title=`Dərs · ${gid} · ${A.today()} · hissə ${idx+1}`;const c=await window.SB.fn('bunny-video',{action:'create',group:gid,name:S.user,title});
+      await tus(b,c,title,()=>{});V.up.push({idx,lib:String(c.libraryId),id:c.videoId});sid&&BK.done(sid,idx);try{localStorage.setItem('osaVup:'+sid,JSON.stringify(V.up))}catch(e){}}
+    catch(e){/* this part stays and is sent at the end with the rest */}finally{V.bgBusy--}})}
+function rotate(){const old=V.rec;if(!old||old.state!=='recording'||V.ending||V.stopping)return;
+  const stream=old.stream,onData=old.ondataavailable,onStop=old.onstop,opts={...(V.mime?{mimeType:V.mime}:{}),videoBitsPerSecond:V.mode==='board'?700000:1200000,audioBitsPerSecond:64000};
+  old.onstop=()=>{if(V.chunks.length)V.parts.push(new Blob(V.chunks,{type:V.mime.split(';')[0]}));V.chunks=[];const idx=V.parts.length-1;
+    let ok=false;if(!V.ending&&stream&&stream.active){try{const nr=new MediaRecorder(stream,opts);nr.ondataavailable=onData;nr.onstop=onStop;V.rec=nr;nr.start(4000);V.pStart=Date.now();ok=true}catch(e){}}
+    if(!ok){V.rec=old;onStop&&onStop()}
+    if(idx>=0)bgUp(idx)};
+  try{old.stop()}catch(e){}}
+setInterval(()=>{if(!active()){V.pStart=0;return}if(!V.pStart){V.pStart=Date.now();return}if(V.rec.state==='recording'&&Date.now()-V.pStart>=A.vPartMs)rotate()},3000);
 
-A.bunnyPut=async(file,title,onp)=>{const c=await window.SB.fn('bunny-video',{action:'create',group:'media',name:S.user||'sayt',title});await tus(file,c,title,onp||(()=>{}));return{lib:String(c.libraryId),id:c.videoId}};
+A.bunnyPut=async(file,title,onp,onCreated)=>{const c=await window.SB.fn('bunny-video',{action:'create',group:'media',name:S.user||'sayt',title});const v={lib:String(c.libraryId),id:c.videoId};try{onCreated&&onCreated(v)}catch(e){}await tus(file,c,title,onp||(()=>{}));return v};
 /* resumable upload straight to Bunny (tus protocol) */
 const b64=s=>btoa(unescape(encodeURIComponent(s)));const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function tus(blob,c,title,onp){const EP='https://video.bunnycdn.com/tusupload',TR={'Tus-Resumable':'1.0.0',AuthorizationSignature:c.signature,AuthorizationExpire:String(c.expire),VideoId:c.videoId,LibraryId:String(c.libraryId)}; /* Bunny wants the signature on every request, the chunks too */
   const r=await fetch(EP,{method:'POST',headers:{...TR,'Upload-Length':String(blob.size),'Upload-Metadata':`filetype ${b64(blob.type||'video/webm')},title ${b64(title)}`}});
   if(r.status!==201&&r.status!==200)throw new Error('Bunny yükləməni qəbul etmədi ('+r.status+')');
-  const loc=new URL(r.headers.get('Location')||'',EP+'/').href;let off=0,tries=0;const CH=8*1048576;
+  const loc=new URL(r.headers.get('Location')||'',EP+'/').href;let off=0,tries=0;const CH=16*1048576;
   while(off<blob.size){try{const p=await fetch(loc,{method:'PATCH',headers:{...TR,'Upload-Offset':String(off),'Content-Type':'application/offset+octet-stream'},body:blob.slice(off,off+CH)});
       if(!p.ok)throw new Error('yükləmə xətası '+p.status);const o=+p.headers.get('Upload-Offset');off=Number.isFinite(o)&&o>off?o:Math.min(blob.size,off+CH);tries=0;onp(off/blob.size)}
     catch(e){if(++tries>6)throw new Error(/\d{3}/.test(e.message||'')?'Bunny hissəni qəbul etmədi ('+e.message+')':'İnternet kəsildi, yükləmə dayandı');await wait(1500*tries);
@@ -6973,13 +6995,13 @@ footer.band a:hover{color:var(--acc)!important}
   if(m){const bg=!!o.bg,u=A.bunnyUrl?A.bunnyUrl(m[1],m[2],'embed',`?autoplay=${bg}&loop=${bg}&muted=${bg}&preload=${bg}&responsive=true`):`https://player.mediadelivery.net/embed/${encodeURIComponent(m[1].trim())}/${encodeURIComponent(m[2].trim())}?autoplay=${bg}&loop=${bg}&muted=${bg}&preload=${bg}&responsive=true`;
    return bg?`<iframe class="sbg" src="${u}" title="Video" allow="autoplay;encrypted-media" loading="lazy" referrerpolicy="origin"></iframe>`:`<div class="vbox"><iframe src="${u}" title="Video" loading="lazy" allow="accelerometer;gyroscope;encrypted-media;picture-in-picture;fullscreen" allowfullscreen referrerpolicy="origin"></iframe></div>`}
   if(!src)return'';return o.bg?`<video class="sbg" src="${esc(src)}" muted loop playsinline autoplay></video>`:`<video controls playsinline preload="metadata" src="${esc(src)}"></video>`};
- let vbusy=false;
- A.vput=(file,title,cb,onp)=>{if(!file)return;if(!/^video\//.test(file.type||'')){A.toast('Yalnız video faylı seçin');return}
+ let vbusy=false;addEventListener('beforeunload',e=>{if(vbusy){e.preventDefault();e.returnValue=''}});
+ A.vput=(file,title,cb,onp,early)=>{if(!file)return;if(!/^video\//.test(file.type||'')){A.toast('Yalnız video faylı seçin');return}
   if(!A.bunnyPut||!window.SB||!window.SB.fn){A.toast('Video serveri hələ hazır deyil, bir az sonra yenidən cəhd edin');return}
   if(vbusy){A.toast('Başqa video yüklənir, bitməsini gözləyin');return}vbusy=true;
   let bar=document.getElementById('vputBar');if(!bar){bar=document.createElement('div');bar.id='vputBar';bar.setAttribute('role','status');document.body.appendChild(bar)}
   const draw=f=>{const pc=Math.round(f*100);bar.innerHTML=`🎬 Video yüklənir: ${pc}% · ${(file.size/1048576).toFixed(0)} MB<i style="width:${pc}%"></i>`;onp&&onp(pc)};draw(0);
-  A.bunnyPut(file,title,draw).then(v=>{vbusy=false;bar.remove();cb('bunny:'+v.lib+'/'+v.id);A.toast('Video yükləndi: 1–3 dəqiqəyə oynamağa hazır olacaq')},
+  A.bunnyPut(file,title,draw,v=>{early&&early('bunny:'+v.lib+'/'+v.id)}).then(v=>{vbusy=false;bar.remove();cb('bunny:'+v.lib+'/'+v.id);A.toast('Video yükləndi: 1–3 dəqiqəyə oynamağa hazır olacaq')},
    e=>{vbusy=false;bar.innerHTML=`⚠️ Video yüklənmədi: ${esc(e&&e.message||e)} <button type="button" class="btn s y" style="margin-left:8px">Bağla</button>`;bar.querySelector('button').onclick=()=>bar.remove()})};
 
  /* ---------- profile as a page ---------- */
