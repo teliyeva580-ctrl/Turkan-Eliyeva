@@ -1835,10 +1835,10 @@ A.server=()=>ready;
     for(const k of DBK){try{const m=await db.doc('osa/'+k).get();const v=m.exists&&m.data();if(!v||!v.rev||!v.n)continue;const ps=[];
       for(let i=0;i<v.n;i++){const d=await db.doc(`osac/${k}-${i}`).get();const x=d.exists&&d.data();if(!x||x.rev!==v.rev){ps.length=0;break}ps.push(x.s)}
       if(ps.length)applyKey(k,ps.join(''))}catch(e){}}
-    A.prune&&A.prune();ready=true;
+    A.prune&&A.prune();ready=true;A.dbReady=true;
     for(const k of DBK){const ent=entries(k,A[k]);diffInto(k,ent,view(k));last[k]=JSON.stringify(A[k],rep);LS.set(k,last[k])}
     await flush();try{await window.SB.upsert([{path:'osai/_init~1',coll:'osai',data:{at:Date.now()}}])}catch(e){}}
-  else{ready=true;
+  else{ready=true;A.dbReady=true;
     for(const k of DBK){
       /* something done in the first moment, before the server answered, is kept */
       if(base[k]!=null&&JSON.stringify(A[k],rep)!==base[k]){try{const b=new Map(entries(k,JSON.parse(base[k]))),c=entries(k,A[k]),vw=view(k);
@@ -5053,6 +5053,14 @@ const alive=n=>!!n&&!(A.bans||[]).some(b=>b.del&&b.n===n)&&((A.ADMINS||[]).inclu
 A.folAlive=alive;
 A.folCount=(n,side)=>(side==='t'?followersOf(n):followingOf(n)).length;
 /* blue tick: admins always, everyone else from 500 followers */
+/* everyone follows the admins automatically, once: new accounts and the ones made before.
+   The «afd» mark remembers it was done, so a person who later unfollows stays unfollowed. */
+const autoFol=()=>{if(!A.dbReady)return;const adm=(A.ADMINS||[]).filter(alive);if(!adm.length)return;let ch=0;
+  const one=x=>{if(!x||!x.n||x.afd||!alive(x.n))return;adm.forEach(a=>{if(a!==x.n&&!follows(x.n,a)){fl().push({s:x.n,t:a,ts:Date.now(),auto:1});ch=1}});x.afd=1;ch=1};
+  if(S.role==='admin')[...(A.stus||[]),...(A.teachers||[])].forEach(one);
+  else if(S.user)one((A.stus||[]).find(x=>x.n===S.user)||(A.teachers||[]).find(x=>x.n===S.user));
+  if(ch){A.save();try{redraw()}catch(e){}}};
+setInterval(autoFol,4000);A.onData&&A.onData(()=>setTimeout(autoFol,500));A.autoFol=autoFol;
 A.verified=n=>!!n&&((A.ADMINS||[]).includes(n)||A.folCount(n,'t')>=500);A.tick=n=>A.verified(n)?'<span class="vtick" title="Təsdiqlənmiş hesab" aria-label="Təsdiqlənmiş hesab"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.8-5" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'';
 const followersOf=n=>fl().filter((f,i,a)=>f.t===n&&alive(f.s)&&a.findIndex(g=>g.s===f.s&&g.t===f.t)===i);
 const followingOf=n=>fl().filter((f,i,a)=>f.s===n&&alive(f.t)&&a.findIndex(g=>g.s===f.s&&g.t===f.t)===i);
