@@ -4983,12 +4983,24 @@ const VIS={all:['🌍','Hamı görür'],fol:['👥','İzləyicilər görür'],do
 const canSee=(p,v)=>{if(!p)return false;if(p.by===v||isAdm(v))return true;if(v&&blocked(v,p.by))return false;const k=p.vis||'all';if(k==='all')return true;if(!v)return false;if(k==='fol')return follows(v,p.by);if(k==='dost')return friends(v,p.by);return false};
 const posts=()=>(A.posts||[]).filter(p=>p&&p.id&&p.by&&!(A.isGone?A.isGone(p.by):false));
 const likesOf=id=>(A.likes||[]).filter((l,i,a)=>l.p===id&&!(A.isGone?A.isGone(l.w):false)&&a.findIndex(m=>m.p===l.p&&m.w===l.w)===i);
-const cmtsOf=id=>(A.cmts||[]).filter(c=>c.p===id&&!(A.isGone?A.isGone(c.w):false)).sort((a,b)=>a.ts-b.ts);
+const cmtsOf=id=>(A.cmts||[]).filter(c=>c.p===id&&!c.del&&!(A.isGone?A.isGone(c.w):false)).sort((a,b)=>a.ts-b.ts);
 const openC=new Set();
 
 function folBtn(n,small){const v=me();if(!v||v===n)return'';const on=follows(v,n),back=follows(n,v);
   return`<button type="button" class="btn ${small?'s ':''}${on?'ghost':'y'}" data-ufol="${esc(n)}">${on?'✓ İzləyirsən':back?'＋ Sən də izlə':'＋ İzlə'}</button>`}
 function msgBtn(n,small){const v=me();if(!v||v===n||A.stuChatOk&&!A.stuChatOk(v,n))return'';return`<button type="button" class="btn ${small?'s ':''}" data-dmto="${esc(n)}">✉ Mesaj yaz</button>`}
+
+/* comments: like, reply (one level, under the comment), report as spam */
+function cmtLi(c,v,mine,reply){const lk=Array.isArray(c.lk)?c.lk.filter(n=>!(A.isGone&&A.isGone(n))):[],on=!!v&&lk.includes(v);
+  return`<li class="${reply?'crep':''}" data-cid="${esc(c.id)}"><div>${nm(c.w)} ${c.to?`<span class="cto">@${esc(c.to)}</span> `:''}${esc(c.x)}</div>
+   <div class="cacts"><span class="mini">${ago(c.ts)}</span>${c.ed?' <span class="mini">(düzəldilib)</span>':''}
+   <button type="button" class="unm mini clk${on?' on':''}" data-sclike="${esc(c.id)}" ${v?'':'disabled'} aria-label="${on?'Bəyənməni geri al':'Şərhi bəyən'}">${on?'❤️':'🤍'}${lk.length?' '+lk.length:''}</button>
+   ${v?`<button type="button" class="unm mini" data-screply="${esc(c.id)}">Cavab ver</button>`:''}
+   ${v&&c.w!==v?`<button type="button" class="unm mini" data-scspam="${esc(c.id)}" title="Spam kimi bildir">⚑ Spam</button>`:''}
+   ${c.w===v?`<button type="button" class="unm mini" data-scedit="${esc(c.id)}" title="Şərhi düzəlt">✎</button>`:''}${c.w===v||mine||isAdm(v)?`<button type="button" class="unm mini" data-scdel="${esc(c.id)}" title="Şərhi sil">✕</button>`:''}</div></li>`}
+function cmtList(p,cs,showAll,v,mine){const ids=new Set(cs.map(c=>c.id)),top=cs.filter(c=>!c.r||!ids.has(c.r)),kids=id=>cs.filter(c=>c.r===id);
+  const shownTop=showAll?top:top.slice(-2);
+  return`<ul class="pcm">${shownTop.map(c=>cmtLi(c,v,mine,false)+kids(c.id).map(r=>cmtLi(r,v,mine,true)).join('')).join('')}</ul>${top.length>2&&!showAll?`<button type="button" class="unm mini" data-smore="${esc(p.id)}">Bütün ${cs.length} şərhə bax</button>`:''}`}
 
 function postHTML(p){const v=me(),mine=p.by===v,img=A.safeUrl(p.img),ls=likesOf(p.id),liked=ls.some(l=>l.w===v),cs=cmtsOf(p.id),vi=VIS[p.vis||'all'];
   const showAll=openC.has(p.id),shown=showAll?cs:cs.slice(-2);
@@ -4996,7 +5008,7 @@ function postHTML(p){const v=me(),mine=p.by===v,img=A.safeUrl(p.img),ls=likesOf(
    ${mine||isAdm(v)?`<button type="button" class="btn s ghost" style="margin-left:auto" data-sdel="${esc(p.id)}">Sil</button>`:''}</div>
    ${p.kind==='ugur'?`<p class="ptx">${esc(p.ic||'🏆')} ${esc(p.x||'')}</p>`:`<p class="ptx">${esc(p.x||'')}</p>`}${img?`<img class="pimg" src="${img}" alt="" loading="lazy">`:''}${p.vid&&A.vtag?A.vtag(p.vid):''}
    <div class="pacts"><button type="button" class="btn s ${liked?'on':'ghost'}" data-slike="${esc(p.id)}" ${v?'':'disabled'} aria-label="${liked?'Bəyənməni geri al':'Bəyən'}">${liked?'❤️':'🤍'}</button>${ls.length?`<button type="button" class="unm mini" data-slikers="${esc(p.id)}">${ls.length} bəyənmə</button>`:''}<button type="button" class="unm mini" data-smore="${esc(p.id)}">💬 ${cs.length} şərh</button>${!mine&&v?msgBtn(p.by,true):''}</div>
-   ${cs.length?`<ul class="pcm">${shown.map(c=>`<li>${nm(c.w)} ${esc(c.x)} <span class="mini">· ${ago(c.ts)}</span>${c.ed?' <span class="mini">(düzəldilib)</span>':''}${c.w===v?` <button type="button" class="unm mini" data-scedit="${esc(c.id)}" title="Şərhi düzəlt">✎</button>`:''}${c.w===v||mine||isAdm(v)?` <button type="button" class="unm mini" data-scdel="${esc(c.id)}" title="Şərhi sil">✕</button>`:''}</li>`).join('')}</ul>${cs.length>2&&!showAll?`<button type="button" class="unm mini" data-smore="${esc(p.id)}">Bütün ${cs.length} şərhə bax</button>`:''}`:''}
+   ${cs.length?cmtList(p,cs,showAll,v,mine):''}
    ${v?`<form class="pcmF" data-scf="${esc(p.id)}"><input name="x" maxlength="500" placeholder="Şərh yaz…" autocomplete="off" required><button class="btn s">Göndər</button></form>`:''}</article>`}
 
 let filt='all';
@@ -5095,7 +5107,7 @@ document.addEventListener('submit',e=>{const f=e.target,v=me();
   if(f.id==='sPoF'){e.preventDefault();e.stopPropagation();if(!v)return;const x=f.x.value.trim();if(!x&&!poImg&&!A.poVid)return;const vis=VIS[f.vis.value]?f.vis.value:'all';
     A.posts=A.posts||[];A.posts.unshift({id:uid(),by:v,x,img:poImg,...(A.poVid?{vid:A.poVid}:{}),vis,ts:Date.now()});poImg=null;A.poVid=null;A.logA&&A.logA(`${v} yeni paylaşım etdi`);A.save();
     A.toast(vis==='all'?'Paylaşıldı: hamı görür':vis==='fol'?`Paylaşıldı: ${followersOf(v).length} izləyiciyə görünür`:'Paylaşıldı: dostlarınız görür');filt='me';redraw();return}
-  if(f.dataset.scf!=null){e.preventDefault();e.stopPropagation();if(!v)return;const x=f.x.value.trim();if(!x)return;A.cmts=A.cmts||[];A.cmts.push({id:uid(),p:f.dataset.scf,w:v,x:x.slice(0,500),ts:Date.now()});openC.add(f.dataset.scf);A.save();f.x.value='';redraw()}},true);
+  if(f.dataset.scf!=null){e.preventDefault();e.stopPropagation();if(!v)return;const x=f.x.value.trim();if(!x)return;A.cmts=A.cmts||[];const re=f.dataset.re&&(A.cmts||[]).find(c=>c.id===f.dataset.re);A.cmts.push({id:uid(),p:f.dataset.scf,w:v,x:x.slice(0,500),ts:Date.now(),...(re?{r:re.r||re.id,to:re.w}:{})});openC.add(f.dataset.scf);A.save();f.x.value='';delete f.dataset.re;f.x.placeholder='Şərh yaz…';redraw()}},true);
 document.addEventListener('input',e=>{if(e.target.id!=='sFind')return;const q=e.target.value.trim().toLowerCase(),r=$('#sFindR');if(!r)return;if(q.length<2){r.innerHTML='';return}
   const v=me(),ns=[...new Set([...A.ADMINS,...A.teachers.map(t=>t.n),...A.stus.map(s=>s.n)])].filter(n=>n!==v&&n.toLowerCase().includes(q)).slice(0,10);
   r.innerHTML=ns.map(n=>`<li><span class="row start" style="gap:8px;flex-wrap:nowrap">${ava(n)}<span>${nm(n)}<br><span class="mini">${esc(roleOf(n))}</span></span></span>${folBtn(n,true)}</li>`).join('')||'<li class="empty">Tapılmadı</li>'});
@@ -5694,6 +5706,9 @@ body.jon #cams,body.jon #bCam,body.jon #bMic,body.jon #bShare{display:none}
 (()=>{'use strict';
 const A=window.A,S=A.S,P=A.app,$=A.$;
 let api=null,cur=null,loading=null,fails=0;
+/* the phone buttons (Meet style) must drive the real video call, not a local test stream */
+const JV={am:true,vm:true};const jvTell=()=>document.dispatchEvent(new Event('osa-jv'));
+A.jv={on:()=>!!api,audioMuted:()=>JV.am,videoMuted:()=>JV.vm,toggleAudio:()=>{try{api&&api.executeCommand('toggleAudio')}catch(e){}},toggleVideo:()=>{try{api&&api.executeCommand('toggleVideo')}catch(e){}}};
 const box=()=>{let b=document.getElementById('jaas');if(!b){const cams=document.getElementById('cams');if(!cams)return null;b=document.createElement('div');b.id='jaas';b.className='jaas';b.hidden=true;
   b.innerHTML='<div class="jbar"><span id="jSt" role="status">📹 Video qoşulur…</span><span><button type="button" class="btn s ghost" id="jRe" hidden>↻ Yenidən</button> <button type="button" class="btn s ghost" id="jBig">⛶ Böyüt</button></span></div><div class="jfr" id="jFr"></div>';cams.parentNode.insertBefore(b,cams)}return b};
 const st=x=>{const s=document.getElementById('jSt');if(s)s.textContent=x};
@@ -5717,13 +5732,15 @@ async function start(){const gid=gidNow();if(!gid||!S.user||!window.SB||!window.
      const show=m=>{if(!mb)return;mb.hidden=false;mb.classList.toggle('y',m);mb.classList.toggle('ghost',!m);mb.textContent=m?'🎙 Mikrofonunuz bağlıdır: aç':'🎙 Mikrofon açıqdır';mb.dataset.m=m?'1':''};
      if(mb){mb.hidden=true;mb.onclick=()=>{try{api.executeCommand('toggleAudio')}catch(e){}}}
      api.addListener('videoConferenceJoined',()=>{api.isAudioMuted().then(show).catch(()=>show(!t.moderator))});
-     api.addListener('audioMuteStatusChanged',e=>show(!!(e&&e.muted)));
+     api.addListener('audioMuteStatusChanged',e=>{JV.am=!!(e&&e.muted);show(JV.am);jvTell()});
+     api.addListener('videoMuteStatusChanged',e=>{JV.vm=!!(e&&e.muted);jvTell()});
+     api.addListener('videoConferenceJoined',()=>{Promise.all([api.isAudioMuted?api.isAudioMuted():true,api.isVideoMuted?api.isVideoMuted():true]).then(([a,v])=>{JV.am=!!a;JV.vm=!!v;jvTell()}).catch(()=>{})});
      api.addListener('micError',()=>A.info('Mikrofon işləmir','<p>Brauzer mikrofona icazə vermir və ya mikrofon tapılmadı.</p><ol><li>Ünvan sətrinin solundakı kilid və ya ayar işarəsinə basın.</li><li><b>Mikrofon</b> sətrini <b>«İcazə ver»</b> edin.</li><li>Səhifəni yeniləyib dərsə yenidən qoşulun.</li></ol><p class="mini">Telefonda: Ayarlar → Tətbiqlər → Chrome → İcazələr → Mikrofon → İcazə ver.</p>'));
      if(t.moderator&&bar&&!document.getElementById('jAsk')){const ab=document.createElement('button');ab.type='button';ab.id='jAsk';ab.className='btn s ghost';ab.textContent='🎙 Şagirdlərdən mikrofonu açmağı istə';bar.insertBefore(ab,bar.lastElementChild);
        ab.onclick=async()=>{try{const ps=await api.getRoomsInfo().then(r=>((r.rooms||[]).find(x=>x.isMainRoom)||{}).participants||[]).catch(()=>[]);let n=0;ps.forEach(x=>{if(x.role!=='moderator'&&x.id){try{api.executeCommand('askToUnmute',x.id);n++}catch(e){}}});A.toast(n?`${n} şagirdə xahiş göndərildi: ekranlarında «Mikrofonu aç» çıxacaq`:'Videoda hələ şagird yoxdur')}catch(e){A.toast('Göndərmək olmadı')}}}}
     api.addListener('readyToClose',()=>{st('📹 Videodan çıxdınız');document.body.classList.remove('jon');$('#jRe').hidden=false;try{api.dispose()}catch(e){}api=null})}
   catch(e){fails++;document.body.classList.remove('jon');st('📹 Video qoşulmadı: '+(e.message||e)+(e.status===404?' (Edge Function hələ yaradılmayıb)':''));const r=$('#jRe');if(r)r.hidden=false;if(cur===gid)cur='x:'+gid}}
-function stop(){if(api){try{api.dispose()}catch(e){}api=null}cur=null;loading=loading&&window.JitsiMeetExternalAPI?loading:null;const b=document.getElementById('jaas');if(b){b.hidden=true;b.classList.remove('big');const f=document.getElementById('jFr');if(f)f.innerHTML='';const g=document.getElementById('jBig');if(g)g.textContent='⛶ Böyüt'}document.body.classList.remove('jon')}
+function stop(){if(api){try{api.dispose()}catch(e){}api=null}JV.am=JV.vm=true;jvTell();cur=null;loading=loading&&window.JitsiMeetExternalAPI?loading:null;const b=document.getElementById('jaas');if(b){b.hidden=true;b.classList.remove('big');const f=document.getElementById('jFr');if(f)f.innerHTML='';const g=document.getElementById('jBig');if(g)g.textContent='⛶ Böyüt'}document.body.classList.remove('jon')}
 /* follow the lesson room: inside it the video joins, outside it leaves */
 const check=()=>{const inRoom=document.body.dataset.view==='ders'&&!!gidNow()&&!!S.role;if(inRoom){if(!cur)start()}else if(api||cur)stop()};
 addEventListener('hashchange',()=>setTimeout(check,300));setInterval(check,1500);addEventListener('pagehide',stop);
@@ -7237,8 +7254,9 @@ document.addEventListener('click',e=>{if(!matchMedia('(hover:none)').matches)ret
   if(on){if(j&&j.parentNode!==t)t.appendChild(j);if(cams.parentNode!==t)t.appendChild(cams)}
   else{const ref=s2.querySelector('.stabs');if(cams.parentNode!==s2)s2.insertBefore(cams,ref);const jj=$('#jaas');if(jj&&jj.parentNode!==s2)s2.insertBefore(jj,cams)}}
 
+ document.addEventListener('osa-jv',()=>{try{sync()}catch(e){}});
  function sync(){if(!document.body.classList.contains('meet'))return;const RM=P().RM;
-  const cam=$('#bCam'),mic=$('#bMic');const cOn=!!(cam&&cam.classList.contains('on')),mOn=!!(mic&&mic.classList.contains('on'));
+  const cam=$('#bCam'),mic=$('#bMic');const jv=A.jv&&A.jv.on();const cOn=jv?!A.jv.videoMuted():!!(cam&&cam.classList.contains('on')),mOn=jv?!A.jv.audioMuted():!!(mic&&mic.classList.contains('on'));
   const mc=$('#mCam'),mm=$('#mMic');if(mc){mc.classList.toggle('off',!cOn);mc.innerHTML=cOn?ico.cam:ico.camoff;mc.setAttribute('aria-label',cOn?'Kameranı bağla':'Kameranı aç')}
   if(mm){mm.classList.toggle('off',!mOn);mm.innerHTML=mOn?ico.mic:ico.micoff;mm.setAttribute('aria-label',mOn?'Səsi bağla':'Mikrofonu aç')}
   const n=RM?(RM.ppl||[]).filter(p=>p.j!=null&&!p.out).length:0,name=($('#rName')||{}).textContent||'Dərs';
@@ -7259,8 +7277,8 @@ document.addEventListener('click',e=>{if(!matchMedia('(hover:none)').matches)ret
  const openSide=k=>{sheet(null);const b=document.querySelector(`#v-ders .stabs [data-sp="${k}"]`);b&&b.click();document.body.classList.add('mside')};
 
  document.addEventListener('click',e=>{if(!document.body.classList.contains('meet'))return;const t=e.target;let b;
-  if(t.closest('#mCam')){$('#bCam')&&$('#bCam').click();setTimeout(sync,300);return}
-  if(t.closest('#mMic')){$('#bMic')&&$('#bMic').click();setTimeout(sync,300);return}
+  if(t.closest('#mCam')){if(A.jv&&A.jv.on())A.jv.toggleVideo();else $('#bCam')&&$('#bCam').click();setTimeout(sync,300);return}
+  if(t.closest('#mMic')){if(A.jv&&A.jv.on())A.jv.toggleAudio();else $('#bMic')&&$('#bMic').click();setTimeout(sync,300);return}
   if(t.closest('#mEmo')){sheet(null);document.body.classList.remove('mside');document.body.classList.toggle('memo');return}
   if(t.closest('#mMore')){document.body.classList.remove('memo','mside');if($('#mSheet').hidden)moreMenu();else sheet(null);return}
   if(t.closest('#mEnd')){sheet(null);if(isT()){$('#bEnd')&&$('#bEnd').click()}else{const a=document.querySelector('#v-ders .bar a.s-only[href]');a?a.click():(location.hash='#sagird')}return}
@@ -7624,5 +7642,31 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('#dmList [d
 document.addEventListener('click',e=>{const b=e.target.closest('#dmList [data-dm]');if(!b)return;if(A._dmKey!=null&&Date.now()-(A._dmTouch||0)<2500&&b.dataset.dm!==A._dmKey)b.dataset.dm=A._dmKey;A._dmKey=null},true);
 })();
 </script>
+<script>
+/* comment buttons: like, reply, report as spam */
+(()=>{'use strict';const A=window.A,S=A.S;const esc=A.esc;
+const find=id=>(A.cmts||[]).find(c=>c.id===id);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sclike],[data-screply],[data-scspam]');if(!b)return;e.preventDefault();e.stopPropagation();const v=S.user;if(!v){A.toast('Bunun üçün daxil olun');return}
+  if(b.dataset.sclike){const c=find(b.dataset.sclike);if(!c)return;c.lk=Array.isArray(c.lk)?c.lk:[];const i=c.lk.indexOf(v);if(i>=0)c.lk.splice(i,1);else c.lk.push(v);A.save();
+    const on=c.lk.includes(v);b.classList.toggle('on',on);b.textContent=(on?'❤️':'🤍')+(c.lk.length?' '+c.lk.length:'');b.setAttribute('aria-label',on?'Bəyənməni geri al':'Şərhi bəyən');return}
+  if(b.dataset.screply){const c=find(b.dataset.screply);if(!c)return;const art=b.closest('.post,[data-pid]');const f=art&&art.querySelector('form[data-scf]');if(!f){A.toast('Cavab yazmaq üçün paylaşımı açın');return}
+    f.dataset.re=c.id;f.x.placeholder=`${c.w} adlı istifadəçiyə cavab…`;let x=f.querySelector('.recx');if(!x){x=document.createElement('button');x.type='button';x.className='unm mini recx';x.textContent='✕ ləğv et';x.onclick=()=>{delete f.dataset.re;f.x.placeholder='Şərh yaz…';x.remove()};f.appendChild(x)}
+    f.x.focus();f.scrollIntoView({block:'nearest'});return}
+  if(b.dataset.scspam){const c=find(b.dataset.scspam);if(!c)return;if((A.spam||[]).some(s=>s.cmid===c.id&&s.by===v)){A.toast('Bu şərhi artıq bildirmisiniz');return}
+    A.ask('Şərh spam kimi bildirilsin?',`«${esc(String(c.x).slice(0,160))}» şərhi adminlərə göndəriləcək.`,'Bildir',()=>{A.spam=A.spam||[];A.spam.push({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:'cmt',cmid:c.id,p:c.p,w:c.w,x:String(c.x).slice(0,600),by:v,ts:Date.now(),st:'Gözləyir'});A.logA&&A.logA(`${v} şərhi spam kimi bildirdi (${c.w})`);A.save();A.toast('Adminlərə bildirildi. Təşəkkürlər!')})}},true);
+/* the bell: someone answered my comment */
+const prevR=A.moreNotifs;A.moreNotifs=(add,r,n,out)=>{if(prevR)prevR(add,r,n,out);if(!n)return;const v=r==='admin'?['admin','lent']:r==='muellim'?['muellim','paylas']:['sagird','paylas'];
+  (A.cmts||[]).filter(c=>c.to===n&&c.w!==n&&!c.del).forEach(c=>add(c.ts,'↩',`${c.w} şərhinizə cavab yazdı: «${String(c.x).slice(0,50)}»`,v[0],v[1]))};
+/* admin: a reported comment is removed with «Sil» (same buttons as for messages) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spdel],[data-spban]');if(!b||S.role!=='admin')return;const id=b.dataset.spdel||b.dataset.spban,s=(A.spam||[]).find(x=>x.id===id);if(!s||s.k!=='cmt')return;
+  const c=find(s.cmid);if(c){c.del=true;c.x=''}},true);
+})();
+</script>
+<style>
+.pcm li{display:block;padding:6px 0}.pcm li.crep{margin-left:28px;padding-left:10px;border-left:2px solid var(--line)}
+.pcm .cacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:2px}.pcm .cacts .unm{padding:0;min-height:0}
+.pcm .cto{color:var(--acc);font-weight:600}.pcm .clk.on{color:#c0392b}
+.pcmF{flex-wrap:wrap}.pcmF .recx{flex-basis:100%;text-align:left}
+</style>
 </body>
 </html>
