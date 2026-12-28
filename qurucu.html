@@ -47,8 +47,21 @@ main{max-width:860px;margin:-46px auto 0;padding:0 20px 50px}
 .facts b{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
 h2{font:700 22px/1.2 "Inter Tight",Inter,sans-serif;margin:28px 0 8px;color:var(--acc)}
 h2:first-of-type{margin-top:4px}
-article p{margin:0;text-indent:2em}
+article p{margin:0}
 .foot{text-align:center;color:var(--mut);font-size:14px;margin-top:22px}
+@media (max-width:640px){
+ body{font-size:16px;line-height:1.6}
+ .hero{padding:16px 14px 56px}.top .in{padding:12px 14px}
+ main{padding:0 8px 36px;margin-top:-40px}
+ .card{padding:18px 16px;border-radius:14px}
+ .facts{grid-template-columns:1fr;gap:0;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+ .facts li{display:flex;justify-content:space-between;gap:12px;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:9px 12px;font-size:15px;text-align:right}
+ .facts li:last-child{border-bottom:0}
+ .facts b{margin:0;text-align:left;flex:none}
+ article p{text-indent:0;margin:0}
+ h1{font-size:30px}.role{font-size:15px}
+}
+article p{overflow-wrap:break-word}
 @media print{.top,.back{display:none}.hero{color:#000;background:none;padding-bottom:10px}main{margin-top:0}.card{box-shadow:none;border:0}}
 </style>
 </head>
@@ -69,14 +82,7 @@ article p{margin:0;text-indent:2em}
     <li><b>İxtisas</b>Riyaziyyat və informatika müəllimliyi</li>
   </ul>
   <h2>Tərcümeyi-hal</h2>
-  <p><b>Türkan Əliyeva Məhəmməd qızı</b> riyaziyyat və informatika müəllimi, təhsil texnologiyaları sahəsində fəaliyyət göstərən gənc mütəxəssisdir. O, müəllimləri, şagirdləri və valideynləri vahid rəqəmsal mühitdə birləşdirən təhsil sosial şəbəkəsinin, Onlayn Sınaq Akademiyasının (onlaynsinaqakademiyasi.com) qurucusu və təsisçisidir.</p>
-  <p>Türkan Əliyeva 2004-cü il fevralın 5-də Yevlax şəhərində anadan olmuşdur. Ümumi orta təhsilini 2011–2021-ci illərdə Qəmbər Məhərrəmov adına 4 nömrəli məktəbdə almışdır.</p>
-  <p>2021–2026-cı illərdə Bakı Qızlar Universitetində Riyaziyyat və informatika müəllimliyi ixtisası üzrə ali təhsil almışdır. Bu ixtisas onun pedaqoji və texnoloji fəaliyyətinin elmi-metodiki əsasını təşkil edir.</p>
-  <p>Türkan Əliyeva Onlayn Sınaq Akademiyasını təhsil prosesinin bütün iştirakçılarını vahid platformada birləşdirən təhsil sosial şəbəkəsi kimi konseptləşdirmiş və həyata keçirmişdir. Platformanın bütün ideyası, konsepsiyası və funksional strukturu Türkan Əliyevaya məxsusdur. Platformanın proqram təminatı müəllif tərəfindən Anthropic şirkətinin Claude süni intellekt modelinin dəstəyi ilə birgə işlənib hazırlanmışdır və onun tərəfindən davamlı olaraq təkmilləşdirilir. Sosial şəbəkə modeli çərçivəsində hər bir istifadəçinin fərdi profili mövcuddur. İstifadəçilər paylaşımlar vasitəsilə akademik nailiyyətlərini bölüşür, şəxsi yazışmalar aparır və tədris qruplarında birləşirlər.</p>
-  <p>Platforma sinxron (canlı dərslər) və asinxron (onlayn sınaqlar) təlim formalarını özündə birləşdirir. Platformada riyaziyyat, informatika, fizika, kimya, biologiya, Azərbaycan dili, ədəbiyyat, tarix, coğrafiya, xarici dillər və digər fənlər üzrə dərslər təşkil olunur. Burada buraxılış, blok və magistratura imtahanlarına, müəllimlərin işə qəbulu (MİQ) imtahanına və s. hazırlıq həyata keçirilir. Valideyn kabineti vasitəsilə valideynlər şagirdin təlim nəticələrini sistemli şəkildə izləyə bilirlər.</p>
-  <p>Platformada Azərbaycanda ilk dəfə olaraq proqram əsaslı, canlı 3D personajlarla bilik yarışması keçirilir. Oyun əsaslı təlim (geymifikasiya) prinsipinə əsaslanan bu yarışmada hər iştirakçının fərdi personajı olur. Suallar raundlar üzrə verilir, nəticələr hər raunddan sonra cədvəldə göstərilir və yarışma bir qalib müəyyənləşənədək davam edir. Bu yanaşma şagirdlərin təlim motivasiyasını artırmaq məqsədi daşıyır.</p>
-  <p>Layihənin əsas məqsədi keyfiyyətli təhsilə bərabər çıxışı təmin etməkdir. Şagird coğrafi mövqeyindən asılı olmayaraq ixtisaslı müəllimdən təhsil ala və imtahana real şəraitə maksimum yaxın modelləşdirilmiş sınaqlar vasitəsilə hazırlaşa bilər.</p>
-  <p>Türkan Əliyeva platformanın inkişafı ilə yanaşı, riyaziyyat və informatika fənlərinin tədrisi ilə də məşğul olur.</p>
+  <p><b>Türkan Əliyeva Məhəmməd qızı</b> riyaziyyat və informatika müəllimi, təhsil texnologiyaları sahəsində fəaliyyət göstərən gənc mütəxəssisdir. O, müəllimləri, şagirdləri və valideynləri vahid rəqəmsal mühitdə birləşdirən təhsil sosial şəbəkəsinin, Onlayn Sınaq Akademiyasının (onlaynsinaqakademiyasi.com) qurucusu və təsisçisidir. Türkan Əliyeva 2004-cü il fevralın 5-də Yevlax şəhərində anadan olmuşdur. Ümumi orta təhsilini 2011–2021-ci illərdə Qəmbər Məhərrəmov adına 4 nömrəli məktəbdə almışdır. 2021–2026-cı illərdə Bakı Qızlar Universitetində Riyaziyyat və informatika müəllimliyi ixtisası üzrə ali təhsil almışdır. Bu ixtisas onun pedaqoji və texnoloji fəaliyyətinin elmi-metodiki əsasını təşkil edir. Türkan Əliyeva Onlayn Sınaq Akademiyasını təhsil prosesinin bütün iştirakçılarını vahid platformada birləşdirən təhsil sosial şəbəkəsi kimi konseptləşdirmiş və həyata keçirmişdir. Platformanın bütün ideyası, konsepsiyası və funksional strukturu Türkan Əliyevaya məxsusdur. Platformanın proqram təminatı müəllif tərəfindən Anthropic şirkətinin Claude süni intellekt modelinin dəstəyi ilə birgə işlənib hazırlanmışdır və onun tərəfindən davamlı olaraq təkmilləşdirilir. Sosial şəbəkə modeli çərçivəsində hər bir istifadəçinin fərdi profili mövcuddur. İstifadəçilər paylaşımlar vasitəsilə akademik nailiyyətlərini bölüşür, şəxsi yazışmalar aparır və tədris qruplarında birləşirlər. Platforma sinxron (canlı dərslər) və asinxron (onlayn sınaqlar) təlim formalarını özündə birləşdirir. Platformada riyaziyyat, informatika, fizika, kimya, biologiya, Azərbaycan dili, ədəbiyyat, tarix, coğrafiya, xarici dillər və digər fənlər üzrə dərslər təşkil olunur. Burada buraxılış, blok və magistratura imtahanlarına, müəllimlərin işə qəbulu (MİQ) imtahanına və s. hazırlıq həyata keçirilir. Valideyn kabineti vasitəsilə valideynlər şagirdin təlim nəticələrini sistemli şəkildə izləyə bilirlər. Platformada Azərbaycanda ilk dəfə olaraq proqram əsaslı, canlı 3D personajlarla bilik yarışması keçirilir. Oyun əsaslı təlim (geymifikasiya) prinsipinə əsaslanan bu yarışmada hər iştirakçının fərdi personajı olur. Suallar raundlar üzrə verilir, nəticələr hər raunddan sonra cədvəldə göstərilir və yarışma bir qalib müəyyənləşənədək davam edir. Bu yanaşma şagirdlərin təlim motivasiyasını artırmaq məqsədi daşıyır. Layihənin əsas məqsədi keyfiyyətli təhsilə bərabər çıxışı təmin etməkdir. Şagird coğrafi mövqeyindən asılı olmayaraq ixtisaslı müəllimdən təhsil ala və imtahana real şəraitə maksimum yaxın modelləşdirilmiş sınaqlar vasitəsilə hazırlaşa bilər. Türkan Əliyeva platformanın inkişafı ilə yanaşı, riyaziyyat və informatika fənlərinin tədrisi ilə də məşğul olur.</p>
 </article>
 <p class="foot"><a href="/">onlaynsinaqakademiyasi.com</a></p>
 </main>
