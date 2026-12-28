@@ -2468,6 +2468,10 @@ A.clean=h=>{const t=document.createElement('template');t.innerHTML=String(h||'')
 const txt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return d.textContent.replace(/​/g,'').trim()};
 
 /* ---------- builder page ---------- */
+/* matching: left and right lists can have different lengths; it.c[j] = index of the right answer for left j (old tests: same index) */
+A.mc=(it,j)=>Array.isArray(it.c)&&it.c[j]!=null?+it.c[j]:(j<(it.r||[]).length?j:-1);
+A.mL=m=>String.fromCharCode(65+m);
+const mfix=it=>{it.c=it.l.map((_,j)=>A.mc(it,j))};
 const KN={psg:'Mətn / dinləmə',one:'Tək seçim',multi:'Çox seçim',tf:'Doğru / yanlış',open:'Açıq cavab',sol:'Ətraflı həll',match:'Uyğunlaşdırma'};
 const L='ABCDEFGH';
 const blank=k=>({psg:{k,title:'',text:'',img:null,aud:null},one:{k,pts:1,q:'',o:['','','','',''],c:0},multi:{k,pts:2,q:'',o:['','','','',''],c:[]},tf:{k,pts:1,q:'',c:true},open:{k,pts:1,q:'',a:''},sol:{k,pts:3,q:'',a:''},match:{k,pts:2,q:'Uyğunlaşdırın.',l:['','',''],r:['','','']}}[k]);
@@ -2489,8 +2493,11 @@ function itemHTML(it,i,qn){const ps=it.k==='psg';
   if(it.k==='tf')h+=`<div class="row start"><label class="sw"><input type="radio" name="tf${i}" data-tf="1" ${it.c?'checked':''}> Doğrudur</label><label class="sw"><input type="radio" name="tf${i}" data-tf="0" ${it.c?'':'checked'}> Yanlışdır</label></div>`;
   if(it.k==='open')h+=`<label class="f">Düzgün cavab (avtomatik yoxlama üçün)${ed(it.a,'data-f="a"','Məs.: 80 və ya x = 2','sm')}</label>`;
   if(it.k==='sol')h+=`<p class="mini" style="margin:0">Şagird həlli həll vərəqində yazır: riyazi işarələr, həndəsi fiqurlar və qələm. Siz «Həlləri yoxla» bölməsində baxıb bal verirsiniz.</p><label class="f">Nümunə həll (yalnız siz görürsünüz, istəyə görə)${ed(it.a,'data-f="a"','Düzgün həllin qısa yazılışı','sm')}</label>`;
-  if(it.k==='match')h+=`<div class="opts">${it.l.map((_,j)=>`<div class="mrow"><b>${j+1}</b>${ed(it.l[j],`data-ml="${j}"`,'Sol tərəf','sm')}<span class="arr">→</span>${ed(it.r[j],`data-mr="${j}"`,'Uyğun cavab','sm')}<button type="button" class="ib" data-md="${j}" aria-label="Cütü sil">✕</button></div>`).join('')}</div>
-    <div class="row start"><button type="button" class="btn s ghost" data-madd>+ Cüt</button><span class="mini">Şagird sağ tərəfi qarışıq sırada görür.</span></div>`;
+  if(it.k==='match')h+=`<div class="mcols"><div class="mcol"><p class="mh">Sol tərəf</p>${it.l.map((_,j)=>{const c=A.mc(it,j);return`<div class="mrow2"><b>${j+1}</b>${ed(it.l[j],`data-ml="${j}"`,'Sol tərəf','sm')}<select data-mc="${j}" aria-label="${j+1} üçün düzgün cavab" title="Düzgün cavab">${c<0?'<option value="-1" selected>→ ?</option>':''}${it.r.map((_,m)=>`<option value="${m}" ${c===m?'selected':''}>→ ${A.mL(m)}</option>`).join('')}</select><button type="button" class="ib" data-md="${j}" aria-label="Sol tərəfi sil">✕</button></div>`}).join('')}
+     <button type="button" class="btn s ghost" data-madd="l">+ Sol tərəf</button></div>
+    <div class="mcol"><p class="mh">Sağ tərəf (cavablar)</p>${it.r.map((_,m)=>`<div class="mrow2 r"><b>${A.mL(m)}</b>${ed(it.r[m],`data-mr="${m}"`,'Cavab','sm')}<button type="button" class="ib" data-mrd="${m}" aria-label="Cavabı sil">✕</button></div>`).join('')}
+     <button type="button" class="btn s ghost" data-madd="r">+ Sağ tərəf</button></div></div>
+    <p class="mini" style="margin:0">Hər sol tərəfin yanında onun düzgün cavabının hərfini seçin. Sağda artıq (yanıldıcı) cavab da ola bilər. Şagird sağ tərəfi qarışıq sırada görür.</p>`;
   return h+'</div>'}
 function sum(){const it=A.BD.items,q=it.filter(i=>i.k!=='psg');A.$('#bSum').innerHTML=`<div><b>${q.length}</b><span>sual</span></div><div><b>${q.reduce((s,i)=>s+(+i.pts||0),0)}</b><span>bal</span></div><div><b>${A.BD.dur}</b><span>dəqiqə</span></div>`;
   let n=0;A.$('#bOut').innerHTML=it.map((x,i)=>`<li><button type="button" data-go="${i}"><b>${x.k==='psg'?'▤':(++n)+'.'}</b><span>${esc((x.k==='psg'?x.title||'Mətn':txt(x.q))||KN[x.k]).slice(0,40)||KN[x.k]}</span></button></li>`).join('')}
@@ -2507,6 +2514,7 @@ A.initBuilder=()=>{const root=A.$('#v-sinaq-hazirla');A.$('#bPal').innerHTML=A.p
     else if(x.dataset.o!=null)it.o[+x.dataset.o]=x.innerHTML;else if(x.dataset.ml!=null)it.l[+x.dataset.ml]=x.innerHTML;else if(x.dataset.mr!=null)it.r[+x.dataset.mr]=x.innerHTML;
     sum()});
   root.addEventListener('change',e=>{const t=e.target,el=t.closest('[data-i]');if(t.dataset.s){t.dispatchEvent(new Event('input',{bubbles:true}));return}if(!el)return;const it=A.BD.items[+el.dataset.i];
+    if(t.dataset.mc!=null){mfix(it);it.c[+t.dataset.mc]=+t.value;const q=t.querySelector('option[value="-1"]');if(q&&t.value!=='-1')q.remove();sum();return}
     if(t.dataset.c!=null){const j=+t.dataset.c;if(it.k==='one')it.c=j;else it.c=t.checked?[...new Set([...it.c,j])]:it.c.filter(v=>v!==j)}
     if(t.dataset.tf!=null)it.c=t.dataset.tf==='1';
     if(t.dataset.up){const k=t.dataset.up;A.readFile(t.files[0],u=>{it[k]=u;renderItems();A.toast(k==='img'?'Şəkil əlavə olundu':'Səs faylı əlavə olundu')})}});
@@ -2519,16 +2527,17 @@ A.initBuilder=()=>{const root=A.$('#v-sinaq-hazirla');A.$('#bPal').innerHTML=A.p
     else if(b.dataset.del!=null)A.ask('Sual silinsin?','Bu bölmə sınaqdan silinəcək.','Sil',()=>{d.items.splice(i,1);renderItems()},true);
     else if(b.dataset.oadd!=null){it.o.push('');renderItems()}
     else if(b.dataset.od){if(it.o.length<=2){A.toast('Ən azı 2 variant olmalıdır');return}const j=+b.dataset.od;it.o.splice(j,1);if(it.k==='one')it.c=it.c===j?0:it.c>j?it.c-1:it.c;else it.c=it.c.filter(v=>v!==j).map(v=>v>j?v-1:v);renderItems()}
-    else if(b.dataset.madd!=null){it.l.push('');it.r.push('');renderItems()}
-    else if(b.dataset.md){if(it.l.length<=2){A.toast('Ən azı 2 cüt olmalıdır');return}it.l.splice(+b.dataset.md,1);it.r.splice(+b.dataset.md,1);renderItems()}
+    else if(b.dataset.madd!=null){mfix(it);if(b.dataset.madd==='r'){if(it.r.length>=20){A.toast('Ən çox 20 cavab');return}it.r.push('')}else if(b.dataset.madd==='l'){if(it.l.length>=20){A.toast('Ən çox 20 sətir');return}it.l.push('');it.c.push(it.l.length-1<it.r.length?it.l.length-1:-1)}else{it.l.push('');it.r.push('');it.c.push(it.r.length-1)}renderItems()}
+     else if(b.dataset.mrd){if(it.r.length<=2){A.toast('Sağda ən azı 2 cavab olmalıdır');return}mfix(it);const m=+b.dataset.mrd;it.r.splice(m,1);it.c=it.c.map(v=>v===m?-1:v>m?v-1:v);renderItems()}
+    else if(b.dataset.md){if(it.l.length<=2){A.toast('Solda ən azı 2 sətir olmalıdır');return}mfix(it);const j=+b.dataset.md;it.l.splice(j,1);it.c.splice(j,1);renderItems()}
     else if(b.dataset.rm){it[b.dataset.rm]=null;renderItems()}})};
 function finalTest(){const d=JSON.parse(JSON.stringify(A.BD));d.items.forEach((it,i)=>{for(const k of ['img','aud'])it[k]=A.BD.items[i][k]||null;
-  for(const k of ['q','text','a'])if(it[k]!=null)it[k]=A.clean(it[k]);if(it.o)it.o=it.o.map(A.clean);if(it.l){it.l=it.l.map(A.clean);it.r=it.r.map(A.clean)}});return d}
+  for(const k of ['q','text','a'])if(it[k]!=null)it[k]=A.clean(it[k]);if(it.o)it.o=it.o.map(A.clean);if(it.l){it.l=it.l.map(A.clean);it.r=it.r.map(A.clean);it.c=it.l.map((_,j)=>A.mc(it,j))}});return d}
 function problems(d){const p=[];if(!d.n.trim())p.push('Sınağın adını yazın.');const qs=d.items.filter(i=>i.k!=='psg');if(!qs.length)p.push('Ən azı bir sual əlavə edin.');let n=0;
   d.items.forEach(it=>{if(it.k==='psg'){if(!txt(it.text)&&!it.aud&&!it.img)p.push('Mətn bölməsi boşdur: mətn yazın və ya audio yükləyin.');return}n++;const w=`${n}-ci sual: `;
     if(!txt(it.q)&&!it.img&&!it.aud)p.push(w+'sualın mətni yoxdur.');
     if(it.o){if(it.o.some(o=>!txt(o)))p.push(w+'boş variant var.');if(it.k==='multi'&&!it.c.length)p.push(w+'düzgün cavab seçilməyib.')}
-    if(it.k==='open'&&!txt(it.a))p.push(w+'düzgün cavab yazılmayıb.');if(it.k==='sol'&&!(+it.pts>0))p.push(w+'bal 0-dan çox olmalıdır.');if(it.l&&(it.l.some(o=>!txt(o))||it.r.some(o=>!txt(o))))p.push(w+'boş cüt var.');
+    if(it.k==='open'&&!txt(it.a))p.push(w+'düzgün cavab yazılmayıb.');if(it.k==='sol'&&!(+it.pts>0))p.push(w+'bal 0-dan çox olmalıdır.');if(it.l&&(it.l.some(o=>!txt(o))||it.r.some(o=>!txt(o))))p.push(w+'boş cüt var.');if(it.l&&it.l.some((_,j)=>{const c=A.mc(it,j);return c<0||c>=it.r.length}))p.push(w+'hər sol tərəf üçün düzgün cavabı seçin.');
     if([it.q,it.a,...(it.o||[]),...(it.l||[]),...(it.r||[])].some(v=>String(v||'').includes(PH)))p.push(w+'doldurulmamış qutu (□) qalıb.')});return p}
 function act(a){if(a==='cancel'){location.hash='muellim';return}
   const d=finalTest(),p=problems(d);
@@ -2590,7 +2599,7 @@ A.renderTake=()=>{const k=A.S.take,box=A.$('#take');clearInterval(timer);if(!k){
     if(it.k==='tf')c=`<label class="ch" data-j="1"><input type="radio" name="q${i}" value="1"> Doğrudur</label><label class="ch" data-j="0"><input type="radio" name="q${i}" value="0"> Yanlışdır</label>`;
     if(it.k==='open')c=`<input name="q${i}" autocomplete="off" placeholder="Yekun cavabı yazın" style="width:100%"><div class="row start" style="margin-top:8px"><button type="button" class="btn s ghost" data-shopen="${i}">✎ Həll vərəqini aç</button><span class="mini">Həlli vərəqdə yaza bilərsiniz, müəllim də görəcək.</span></div><div class="shbox" data-sheet="${i}" hidden></div>`;
     if(it.k==='sol')c=`<div class="shbox" data-sheet="${i}"></div>`;
-    if(it.k==='match')c=it.l.map((l,j)=>`<div class="mt"><div class="mx">${j+1}. ${l}</div><select name="q${i}_${j}" aria-label="${j+1}-ci üçün cavab"><option value="">Seçin…</option>${o.map((r,m)=>`<option value="${r}">${L[m]}) ${txt(it.r[r])}</option>`).join('')}</select></div>`).join('');
+    if(it.k==='match')c=it.l.map((l,j)=>`<div class="mt"><div class="mx">${j+1}. ${l}</div><select name="q${i}_${j}" aria-label="${j+1}-ci üçün cavab"><option value="">Seçin…</option>${o.map((r,m)=>`<option value="${r}">${A.mL(m)}) ${txt(it.r[r])}</option>`).join('')}</select></div>`).join('');
     if(it.k!=='open'&&it.k!=='sol')c+=`<div class="row start" style="margin-top:8px"><button type="button" class="btn s ghost" data-shopen="${i}">✎ Qaralama vərəqi</button><span class="mini">Həlli burada yaza bilərsiniz, müəllim də görəcək.</span></div><div class="shbox" data-sheet="${i}" hidden></div>`;
     return`<div class="card tq" data-q="${i}"><p class="mini">Sual ${n} · ${it.pts} bal · ${KN[it.k]}</p><div class="qt mx">${it.q}</div>${media}${c}</div>`}).join('')}
    <div class="row end"><button class="btn y">Sınağı bitir</button></div></form>`;
@@ -2610,20 +2619,20 @@ function grade(){const k=A.S.take;if(!k||k.done)return;k.done=true;clearInterval
     if(it.k==='multi'){const v=[...F.querySelectorAll(`[name=q${i}]:checked`)].map(x=>+x.value).sort().join();right=v===[...it.c].sort().join()}
     if(it.k==='tf'){const v=F.querySelector(`[name=q${i}]:checked`);right=!!v&&(v.value==='1')===it.c}
     if(it.k==='open'){right=norm(F.querySelector(`[name=q${i}]`).value)===norm(it.a)}
-    if(it.k==='match'){right=it.l.every((_,j)=>F.querySelector(`[name="q${i}_${j}"]`).value===String(j))}
+    if(it.k==='match'){right=it.l.every((_,j)=>F.querySelector(`[name="q${i}_${j}"]`).value===String(A.mc(it,j)))}
     if(right){got+=+it.pts||0;ok++}
     try{let a='—',cr='';const pick=j=>it.o&&it.o[j]!=null?it.o[j]:'';
       if(it.k==='one'){const v=F.querySelector(`[name=q${i}]:checked`);a=v?pick(+v.value):'—';cr=pick(it.c)}
       else if(it.k==='multi'){const v=[...F.querySelectorAll(`[name=q${i}]:checked`)].map(x=>pick(+x.value));a=v.length?v.join('; '):'—';cr=it.c.map(pick).join('; ')}
       else if(it.k==='tf'){const v=F.querySelector(`[name=q${i}]:checked`);a=v?(v.value==='1'?'Doğru':'Yanlış'):'—';cr=it.c?'Doğru':'Yanlış'}
       else if(it.k==='open'){a=F.querySelector(`[name=q${i}]`).value||'—';cr=it.a||''}
-      else if(it.k==='match'){a=it.l.map((l,j)=>{const s=F.querySelector(`[name="q${i}_${j}"]`);return l+' → '+(s&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'—')}).join('; ');cr=it.l.map((l,j)=>l+' → '+(it.r?it.r[j]:'')).join('; ')}
+      else if(it.k==='match'){a=it.l.map((l,j)=>{const s=F.querySelector(`[name="q${i}_${j}"]`);return l+' → '+(s&&s.selectedOptions[0]?s.selectedOptions[0].textContent:'—')}).join('; ');cr=it.l.map((l,j)=>l+' → '+(it.r?it.r[A.mc(it,j)]||'':'')).join('; ')}
       (k.ans=k.ans||[]).push({i,q:it.q,k:it.k,a:String(a),c:String(cr),ok:right,pts:+it.pts||0})}catch(e){}
     if(t.show){card.style.borderColor=right?'#1f8a63':'var(--red)';
       if(it.o)A.$$('label.ch',card).forEach(l=>{const j=+l.dataset.j,c=it.k==='one'?it.c===j:it.c.includes(j);if(c)l.classList.add('ok');else if(l.querySelector('input').checked)l.classList.add('bad')});
       if(it.k==='tf')A.$$('label.ch',card).forEach(l=>{if((l.dataset.j==='1')===it.c)l.classList.add('ok');else if(l.querySelector('input').checked)l.classList.add('bad')});
       if(it.k==='open'&&!right)card.insertAdjacentHTML('beforeend',`<p class="mini">Düzgün cavab: <span class="mx">${it.a}</span></p>`);
-      if(it.k==='match')it.l.forEach((_,j)=>{const s=F.querySelector(`[name="q${i}_${j}"]`);s.classList.add(s.value===String(j)?'ok':'bad')})}});
+      if(it.k==='match')it.l.forEach((_,j)=>{const s=F.querySelector(`[name="q${i}_${j}"]`);s.classList.add(s.value===String(A.mc(it,j))?'ok':'bad')})}});
   A.$$('input,select,button',F).forEach(x=>x.disabled=true);
   if(!k.preview){const r={id:'R'+Date.now().toString(36),ts:Date.now(),w:A.S.user||'Qonaq',n:t.n,tid:t.id,by:t.by,s:got,of:tot,ok,d:A.today()};if(sh.length){r.sh=sh;r.pend=pend;if(pend)r.st='Yoxlanılır'}if(k.ans)r.ans=k.ans;A.results.unshift(r);A.save&&A.save();const me=A.S.user;[5000,12000].forEach(ms=>setTimeout(()=>A.rkRefresh&&A.rkRefresh(me),ms))}
   const pc=tot?Math.round(got*100/tot):0;
@@ -7979,6 +7988,13 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='tfOn'&&
  if(document.body)go();else addEventListener('DOMContentLoaded',go)})();
 </script>
 <style>
+.mcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 18px;align-items:start}
+.mcol{display:grid;gap:8px;align-content:start}.mcol>.btn{justify-self:start}
+.mcol .mh{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
+.mrow2{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center}.mrow2.r{grid-template-columns:22px minmax(0,1fr) auto}
+.mrow2 select{min-height:40px;padding:4px 8px;width:auto}
+.mrow2 .ib{min-width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+@media (max-width:700px){.mcols{grid-template-columns:minmax(0,1fr)}}
 /* test builder: the reading-text box was squeezed to 12px by the chart-legend style «.lg», and its card kept a dark background */
 .ed.lg{display:block;width:auto;height:auto;border-radius:10px;vertical-align:baseline}
 .item.psg{background:linear-gradient(180deg,#eaf4f2,var(--panel))}
