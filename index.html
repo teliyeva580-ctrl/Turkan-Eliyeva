@@ -379,7 +379,7 @@ body:not([data-room=s]) .s-only{display:none!important}
 .vec::before{content:"→";position:absolute;left:0;right:0;top:-.45em;text-align:center;font-size:.8em}
 .ovl{text-decoration:overline}
 .sys{display:inline-flex;align-items:center;vertical-align:middle}
-.sys::before{content:"{";font-size:2.5em;line-height:1;margin-right:3px;font-weight:300}
+.sys{align-items:stretch}.sys::before{content:"";flex:none;width:.6em;min-height:2.2em;margin-right:4px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 100' preserveAspectRatio='none'%3E%3Cpath d='M10 1.5C5.5 1.5 6 5 6 11v29c0 6-1.5 9.5-5 10 3.5.5 5 4 5 10v29c0 6-.5 9.5 4 9.5' fill='none' stroke='black' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 100' preserveAspectRatio='none'%3E%3Cpath d='M10 1.5C5.5 1.5 6 5 6 11v29c0 6-1.5 9.5-5 10 3.5.5 5 4 5 10v29c0 6-.5 9.5 4 9.5' fill='none' stroke='black' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}.sys>.rows{justify-content:center;gap:2px}
 .sys>.rows{display:inline-flex;flex-direction:column}
 .mat{display:inline-flex;flex-direction:column;vertical-align:middle;border-left:2px solid;border-right:2px solid;padding:0 6px;border-radius:5px;margin:0 3px}
 .mat>.r{display:flex;gap:12px;justify-content:space-around}
@@ -7959,14 +7959,74 @@ document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='tfOn'&&
 <script>
 /* no emoji anywhere in the site's own interface (buttons, headings, labels, tabs, badges, notices).
    People's own messages, posts and comments keep theirs, and so does the emoji picker. */
+(()=>{const SV=p=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+ const IC={'🖼':'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  '🔊':'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  '🗑':'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  '🔗':'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  '✋':'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6 7-2.6 0-4-1.4-5.5-3.5L3.5 13.5a1.4 1.4 0 0 1 2.2-1.7L8 14"/>'};
+ window.__osaIco=e=>{e=String(e||'').replace(/\uFE0F/g,'');return IC[e]?SV(IC[e]):''}})();
 (()=>{const RX=/(?![\u00A9\u00AE\u2122])(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u20E3|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D(?:\p{Extended_Pictographic})(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*\uFE0F?/gu;
  const UI='button,.btn,h1,h2,h3,h4,h5,label,summary,legend,th,option,.tbadge,.trank,#toast,.toast,.tabs,.mtabs,[role=tab],nav,.links,.lock,.kick,.note,.sic,.empty,.setrow,.lbl2,.badge,.pill,.chip';
  const SKIP='.emop,[data-emoi],[data-dm],.mb,.msg,.mtx,.bubble,.cmt-x,.ptx,.post-x,.pcard .x,textarea,input,[contenteditable]';
+ const ICO=e=>window.__osaIco(e);
  const clean=t=>{const v=t.nodeValue;if(!v||!RX.test(v))return;RX.lastIndex=0;const el=t.parentElement;if(!el||!el.closest(UI)||el.closest(SKIP))return;
-   let n=v.replace(RX,'');n=/^\s*$/.test(n)?'':n.replace(/^[ \t]+/,/^\s/.test(v)?' ':'').replace(/ {2,}/g,' ');if(n!==v)t.nodeValue=n};
- const walk=r=>{if(!r)return;if(r.nodeType===3){clean(r);return}if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())clean(t)};
+   let n=v.replace(RX,'');n=/^\s*$/.test(n)?'':n.replace(/^[ \t]+/,/^\s/.test(v)?' ':'').replace(/ {2,}/g,' ');
+   if(!n.trim()){const b=el.closest('button,label,.btn,a,summary,th,option');if(b&&!b.querySelector('svg,img')&&!b.textContent.replace(v,'').trim()){const ic=ICO(v.trim());if(!ic)return;const sp=document.createElement('span');sp.className='uiic';sp.setAttribute('aria-hidden','true');sp.innerHTML=ic;t.replaceWith(sp);return}}
+   if(n!==v)t.nodeValue=n};
+ const walk=r=>{if(!r)return;if(r.nodeType===3){clean(r);return}if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(clean)};
  const go=()=>{walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')clean(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
  if(document.body)go();else addEventListener('DOMContentLoaded',go)})();
+</script>
+<style>
+/* test builder: the «Bal» box was squeezed by the progress-bar style of the same name */
+.ih .pt{height:auto;overflow:visible;border:0;background:none;border-radius:0}
+.uiic{display:inline-grid;place-items:center;line-height:0}
+/* formula editor: a little room right of each system line, so a click there lands in that line */
+.ed .sys>.rows>span,.ed .mat>.r>span{padding-right:.9em;min-height:1.3em}
+.ed .frac>.nu,.ed .frac>.de{min-height:1.25em}
+</style>
+<script>
+/* formula editor: Tab first fills the boxes of the current formula part, then steps OUT of it,
+   so after a fraction (or root, power…) you can keep writing: x/y + x.
+   In a system or matrix, Tab moves to the next line; after the last one it leaves the system. */
+(()=>{'use strict';const PH='□',ZW='\u200B';
+ const CELL='.nu,.de,.rad,.idx,sup,sub,.up,.dn,.vec,.ovl,.sys>.rows>span,.mat>.r>span';
+ const after=(sel,n)=>{const q=document.createRange();q.setStart(n,n.nodeValue.indexOf(PH));return sel.compareBoundaryPoints(Range.START_TO_START,q)<0};
+ const phs=root=>{const o=[],w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.nodeValue.includes(PH))o.push(n);return o};
+ const put=(n,off)=>{const r=document.createRange(),s=getSelection();r.setStart(n,off);r.collapse(true);s.removeAllRanges();s.addRange(r)};
+ const pick=n=>{const i=n.nodeValue.indexOf(PH),r=document.createRange(),s=getSelection();r.setStart(n,i);r.setEnd(n,i+1);s.removeAllRanges();s.addRange(r)};
+ const out=(el,ed)=>{let t=el.nextSibling;if(!t||t.nodeType!==3){t=document.createTextNode(ZW);el.after(t)}put(t,t.nodeValue[0]===ZW?1:0);ed.dispatchEvent(new Event('input',{bubbles:true}))};
+ const start=(cell,ed)=>{const p=phs(cell)[0];if(p){pick(p);return}let t=cell.firstChild;if(!t||t.nodeType!==3){t=document.createTextNode(ZW);cell.prepend(t)}put(t,t.nodeValue[0]===ZW?1:0)};
+ document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return;
+  const ed=e.target.closest&&e.target.closest('.ed');if(!ed)return;const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);
+  let n=r.startContainer;if(n.nodeType===3)n=n.parentElement;const cell=n&&n.closest(CELL);if(!cell||!ed.contains(cell)||cell===ed)return;
+  const p=cell.parentElement;
+  const box=p.matches('.rows')?p.parentElement:p.matches('.r')?p.parentElement:p.matches('.frac,.sqrt,.ss,.big,.lim')?p:cell;
+  e.preventDefault();e.stopImmediatePropagation();
+  const next=phs(box).filter(x=>after(r,x))[0];
+  if(next&&!box.matches('.sys,.mat')){pick(next);return}
+  if(box.matches('.sys,.mat')){const cells=[...box.querySelectorAll(':scope>.rows>span,:scope>.r>span')],i=cells.indexOf(cell);
+    const own=phs(cell).filter(x=>after(r,x))[0];if(own){pick(own);return}
+    if(i>=0&&i<cells.length-1){start(cells[i+1],ed);return}}
+  out(box,ed)},true);
+})();
+</script>
+<script>
+/* systems: Enter adds a line (up to 5), Backspace on an empty line removes it; the brace grows with the lines */
+(()=>{'use strict';const PH='□',ZW='\u200B',MAX=5;
+ const sel=n=>{const s=getSelection(),r=document.createRange();r.setStart(n,n.nodeValue.indexOf(PH));r.setEnd(n,n.nodeValue.indexOf(PH)+1);s.removeAllRanges();s.addRange(r)};
+ document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!=='Backspace')return;if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const ed=e.target.closest&&e.target.closest('.ed');if(!ed)return;const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);
+  let n=r.startContainer;if(n.nodeType===3)n=n.parentElement;const row=n&&n.closest('.sys>.rows>span');if(!row||!ed.contains(row))return;const rows=row.parentElement;
+  if(e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();
+    if(rows.children.length>=MAX){A.toast&&A.toast('Sistemdə ən çox '+MAX+' sətir ola bilər');return}
+    const nr=document.createElement('span'),t=document.createTextNode(PH);nr.append(t);row.after(nr);sel(t);ed.dispatchEvent(new Event('input',{bubbles:true}));return}
+  if(!r.collapsed||row.textContent.replace(/[\u200B\s]/g,'')!==''||rows.children.length<=2)return;
+  e.preventDefault();e.stopImmediatePropagation();const prev=row.previousElementSibling||row.nextElementSibling;row.remove();
+  let t=prev.lastChild;if(!t||t.nodeType!==3){t=document.createTextNode(ZW);prev.append(t)}const q=document.createRange();q.setStart(t,t.nodeValue.length);q.collapse(true);s.removeAllRanges();s.addRange(q);
+  ed.dispatchEvent(new Event('input',{bubbles:true}))},true);
+})();
 </script>
 </body>
 </html>
