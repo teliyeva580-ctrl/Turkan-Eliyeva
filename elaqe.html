@@ -1580,8 +1580,8 @@ A.SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co';
 try{const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(v){if(typeof v==='string'&&v.startsWith(A.SB_URL+'/storage/')&&!this.crossOrigin)this.crossOrigin='anonymous';d.set.call(this,v)}})}catch(e){}A.SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
 A.rpc=async(fn,args)=>{try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)return{ok:false,err:'net',status:r.status};return await r.json()}catch(e){return{ok:false,err:'net'}}};
 A.tok=()=>{try{return localStorage.getItem('osa_tok')||''}catch(e){return''}};
-A.setTok=t=>{try{t?localStorage.setItem('osa_tok',t):localStorage.removeItem('osa_tok')}catch(e){}};
-A.pwErr=r=>!r?'Xəta baş verdi.':r.err==='net'?'Serverə qoşulmaq olmadı. İnterneti yoxlayıb yenidən cəhd edin.':r.err==='auth'?'Təhlükəsizlik üçün yenidən daxil olun (çıxış edib yenidən girin).':r.err==='short'?'Şifrə çox qısadır.':r.err==='exists'?'Bu hesabın artıq şifrəsi var.':r.err==='admin'?'Başqa adminin şifrəsini dəyişmək olmaz.':r.err==='wrong'?'Şifrə yanlışdır.':'Xəta baş verdi.';
+A.setTok=t=>{try{t?localStorage.setItem('osa_tok',t):localStorage.removeItem('osa_tok')}catch(e){}setTimeout(()=>A.privPull&&A.privPull(),200)};
+A.pwErr=r=>!r?'Xəta baş verdi.':r.err==='net'?'Serverə qoşulmaq olmadı. İnterneti yoxlayıb yenidən cəhd edin.':r.err==='auth'?'Təhlükəsizlik üçün yenidən daxil olun (çıxış edib yenidən girin).':r.err==='short'?'Şifrə çox qısadır.':r.err==='exists'?'Bu hesabın artıq şifrəsi var.':r.err==='admin'?'Başqa adminin şifrəsini dəyişmək olmaz.':r.err==='wrong'?'Şifrə yanlışdır.':r.err==='many'?'Bu cihazdan qısa vaxtda çox hesab açılıb. Bir dəqiqə sonra yenidən yoxlayın.':'Xəta baş verdi.';
 /* admin actions need a server session */
 A.adminRpc=async(fn,args)=>{const t=A.tok();if(!t){A.toast('Təhlükəsizlik üçün yenidən daxil olun.');return{ok:false,err:'auth'}}const r=await A.rpc(fn,{p_token:t,...args});if(r&&r.err==='auth')A.toast(A.pwErr(r));return r};
 A.journal=[{t:'04.12, 13:20',x:'Fidan Cəfərova Leyla Məmmədovaya kurs sorğusu göndərdi (Blok hazırlığı, Riyaziyyat)'},{t:'03.12, 20:15',x:'Samir Babayev müəllim kimi müraciət etdi (Kimya)'},{t:'03.12, 18:42',x:'Fidan Cəfərova şagird kimi qeydiyyatdan keçdi'}];
@@ -1789,6 +1789,8 @@ let tCh=0,chKeys=new Set();function changed(k){chKeys.add(k);clearTimeout(tCh);t
 /* ---------- shared database ----------
    Every list item (and every entry of a map) is its own row, so two people changing different things never overwrite each other.
    A change waits in this browser (and survives a reload) until the server confirms it; changes from others arrive live. */
+/* phone numbers live in a closed table on the server; they come back only to those allowed to see them (admin, the student's own teacher, the student) */
+const PRIVF={stus:['tel','vn','vt'],regs:['tel','vn','vt'],tapps:['tel'],pwreqs:['tel','info']},PRIV=new Map();
 const IDK={teachers:x=>x.n,stus:x=>x.n,tapps:x=>x.n+'|'+(x.ts||x.t),regs:x=>x.ad+'|'+(x.ts||x.t)};
 const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 const DBK=KEYS.filter(k=>k!=='dms'),KIND={};DBK.forEach(k=>KIND[k]=Array.isArray(A[k])?'a':'o');
@@ -1872,14 +1874,15 @@ function flushSoon(d){clearTimeout(tFl);tFl=setTimeout(flush,d==null?300:d)}
 async function flush(){if(!ready||flying)return;const rows=[];let size=0;
   for(const k of DBK)for(const [id,p] of pend[k]){const path=PATH(k,id);if(inflight.has(path))continue;
     {const sv=srv[k].get(id);if(p.j!=null&&sv&&!sv.del&&sv.j!==p.j&&sv.j!==p.b){const mj=merge3(p.b,p.j,sv.j);if(mj!==p.j){p.j=mj;dirty.add(k);clearTimeout(tRb);tRb=setTimeout(rebuild,60)}p.b=sv.j;savePend(k)}}
-    let data;if(p.j==null)data={k,del:1,o:p.o||0};else if(p.j.length>60000&&canZ){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
+    let data;if(p.j==null)data={k,del:1,o:p.o||0};else if(p.j.length>60000&&canZ&&!PRIVF[k]){try{data={k,z:await gz(p.j),o:p.o||0}}catch(e){data={k,j:p.j,o:p.o||0}}}else data={k,j:p.j,o:p.o||0};
     /* results: the fields the server needs for XP, readable even when the row is compressed */
     if(k==='results'&&p.j!=null){try{const x=JSON.parse(p.j);data.m={w:x.w,tid:x.tid,s:x.s,of:x.of,ok:x.ok||0}}catch(e){}}
     const sz=(data.j||data.z||'').length+200;if(rows.length&&size+sz>900000)break;rows.push({path,coll:'osai',data,_k:k,_id:id,_p:p});size+=sz;if(rows.length>=200)break}
   if(!rows.length){syncUI();return}
   flying=true;rows.forEach(r=>inflight.add(r.path));syncUI();
   try{await window.SB.upsert(rows.map(({path,coll,data})=>({path,coll,data})));failN=0;
-    for(const r of rows){const cur=pend[r._k].get(r._id);srv[r._k].set(r._id,{j:r._p.j,o:r._p.o||0,del:r._p.j==null});if(cur===r._p)pend[r._k].delete(r._id)}
+    for(const r of rows){if(PRIVF[r._k]&&r._p.j!=null){try{const o=JSON.parse(r._p.j),f={};let n=0;for(const q of PRIVF[r._k])if(o&&q in o){f[q]=o[q];n++}if(n)PRIV.set(r.path,{...(PRIV.get(r.path)||{}),...f})}catch(e){}}
+      const cur=pend[r._k].get(r._id);srv[r._k].set(r._id,{j:r._p.j,o:r._p.o||0,del:r._p.j==null});if(cur===r._p)pend[r._k].delete(r._id)}
     new Set(rows.map(r=>r._k)).forEach(savePend)}
   catch(e){failN++;console.warn('Saxlanma alınmadı, yenidən cəhd ediləcək',e&&e.message)}
   finally{rows.forEach(r=>inflight.delete(r.path));flying=false;syncUI();const more=DBK.some(k=>pend[k].size);if(more)flushSoon(failN?Math.min(30000,2000*failN):50)}}
@@ -1887,6 +1890,7 @@ async function flush(){if(!ready||flying)return;const rows=[];let size=0;
 const dirty=new Set();let tRb=0;
 async function takeRow(row){const path=row.path;if(!path.startsWith('osai/'))return;const t=path.indexOf('~');const k=path.slice(5,t),id=decodeURIComponent(path.slice(t+1));if(!KIND[k])return;
   const d=row.data||{};let j=null;if(!d.del){j=d.j;if(d.z){try{j=await gunz(d.z)}catch(e){return}}if(j==null)return}
+  if(PRIVF[k]&&j!=null){try{const o=JSON.parse(j),f=PRIV.get(path);if(o&&typeof o==='object'){if(f)Object.assign(o,f);j=JSON.stringify(o,rep)}}catch(e){}}
   srv[k].set(id,{j,o:d.o||0,del:!!d.del});const p=pend[k].get(id);if(p&&(p.j===j||(p.j==null&&d.del))){pend[k].delete(id);savePend(k)}
   else if(p&&p.j!=null&&j!=null&&j!==p.b){p.j=merge3(p.b,p.j,j);p.b=j;savePend(k)}
   dirty.add(k);clearTimeout(tRb);tRb=setTimeout(rebuild,60)}
@@ -1934,7 +1938,25 @@ A.server=()=>ready;
     try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/osa_dm_list`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:tk,p_since:dmSince})});
       if(r.status===404){dmOld=true;db.collection('osadm').onSnapshot(qs=>dmTake(qs.docs.map(d=>({id:d.id,data:d.data()}))),()=>{});return}
       const x=await r.json();if(x&&x.ok){dmTake((x.rows||[]).map(w=>({id:w.path.slice(6),data:w.data})));if(x.now)dmSince=x.now}}catch(e){}finally{dmBusy=false}};
-  A.dmPull=dmPull;dmPull();setInterval(()=>{if(document.visibilityState==='visible'||Math.random()<.25)dmPull()},3000);
+  A.dmPull=dmPull;dmPull();
+  /* closed fields and lists: asked from the server with the login token */
+  let pvOld=false,pvBusy=false,pvSince=null,pvTok=null;
+  const retake=(path,drop)=>{const t=path.indexOf('~'),k=path.slice(5,t),id=decodeURIComponent(path.slice(t+1));const r=srv[k]&&srv[k].get(id);if(!r||r.del)return;
+    let j=r.j;if(drop){try{const o=JSON.parse(j);drop.forEach(q=>delete o[q]);j=JSON.stringify(o,rep)}catch(e){}}takeRow({path,data:{j,o:r.o}})};
+  const privPull=async()=>{if(pvOld||pvBusy)return;const tk=A.tok&&A.tok();
+    if(tk!==pvTok){pvTok=tk;pvSince=null}
+    if(!tk){if(PRIV.size){const ks=[...PRIV];PRIV.clear();ks.forEach(([path,f])=>retake(path,Object.keys(f)))}return}
+    pvBusy=true;
+    try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/osa_priv_list`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:tk,p_since:pvSince})});
+      if(r.status===404){pvOld=true;return}
+      const x=await r.json();if(!x||!x.ok||A.tok()!==tk)return;
+      for(const w of x.rows||[])await takeRow(w);if(x.now)pvSince=x.now;
+      const got=new Map((x.priv||[]).map(w=>[w.path,w.f||{}]));
+      for(const [path,f] of [...PRIV])if(!got.has(path)){PRIV.delete(path);retake(path,Object.keys(f))}
+      for(const [path,f] of got){const o=PRIV.get(path);if(o&&JSON.stringify(o)===JSON.stringify(f))continue;PRIV.set(path,f);retake(path,o?Object.keys(o).filter(q=>!(q in f)):null)}}
+    catch(e){}finally{pvBusy=false}};
+  A.privPull=privPull;privPull();setInterval(()=>{if(document.visibilityState==='visible')privPull()},8000);
+  addEventListener('focus',privPull);setInterval(()=>{if(document.visibilityState==='visible'||Math.random()<.25)dmPull()},3000);
   addEventListener('focus',dmPull);addEventListener('online',dmPull);
   dmPush()})();
 const dmRev={};let dmQ=Promise.resolve();
@@ -3082,7 +3104,7 @@ function picker(){const g=A.grp(S.group),list=A.stus.filter(s=>!g.s.includes(s.n
 /* a student's name opens their profile (only for signed-in users; names of non-students stay plain text) */
 A.stuLink=n=>A.stus.some(x=>x.n===n)||A.teachers.some(x=>x.n===n)||A.ADMINS.includes(n)?`<button type="button" class="slnk" data-uprof="${esc(n)}" title="Profilə bax">${esc(n)}</button>${A.tick?A.tick(n):''}`:esc(n);
 /* attendance, phone and parent contact: only admins, the student and the teachers of the student's own groups */
-A.seesTel=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n);
+A.seesTel=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n)||(S.role==='muellim'&&A.myGroups(n).some(g=>g.t===S.user));
 A.seesPriv=n=>S.role==='admin'||(S.role==='sagird'&&S.user===n)||(S.role==='muellim'&&A.myGroups(n).some(g=>g.t===S.user));
 /* what the student chose to share: only successes from lessons and tests */
 A.ugurOf=n=>(A.posts||[]).filter(p=>p.kind==='ugur'&&p.by===n).sort((a,b)=>b.ts-a.ts);
