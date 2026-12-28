@@ -1158,16 +1158,16 @@ label.sw input[type=checkbox],label.sw input[type=radio]{flex:none}
 
 /* sections take turns: dark, light, dark… like a real landing page */
 .band#about,.band#fenn,.band#faq,.band#tests,.band#ach,.band#books{
- --bg:#0f1412;--bg2:#161d1a;--panel:#161d1a;--panel2:#1c2521;--line:rgba(255,255,255,.12);--ink:#eef3f0;--mut:#a7b6af;--acc:#3fbf8a;
- background:#0f1412!important;color:#eef3f0!important;border-top:0!important}
+ --bg:#35594c;--bg2:#3f6457;--panel:#3f6457;--panel2:#476d60;--line:rgba(255,255,255,.2);--ink:#eef3f0;--mut:#d2e3db;--acc:#a8ecca;
+ background:#35594c!important;color:#eef3f0!important;border-top:0!important}
 .band#about h2,.band#fenn h2,.band#faq h2,.band#tests h2,.band#ach h2,.band#books h2,
 .band#about h3,.band#fenn h3,.band#faq h3,.band#tests h3,.band#ach h3,.band#books h3{color:#fff!important}
 .band#about p,.band#fenn p,.band#faq p,.band#tests p,.band#ach p,.band#books p,.band#faq summary,.band#faq details{color:inherit}
 .band#about .mini,.band#fenn .mini,.band#faq .mini,.band#tests .mini,.band#ach .mini,.band#books .mini,.band .kick{color:var(--mut)}
 .band#teach,.band#ust,.band#kurs,.band#news,.band#elaqe,.band#kitab,.band#tarif{background:#ffffff!important;color:var(--ink)!important;border-top:0!important}
 /* the tests row on the home page: a dark panel */
-#heroTests{--bg:#0f1412;--bg2:#161d1a;--panel:#161d1a;--panel2:#1c2521;--line:rgba(255,255,255,.12);--ink:#eef3f0;--mut:#a7b6af;
- background:#0f1412;color:#eef3f0;border-radius:24px;padding:clamp(18px,3vw,34px);margin-top:clamp(18px,3vw,30px)}
+#heroTests{--bg:#35594c;--bg2:#3f6457;--panel:#3f6457;--panel2:#476d60;--line:rgba(255,255,255,.2);--ink:#eef3f0;--mut:#d2e3db;
+ background:#35594c;color:#eef3f0;border-radius:24px;padding:clamp(18px,3vw,34px);margin-top:clamp(18px,3vw,30px)}
 #heroTests h2,#heroTests h3{color:#fff}.band#faq{box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}.band#fenn .sic{color:#ffd24a!important;background:rgba(255,255,255,.08)!important}
 #heroTests .card,.band#about .card,.band#fenn .card,.band#faq .card,.band#tests .card,.band#ach .card,.band#books .card,
 .band#faq details{background:var(--panel)!important;border-color:var(--line)!important;color:var(--ink)!important}
@@ -1400,6 +1400,8 @@ A.art=(seed,sym)=>{const h=A.hash(seed),hue=[150,40,15,200,280][h%5],r=n=>(A.has
 /* payments: pay to the card, send the receipt to this WhatsApp number, admin approves */
 A.WA='994556964250';A.WA_SHOW='055 696 42 50';A.CARD='890982773822';
 A.ADMINS=['Türkan Əliyeva','Əsma Abbasova'];
+/* what others see instead of the word «Admin» */
+A.pubRole=n=>n==='Türkan Əliyeva'?'Saytın qurucusu':'Saytın rəhbəri';
 A.SUBJ=['Riyaziyyat','İnformatika','Fizika','Azərbaycan dili','Ədəbiyyat','Tarix','Kimya','Biologiya','İngilis dili','Rus dili','Fransız dili','Ərəb dili','Alman dili','Coğrafiya','Məntiq','Dünyagörüşü','Qanunvericilik','Pedaqogika və metodika','Fəlsəfə','Sürücülük (yol hərəkəti qaydaları)','YÖS','IELTS / TOEFL','SAT','Türk dili','İbtidai sinif'];
 A.SUBJ_IC={'Riyaziyyat':'∑','İnformatika':'</>','Fizika':'Ф','Azərbaycan dili':'Ə','Ədəbiyyat':'Əd','Tarix':'Ta','Kimya':'Kİ','Biologiya':'Bİ','İngilis dili':'En','Rus dili':'Ру','Fransız dili':'Fr','Ərəb dili':'ع','Alman dili':'De','Coğrafiya':'Co','Məntiq':'∴','Dünyagörüşü':'?','Qanunvericilik':'§','Pedaqogika və metodika':'Pd','Fəlsəfə':'Φ','Sürücülük (yol hərəkəti qaydaları)':'▲','YÖS':'Tr','IELTS / TOEFL':'Ie','SAT':'Sa','Türk dili':'Tü','İbtidai sinif':'Ab'};
 A.COURSES=[{n:'Buraxılış fənləri hazırlığı',x:'9-cu və 11-ci siniflər üçün buraxılış imtahanına hazırlıq: riyaziyyat, Azərbaycan dili, xarici dil.'},{n:'Blok hazırlığı',x:'Qəbul imtahanı üçün seçdiyiniz ixtisas qrupu (blok) üzrə bütün fənlərə hazırlıq.'},{n:'Təkmilləşdirmə hazırlığı',x:'Fənn üzrə biliyi dərinləşdirmək və boşluqları bağlamaq istəyənlər üçün təkmilləşdirmə dərsləri.'},{n:'Magistratura hazırlığı',x:'Magistraturaya qəbul imtahanına hazırlıq: məntiq, informatika və xarici dil.'},{n:'Doktorantura hazırlığı',x:'Doktoranturaya qəbul imtahanlarına hazırlıq: ixtisas fənni, fəlsəfə və xarici dil.'},{n:'MİQ hazırlığı',x:'Müəllimlərin işə qəbulu (MİQ) imtahanına hazırlıq: ixtisas fənni və metodika.'},{n:'Sertifikasiya hazırlığı',x:'Müəllimlərin sertifikasiya imtahanına hazırlıq: ixtisas fənni və metodika.'},{n:'Xarici imtahanlara hazırlıq',x:'IELTS, TOEFL, SAT, YÖS və digər xarici imtahanlara hazırlıq.'},{n:'Sürücülük imtahanına hazırlıq',x:'Sürücülük vəsiqəsi üçün nəzəri imtahana hazırlıq: yol hərəkəti qaydaları üzrə sınaqlar.'},{n:'Bilik yarışlarına hazırlıq',x:'Bilik yarışlarına və olimpiadalara hazırlıq: məntiq, dünyagörüşü və fənn sualları.'}];
@@ -2950,7 +2952,7 @@ const AF2={
 A.setSec=A.setSec||'';
 const SETS=[['hesab','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>','Profil məlumatları','Şəkil, bio, fənn və məlumatlarım'],['mexf','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>','Məxfilik','Profilimi kim görür, izlədiklərim'],['blok','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>','Əngəllədiklərim','Əngəllədiyiniz adamlar'],['bild','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>','Bildirişlər','Mesaj və dərs bildirişləri'],['sifre','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/></svg>','Şifrə','Şifrəni dəyiş'],['tehl','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>','Təhlükəsizlik','Girişlər, cihazlar, iki addımlı giriş'],['cix','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/></svg>','Hesabdan çıx','Bu cihazda çıxış']];
 function profHTML(){const t=S.role==='muellim'&&A.teachers.find(x=>x.n===S.user),s=S.role==='sagird'&&A.stus.find(x=>x.n===S.user),o=t||s||A.teachers.find(x=>x.n===S.user)||A.stus.find(x=>x.n===S.user),sec=A.setSec,cur=SETS.find(x=>x[0]===sec);
-  if(!cur)return`<h2>Ayarlar</h2><div class="card setme">${(A.app&&A.app.uava?A.app.uava(S.user):'')}<div style="min-width:0"><b>${esc(S.user||'')}</b><br><span class="mini">${esc(ROLE[S.role]||'')}</span></div><button type="button" class="btn s ghost" data-uprof="${esc(S.user||'')}">Profilə bax</button></div>
+  if(!cur)return`<h2>Ayarlar</h2><div class="card setme">${(A.app&&A.app.uava?A.app.uava(S.user):'')}<div style="min-width:0"><b>${esc(S.user||'')}</b><br><span class="mini">${esc(S.role==='admin'?A.pubRole(S.user):ROLE[S.role]||'')}</span></div><button type="button" class="btn s ghost" data-uprof="${esc(S.user||'')}">Profilə bax</button></div>
    <div class="card setlist">${SETS.filter(x=>x[0]!=='mexf'&&x[0]!=='blok'||o).map(x=>`<button type="button" class="setrow${x[0]==='cix'?' red':''}" data-setsec="${x[0]}"><span class="sic" aria-hidden="true">${x[1]}</span><span class="st"><b>${x[2]}</b><small>${x[3]}</small></span><span class="sar" aria-hidden="true">›</span></button>`).join('')}</div>`;
   const head=`<div class="sethd"><button type="button" class="btn s ghost" data-setsec="" aria-label="Ayarlara qayıt">← Ayarlar</button><h2 style="margin:0">${cur[2]}</h2></div>`;
   if(sec==='sifre')return head+`<div class="setone"><form class="card" id="pwF" style="display:grid;gap:12px"><h3>Şifrəni dəyiş</h3><label class="f">Hazırkı şifrə<input type="password" name="o" required autocomplete="current-password"></label><label class="f">Yeni şifrə (ən azı 6 simvol)<input type="password" name="n" required minlength="6" autocomplete="new-password"></label><label class="f">Yeni şifrə bir daha<input type="password" name="r" required minlength="6" autocomplete="new-password"></label><p class="err" id="pwE" hidden></p><button class="btn y">Şifrəni dəyiş</button>
@@ -3450,7 +3452,7 @@ route();
 (()=>{'use strict';
 const A=window.A,{$,$$,esc,tg}=A,S=A.S,P=A.app;
 const LET='ABCDEF';
-const roleOf=n=>A.ADMINS.includes(n)?'Admin':A.teachers.some(t=>t.n===n)?'Müəllim':'Şagird';
+const roleOf=n=>A.ADMINS.includes(n)?A.pubRole(n):A.teachers.some(t=>t.n===n)?'Müəllim':'Şagird';
 const fmtT=ts=>{const d=new Date(ts),t=new Date();return d.toDateString()===t.toDateString()?A.hm(d):A.p2(d.getDate())+'.'+A.p2(d.getMonth()+1)+', '+A.hm(d)};
 const cleanH=h=>A.clean?A.clean(h):esc(h);
 
@@ -3474,11 +3476,11 @@ function rooms(){const n=S.user,r=S.role,out=[];const add=(k,t,sub)=>out.push({k
   return out}
 const roomTitle=k=>k==='#staff'?'Müəllimlər otağı':k.slice(3)+' qrupu';
 function contacts(){const n=S.user,r=S.role,out=new Map();const add=(x,rl,sub)=>{if(x&&x!==n&&!out.has(x))out.set(x,{n:x,r:rl,sub:sub||''})};
-  if(r==='sagird'){A.myGroups(n).forEach(g=>add(g.t,'Müəllim',g.subj+' · '+g.id));A.creqs.filter(q=>q.s===n).forEach(q=>add(q.t,'Müəllim',q.subj));(A.fol||[]).filter(f=>f.s===n).forEach(f=>add(f.t,A.teachers.some(t=>t.n===f.t)?'Müəllim':A.ADMINS.includes(f.t)?'Admin':'Şagird','izləyirsiniz'));A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));
+  if(r==='sagird'){A.myGroups(n).forEach(g=>add(g.t,'Müəllim',g.subj+' · '+g.id));A.creqs.filter(q=>q.s===n).forEach(q=>add(q.t,'Müəllim',q.subj));(A.fol||[]).filter(f=>f.s===n).forEach(f=>add(f.t,A.teachers.some(t=>t.n===f.t)?'Müəllim':A.ADMINS.includes(f.t)?A.pubRole(f.t):'Şagird','izləyirsiniz'));A.ADMINS.forEach(a=>add(a,A.pubRole(a),''));
     /* classmates: only students of the same group */
     A.myGroups(n).forEach(g=>g.s.forEach(s=>{if(A.stuChatOk(n,s))add(s,'Şagird',g.id+' qrupu · sinif yoldaşı')}))}
-  else if(r==='muellim'){A.ADMINS.forEach(a=>add(a,'Admin','Saytın rəhbəri'));A.groups.filter(g=>g.t===n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu')));A.creqs.filter(q=>q.t===n).forEach(q=>add(q.s,'Şagird',q.course));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)))}
-  else if(r==='admin'){A.ADMINS.forEach(a=>add(a,'Admin','Admin'));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)));A.stus.forEach(s=>add(s.n,'Şagird',s.c))}
+  else if(r==='muellim'){A.ADMINS.forEach(a=>add(a,A.pubRole(a),''));A.groups.filter(g=>g.t===n).forEach(g=>g.s.forEach(s=>add(s,'Şagird',g.id+' qrupu')));A.creqs.filter(q=>q.t===n).forEach(q=>add(q.s,'Şagird',q.course));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)))}
+  else if(r==='admin'){A.ADMINS.forEach(a=>add(a,A.pubRole(a),''));A.teachers.forEach(t=>add(t.n,'Müəllim',A.tF(t)));A.stus.forEach(s=>add(s.n,'Şagird',s.c))}
   for(const id in A.dms){const c=A.dms[id];if(c.room)continue;if(c.a===n)add(c.b,roleOf(c.b));else if(c.b===n)add(c.a,roleOf(c.a))}
   return[...out.values()]}
 const conv=(a,b,make)=>{const id=A.convId(a,b);if(!A.dms[id]&&make)A.dms[id]={a,b,m:[],r:{}};return A.dms[id]};
@@ -5128,7 +5130,7 @@ const isAdm=n=>A.ADMINS.includes(n);
 const teacher=n=>A.teachers.find(t=>t.n===n);
 const student=n=>A.stus.find(s=>s.n===n);
 const exists=n=>isAdm(n)||!!teacher(n)||!!student(n);
-const roleOf=n=>isAdm(n)?'Admin':teacher(n)?'Müəllim':student(n)?'Şagird':'';
+const roleOf=n=>isAdm(n)?A.pubRole(n):teacher(n)?'Müəllim':student(n)?'Şagird':'';
 const subOf=n=>{const t=teacher(n);if(t)return A.tF(t);const s=student(n);return s?[s.c,s.fenn].filter(Boolean).join(' · '):''};
 const ava=(n,lg)=>{const ph=A.safeUrl((teacher(n)||student(n)||{}).ph);return`<span class="pava${lg?' lg':''}">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`};
 const nm=n=>`<button type="button" class="unm" data-uprof="${esc(n)}">${esc(n)}</button>${A.tick?A.tick(n):''}`;
@@ -5404,7 +5406,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 /* ========== head of one's own page: picture, followers, following, posts ========== */
 const fl=()=>A.fol||[];
 A.igHead=n=>{if(!n)return'';const o=teacher(n)||student(n)||{},ph=A.safeUrl(o.ph),ps=(A.posts||[]).filter(p=>p&&p.by===n&&!(A.isGone&&A.isGone(n))).length;
-  return`<div class="card ighead">${`<span class="pava lg">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`}<div style="min-width:0"><h3 style="margin:0"><span class="hnm">${esc(n)}</span>${A.tick?A.tick(n):''}</h3><span class="mini">${isAdm(n)?'Admin':teacher(n)?'Müəllim':'Şagird'}</span><div class="row start" style="margin-top:6px"><button type="button" class="btn s" data-uprof="${esc(n)}">👤 Profilim</button><button type="button" class="btn s ghost" data-usearch>🔍 Axtar</button></div></div>
+  return`<div class="card ighead">${`<span class="pava lg">${ph?`<img src="${ph}" alt="">`:esc(A.ini(n))}</span>`}<div style="min-width:0"><h3 style="margin:0"><span class="hnm">${esc(n)}</span>${A.tick?A.tick(n):''}</h3><span class="mini">${isAdm(n)?A.pubRole(n):teacher(n)?'Müəllim':'Şagird'}</span><div class="row start" style="margin-top:6px"><button type="button" class="btn s" data-uprof="${esc(n)}">👤 Profilim</button><button type="button" class="btn s ghost" data-usearch>🔍 Axtar</button></div></div>
   <div class="ust"><div data-ulist="followers" data-uof="${esc(n)}" role="button" tabindex="0"><b>${A.folCount(n,'t')}</b><span>izləyici</span></div><div data-ulist="following" data-uof="${esc(n)}" role="button" tabindex="0"><b>${A.folCount(n,'s')}</b><span>izlədiyim</span></div><div data-uprof="${esc(n)}" role="button" tabindex="0"><b>${ps}</b><span>paylaşım</span></div></div></div>`};
 /* teacher overview: the head, and what students think (without names) */
 const rateCard=tn=>{const rs=(A.rates||[]).filter(r=>r.t===tn);if(!rs.length)return`<div class="card"><h3>Şagirdlərin qiymətləndirməsi</h3><p class="empty">Hələ qiymət verilməyib.</p></div>`;
@@ -7207,7 +7209,7 @@ footer.band a:hover{color:var(--acc)!important}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pg&&!pg.hidden&&!(document.getElementById('mdl')||{}).classList?.contains('on')){if(history.state&&history.state.up)history.back();else close()}});
 
  /* ---------- search people ---------- */
- const people=()=>{const bans=new Set((A.bans||[]).filter(b=>b.del).map(b=>b.n));return[...A.teachers.map(t=>({n:t.n,u:t.u,r:isAdm(t.n)?'Admin':'Müəllim',x:(A.tF&&A.tF(t))||'',ph:t.ph})),...A.stus.map(s=>({n:s.n,u:s.u,r:s.c==='Bakalavr'?'Bakalavr':'Şagird',x:s.c&&s.c!=='Bakalavr'?s.c:'',ph:s.ph}))].filter(x=>x.n&&!bans.has(x.n)&&x.n!==S.user)};
+ const people=()=>{const bans=new Set((A.bans||[]).filter(b=>b.del).map(b=>b.n));return[...A.teachers.map(t=>({n:t.n,u:t.u,r:isAdm(t.n)?A.pubRole(t.n):'Müəllim',x:(A.tF&&A.tF(t))||'',ph:t.ph})),...A.stus.map(s=>({n:s.n,u:s.u,r:s.c==='Bakalavr'?'Bakalavr':'Şagird',x:s.c&&s.c!=='Bakalavr'?s.c:'',ph:s.ph}))].filter(x=>x.n&&!bans.has(x.n)&&x.n!==S.user)};
  const row=x=>{const ph=A.safeUrl&&A.safeUrl(x.ph);return`<li data-q="${esc((x.n+' '+(x.u||'')).toLowerCase())}"><button type="button" class="pres" data-uprof="${esc(x.n)}"><span class="pava">${ph?`<img src="${ph}" alt="">`:esc(A.ini?A.ini(x.n):x.n.slice(0,2))}</span><span><b>${esc(x.n)}${A.tick?A.tick(x.n):''}</b><small>${x.u?'@'+esc(x.u)+' · ':''}${x.r}${x.x?' · '+esc(x.x):''}</small></span></button></li>`};
  A.userSearch=()=>{const L=people().sort((a,b)=>a.n.localeCompare(b.n,'az'));
   A.upage('İstifadəçi axtar',`<div class="srch"><input id="pplQ" type="search" placeholder="Ad və ya @istifadəçi adı yazın…" autocomplete="off"><ul class="pres-l" id="pplL">${L.map(row).join('')}</ul><p class="mini" id="pplN" hidden>Heç kim tapılmadı.</p></div>`);
