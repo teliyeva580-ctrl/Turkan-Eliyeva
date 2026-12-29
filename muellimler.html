@@ -1704,7 +1704,7 @@ const up=async rows=>{if(putOK===false)return upOld(rows);
   catch(e){if(e&&e.status===404&&putOK!==true){putOK=false;return upOld(rows)}throw e}};
 const SB={tab:TABID,onRow:f=>rowSubs.push(f),upsert:up,
   /* call one of the project's Edge Functions (secrets stay on the server) */
-  fn:(name,body)=>fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+  fn:(name,body)=>fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({token:(()=>{try{return localStorage.getItem('osa_tok')||''}catch(e){return''}})(),...(body||{})})})
     .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||(r.status===404?'funksiya tapılmadı':'xəta '+r.status));e.status=r.status;throw e}return j}),
   live:()=>!!joined[T_DB],
   async loadColl(coll){const out=[];for(let off=0;;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=eq.'+enc(coll)+'&order=path.asc&limit=1000&offset='+off);
