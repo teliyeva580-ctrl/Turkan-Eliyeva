@@ -2,7 +2,7 @@
 <html lang="az" translate="no">
 <head>
 <meta charset="utf-8">
-<script>/* /sinaqlar, /muellimler, /kurslar, /tarifler, /elaqe: the same site opens with only that section */window.__qs=location.search;window.OSA_V=44;
+<script>/* /sinaqlar, /muellimler, /kurslar, /tarifler, /elaqe: the same site opens with only that section */window.__qs=location.search;window.OSA_V=45;
 (function(){if(!window.AbortController||!window.fetch)return;var f=window.fetch.bind(window),L=new Set(),hid=0;
 window.fetch=function(u,o){var s=String(u&&u.url||u);if(s.indexOf('/rest/v1/')<0||(o&&(o.signal||o.keepalive)))return f(u,o);var a=new AbortController(),x={a:a,t:Date.now()};L.add(x);
 var tm=setTimeout(function(){L.delete(x);a.abort()},/osa_put/.test(s)||/docs\?select/.test(s)?60000:30000);
@@ -1502,7 +1502,8 @@ A.grp=id=>A.groups.find(g=>g.id===id);
 A.myGroups=n=>A.groups.filter(g=>g.s.includes(n));
 A.phOf=n=>{const o=A.teachers.find(t=>t.n===n)||A.stus.find(s=>s.n===n);return o&&o.ph?A.safeUrl(o.ph):''};
 /* a lesson counts as live only from the moment the teacher opens it until it ends (or its time runs out) */
-A.isLive=l=>!!l&&l.st==='Canlı'&&!!l.ls&&Date.now()-l.ls<((+l.dur||90)+30)*60000;
+A.now=()=>Date.now()+(Math.abs(A.skew||0)>60000?A.skew:0);
+A.isLive=l=>!!l&&l.st==='Canlı'&&!!l.ls&&(!l.hb||A.now()-l.hb<360000)&&Date.now()-l.ls<((+l.dur||90)+30)*60000;
 A.lst=l=>A.isLive(l)?'Canlı':l&&l.st==='Canlı'?'Gözləyir':l?l.st:'';
 A.lessons=[{t:'10:00',g:'Fizika-1',st:'Bitib'},{t:'12:30',g:'İngilis-2',st:'Bitib'},{t:'15:00',g:'11-A',st:'Canlı'},{t:'17:00',g:'10-B',st:'Gözləyir'},{t:'19:00',g:'11-B',st:'Gözləyir'}];
 
@@ -1542,7 +1543,7 @@ A.reqs=[
  {id:'OSA-1043',s:'Fidan Cəfərova',w:'Elektron kitab (PDF): Riyaziyyat. Qəbul üçün test toplusu',m:14,t:'04.12, 12:05',st:'Gözləyir',bid:'b1'},
  {id:'OSA-1036',s:'Aysel Həsənova',w:'Elektron PDF: Triqonometriya: bütün düsturlar',m:3,t:'29.11, 17:40',st:'Təsdiqlənib',bid:'b4'},
  {id:'OSA-1038',s:'Aysel Həsənova',w:'Sınaq: Riyaziyyat: tam qəbul sınağı',m:8,t:'01.12, 09:05',st:'Təsdiqlənib',tid:'t4'}];
-A.mats=[{n:'Kvadrat tənliklər.pdf',g:'11-A',open:false,d:'02.12'},{n:'Triqonometriya qaydaları.pdf',g:'Hamı',open:true,d:'25.11'}];
+A.mats=[];
 A.results=[{w:'Aysel Həsənova',n:'Riyaziyyat: buraxılış sınağı №1',s:8,of:10,d:'28.11'}];
 /* lesson recordings; aj = Aysel's join time, null = did not come */
 A.recs=[
@@ -1616,10 +1617,11 @@ A.pw={};
 A.SB_URL='https://uzbthinqruqrgmbrhcjd.supabase.co';
 /* pictures from the file store may be drawn on the board and recorded: ask for them with CORS so the canvas stays readable */
 try{const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(v){if(typeof v==='string'&&v.startsWith(A.SB_URL+'/storage/')&&!this.crossOrigin)this.crossOrigin='anonymous';d.set.call(this,v)}})}catch(e){}A.SB_KEY='sb_publishable_0lHUwwkk29RmEfI02VpGZg_yufO5VFe';
-A.rpc=async(fn,args)=>{try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)return{ok:false,err:'net',status:r.status};return await r.json()}catch(e){return{ok:false,err:'net'}}};
+A.rpc=async(fn,args)=>{for(let i=0;;i++){const x=await A.rpc1(fn,args);if(i<3&&x&&x.err==='net'&&(x.status===500||x.status===503||x.status===429)){await new Promise(z=>setTimeout(z,600*(i+1)+Math.random()*400));continue}return x}};
+A.rpc1=async(fn,args)=>{try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{})});if(!r.ok)return{ok:false,err:'net',status:r.status};return await r.json()}catch(e){return{ok:false,err:'net'}}};
 A.tok=()=>{try{return localStorage.getItem('osa_tok')||''}catch(e){return''}};
 A.setTok=t=>{try{t?localStorage.setItem('osa_tok',t):localStorage.removeItem('osa_tok')}catch(e){}setTimeout(()=>A.privPull&&A.privPull(),200);setTimeout(()=>{A.dmOwn&&A.dmOwn();A.dmPull&&A.dmPull()},0)};
-A.pwErr=r=>!r?'Xəta baş verdi.':r.err==='net'?'Serverə qoşulmaq olmadı. İnterneti yoxlayıb yenidən cəhd edin.':r.err==='auth'?'Təhlükəsizlik üçün yenidən daxil olun (çıxış edib yenidən girin).':r.err==='short'?'Şifrə çox qısadır.':r.err==='exists'?'Bu hesabın artıq şifrəsi var.':r.err==='admin'?'Başqa rəhbərin şifrəsini dəyişmək olmaz.':r.err==='wrong'?'Şifrə yanlışdır.':r.err==='many'?'Bu cihazdan qısa vaxtda çox hesab açılıb. Bir dəqiqə sonra yenidən yoxlayın.':'Xəta baş verdi.';
+A.pwErr=r=>!r?'Xəta baş verdi.':r.err==='net'?(navigator.onLine===false?'İnternet yoxdur. Qoşulub yenidən cəhd edin.':'Server hazırda gec cavab verir. Bir neçə saniyə sonra yenidən basın.'):r.err==='auth'?'Təhlükəsizlik üçün yenidən daxil olun (çıxış edib yenidən girin).':r.err==='short'?'Şifrə çox qısadır.':r.err==='exists'?'Bu hesabın artıq şifrəsi var.':r.err==='admin'?'Başqa rəhbərin şifrəsini dəyişmək olmaz.':r.err==='wrong'?'Şifrə yanlışdır.':r.err==='many'?'Bu cihazdan qısa vaxtda çox hesab açılıb. Bir dəqiqə sonra yenidən yoxlayın.':'Xəta baş verdi.';
 
 A.adminRpc=async(fn,args)=>{const t=A.tok();if(!t){A.toast('Təhlükəsizlik üçün yenidən daxil olun.');return{ok:false,err:'auth'}}const r=await A.rpc(fn,{p_token:t,...args});if(r&&r.err==='auth')A.toast(A.pwErr(r));return r};
 A.journal=[{t:'04.12, 13:20',x:'Fidan Cəfərova Leyla Məmmədovaya kurs sorğusu göndərdi (Blok hazırlığı, Riyaziyyat)'},{t:'03.12, 20:15',x:'Samir Babayev müəllim kimi müraciət etdi (Kimya)'},{t:'03.12, 18:42',x:'Fidan Cəfərova şagird kimi qeydiyyatdan keçdi'}];
@@ -1736,13 +1738,13 @@ function connect(){try{ws=new WebSocket(SB_URL.replace('https','wss')+'/realtime
 
 /* ---- polling safety net: picks up anything the socket missed ---- */
 let polling=false;
-async function catchUp(){if(!since||polling)return;polling=true;try{
+async function catchUp(){if(!since||polling)return false;polling=true;let good=false;try{
     const from=new Date(new Date(since).getTime()-4000).toISOString();
     for(let off=0;off<20000;off+=1000){const rows=await rest('docs?select=path,coll,data,updated_at&coll=neq.osabig&updated_at=gt.'+enc(from)+'&order=updated_at.asc&limit=1000&offset='+off);
-      (rows||[]).forEach(onRow);if(!rows||rows.length<1000)break}}catch(e){}finally{polling=false}}
+      (rows||[]).forEach(onRow);if(!rows||rows.length<1000){good=true;break}}}catch(e){}finally{polling=false}return good}
 let liveUntil=0;
 /* the socket brings changes at once; polling is only a safety net, so it runs often only when the socket is down */
-let lastPoll=0,wsAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastPoll=Date.now();catchUp()}});addEventListener('pageshow',e=>{if(e.persisted)catchUp()});setInterval(()=>{const fast=liveUntil>Date.now()&&!LJ();if(fast||!joined[T_DB]||(document.visibilityState==='visible'&&Date.now()-lastPoll>(wsAt&&Date.now()-wsAt<3e5?15000:3900))){lastPoll=Date.now();catchUp()}},2500);
+let lastPoll=0,wsAt=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){lastPoll=Date.now();catchUp()}});addEventListener('pageshow',e=>{if(e.persisted)catchUp()});setInterval(()=>{const fast=liveUntil>Date.now()&&!LJ();if(!fast&&window.__ping&&Date.now()-window.__ping<20000)return;if(fast||!joined[T_DB]||(document.visibilityState==='visible'&&Date.now()-lastPoll>(wsAt&&Date.now()-wsAt<3e5?15000:3900))){lastPoll=Date.now();catchUp()}},2500);
 setInterval(()=>{if(liveUntil>Date.now()&&!LJ())catchUp()},1200);
 addEventListener('focus',catchUp);addEventListener('online',catchUp);
 
@@ -1770,9 +1772,10 @@ const SB={tab:TABID,onRow:f=>rowSubs.push(f),upsert:up,
   fn:(name,body)=>fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({token:(()=>{try{return localStorage.getItem('osa_tok')||''}catch(e){return''}})(),...(body||{})})})
     .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||(r.status===404?'funksiya tapılmadı':'xəta '+r.status));e.status=r.status;throw e}return j}),
   live:()=>!!joined[T_DB],
-  async loadColl(coll){const out=[],W=coll==='osai'?3:1,pg=off=>rest('docs?select=path,coll,data,updated_at&coll=eq.'+enc(coll)+'&order=path.asc&limit=1000&offset='+off);
+  async loadColl(coll){const out=[],W=1,pg=off=>rest('docs?select=path,coll,data,updated_at&coll=eq.'+enc(coll)+'&order=path.asc&limit=1000&offset='+off);
     for(let off=0;;off+=1000*W){const ps=await Promise.all(Array.from({length:W},(_,i)=>pg(off+i*1000)));let end=false;
       for(const rows of ps){(rows||[]).forEach(r=>{seenAt(r.updated_at);got.set(r.path,r.updated_at);out.push(r)});if(!rows||rows.length<1000)end=true}if(end)break}return out},
+  catchUp,
   /* look once more over the last half minute: what changed while the first load was on its way */
   /* after sleep the old line is dead although it looks open: a new one at once, and everything missed is asked for */
   wake(){const o=ws;if(o){o.onclose=o.onmessage=o.onerror=o.onopen=null;try{o.close()}catch(e){}for(const t in joined)joined[t]=false;jn.clear();clearInterval(hb);retry=0;ws=null;connect()}polling=false;return this.recheck()},
@@ -1995,8 +1998,8 @@ function rebuild(){const ks=[...dirty];dirty.clear();for(const k of ks){
   const v=build(k);const s=JSON.stringify(v,rep);if(s===cur)continue;applyKey(k,s);LS.set(k,last[k]);changed(k)}}
 /* status corner: saving / saved / offline */
 let sEl=null;function syncUI(){if(!sEl){sEl=document.createElement('div');sEl.id='syncSt';sEl.setAttribute('role','status');document.body.appendChild(sEl)}
-  const n=DBK.reduce((a,k)=>a+pend[k].size,0);sEl.className=!ready?'off':failN?'err':n?'busy':'ok';
-  sEl.textContent=!ready?'':failN?'⚠ Bağlantı yoxdur: dəyişikliklər bu cihazda gözləyir':n?'Saxlanılır…':'✓ Saxlanıldı';
+  const n=DBK.reduce((a,k)=>a+pend[k].size,0);const bad=failN>2||failN&&navigator.onLine===false;sEl.className=!ready?'off':bad?'err':n?'busy':'ok';
+  sEl.textContent=!ready?'':bad?(navigator.onLine===false?'⚠ İnternet yoxdur: dəyişikliklər bu cihazda gözləyir':'Server gec cavab verir: dəyişikliklər özü göndəriləcək'):n?'Saxlanılır…':'✓ Saxlanıldı';
   clearTimeout(sEl._t);if(ready&&!n&&!failN)sEl._t=setTimeout(()=>{sEl.className='ok gone'},2500)}
 A.syncPending=()=>DBK.reduce((a,k)=>a+pend[k].size,0);
 A.server=()=>ready;
@@ -2037,7 +2040,7 @@ A.server=()=>ready;
   const dmPull=async()=>{A.dmOwn();if(dmOld||dmBusy)return;const tk=A.tok&&A.tok();if(!tk)return;dmBusy=true;
     try{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/osa_dm_list`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:tk,p_since:dmSince})});
       if(r.status===404){dmOld=true;db.collection('osadm').onSnapshot(qs=>dmTake(qs.docs.map(d=>({id:d.id,data:d.data()}))),()=>{});return}
-      const x=await r.json();if(x&&x.ok&&A.tok()===tk&&whoNow()===dmMe){dmTake((x.rows||[]).map(w=>({id:w.path.slice(6),data:w.data})));if(x.now)dmSince=x.now}}catch(e){}finally{dmBusy=false}};
+      const x=await r.json();if(x&&x.ok&&A.tok()===tk&&whoNow()===dmMe){dmTake((x.rows||[]).map(w=>({id:w.path.slice(6),data:w.data})));if(x.now)dmSince=x.now;return true}}catch(e){}finally{dmBusy=false}};
   A.dmPull=dmPull;dmPull();
   /* closed fields and lists: asked from the server with the login token */
   let pvOld=false,pvBusy=false,pvSince=null,pvTok=null;
@@ -2054,7 +2057,7 @@ A.server=()=>ready;
       const got=new Map((x.priv||[]).map(w=>[w.path,w.f||{}]));
       for(const [path,f] of [...PRIV])if(!got.has(path)){PRIV.delete(path);retake(path,Object.keys(f))}
       for(const [path,f] of got){const o=PRIV.get(path);if(o&&JSON.stringify(o)===JSON.stringify(f))continue;PRIV.set(path,f);retake(path,o?Object.keys(o).filter(q=>!(q in f)):null)}}
-    catch(e){}finally{pvBusy=false}};
+    catch(e){return false}finally{pvBusy=false}return !!A.privAt&&Date.now()-A.privAt<3000};
   let vBusy=null,vTok=null;
   const vRetake=async path=>{const t=path.indexOf('~'),k=path.slice(5,t),id=decodeURIComponent(path.slice(t+1)),x=srv[k]&&srv[k].get(id);if(!x||x.del||x.j==null)return;
     try{const o=JSON.parse(x.j),fr=o.hk||hasAns(k,o);if(!isPaid(k,o)&&!(hOn&&fr))return;if(!VAULT.has(path)&&pend[k].has(id))return;await takeRow({path,own:1,data:{j:o.lk||o.hk?x.j:JSON.stringify(fr?bare(o):strip(k,o)),o:x.o}})}catch(e){}};
@@ -2069,14 +2072,28 @@ A.server=()=>ready;
       if(legacy.size&&(A.S.role==='admin'||A.S.role==='muellim')){for(const q of [...legacy]){const t=q.indexOf('~'),k=q.slice(5,t),id=decodeURIComponent(q.slice(t+1)),v=srv[k].get(id);legacy.delete(q);if(!v||v.del||v.j==null||pend[k].has(id))continue;
         const o=JSON.parse(v.j);if(o.lk||o.hk||(!hOn&&!isPaid(k,o))||(A.S.role!=='admin'&&o.by!==A.S.user))continue;pend[k].set(id,{j:v.j,o:v.o||0,b:v.j});savePend(k)}flushSoon()}}
     catch(e){}};
-  A.vaultPull=()=>vBusy||(vBusy=vaultRun().finally(()=>{vBusy=null}));A.vaultPull();setInterval(()=>{if(document.visibilityState==='visible')A.vaultPull()},30000);
+  A.vaultPull=()=>vBusy||(vBusy=vaultRun().finally(()=>{vBusy=null}));A.vaultPull();let vlAt=Date.now();setInterval(()=>{if(document.visibilityState==='visible'&&(!window.__ping||Date.now()-window.__ping>20000||Date.now()-vlAt>300000)){vlAt=Date.now();A.vaultPull()}},30000);
   /* the full copy of one test or book, asked for right now */
   /* the answers, given by the server after the written answers are handed in */
   A.testKey=async(id,ans)=>{const r=await fetch(`${A.SB_URL}/rest/v1/rpc/osa_test_key`,{method:'POST',headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:A.tok&&A.tok()||null,p_path:PATH('tests','i'+id),p_ans:ans})});
     if(!r.ok)throw new Error('net');const x=await r.json();if(!x||!x.ok)return{err:x&&x.err||'net'};let j=x.data.z?await gunz(x.data.z):x.data.j;if(typeof j==='string')j=JSON.parse(j);return{t:j}};
   A.unlock=async(k,id)=>{const g=()=>(A[k]||[]).find(x=>x.id===id);let o=g();if(!o||!(o.lk||o.hk))return o;A.toast('Yüklənir…');for(let i=0;i<3;i++){await A.vaultPull();await new Promise(z=>setTimeout(z,150));o=g();if(!o||!(o.lk||o.hk))return o}A.toast('Hələ açılmadı. İnterneti yoxlayıb bir neçə saniyə sonra yenidən basın.');return null};
-  A.privPull=privPull;A.privFull=()=>{pvSince=null;privPull()};setInterval(()=>{if(document.visibilityState==='visible')pvSince=null},120000);privPull();setInterval(()=>{if(document.visibilityState==='visible')privPull()},5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){privPull();dmPull()}});
-  addEventListener('focus',privPull);setInterval(()=>{if(document.visibilityState==='visible'||Math.random()<.25)dmPull()},3000);
+  A.privPull=privPull;A.privFull=()=>{pvSince=null;privPull()};setInterval(()=>{if(document.visibilityState==='visible'){pvSince=null;if(pgOk())privPull()}},900000);privPull();setInterval(()=>{if(document.visibilityState==='visible'&&!pgOk())privPull()},5000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){privPull();dmPull()}});
+  addEventListener('focus',privPull);setInterval(()=>{if(!pgOk()&&(document.visibilityState==='visible'||Math.random()<.25))dmPull()},3000);
+  /* ---- «is there anything new?»: one small question every few seconds; the lists are asked for only when the answer is yes ---- */
+  const pgS={a:null,c:null,d:null,tk:null};let pgBusy=false,pgOld=false,pgAt=0;
+  const pgOk=()=>!!window.__ping&&Date.now()-window.__ping<20000;
+  const ping=async(on)=>{if(pgOld||pgBusy&&on!==false)return;const tk=A.tok&&A.tok()||null,vis=document.visibilityState==='visible',me=A.S.user;pgBusy=true;pgAt=Date.now();
+    if(tk!==pgS.tk){pgS.tk=tk;pgS.c=pgS.d=null}
+    try{const hid=!!(me&&A.onHid&&A.onHid(me)),names=me&&vis&&A.canOn?[...new Set([...(A.fol||[]).filter(f=>f.s===me).map(f=>f.t),...(A.S.dm&&A.S.dm[0]!=='#'?[A.S.dm]:[])])].filter(n=>A.canOn(n)).slice(0,300):[];
+      const r=await fetch(`${A.SB_URL}/rest/v1/rpc/osa_ping`,{method:'POST',...(on===false?{keepalive:true}:{}),headers:{apikey:A.SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:tk,p_on:on===false?false:vis&&me&&!hid?true:null,p_hid:hid,p_names:names})});
+      if(r.status===404){pgOld=true;window.__ping=0;return}const x=await r.json();if(!x||!x.ok)return;window.__ping=Date.now();if(x.now)A.skew=Date.parse(x.now)-Date.now();
+      if(x.seen&&A.presIn)A.presIn(x.seen);if(on===false)return;
+      if(x.a!==pgS.a){if(pgS.a===null&&window.SB.live()){pgS.a=x.a}else if(await window.SB.catchUp())pgS.a=x.a}
+      if(tk){if(x.c!==pgS.c&&await privPull()){const f=pgS.c!==null;pgS.c=x.c;if(f)A.vaultPull()}if(x.d!==pgS.d&&await dmPull())pgS.d=x.d}
+    }catch(e){}finally{pgBusy=false}};
+  A.ping=ping;ping();setInterval(()=>{const gap=document.visibilityState!=='visible'?45000:pgOk()||!window.__ping?4000:8000;if(Date.now()-pgAt>=gap)ping()},1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ping();else ping(false)});addEventListener('pagehide',()=>ping(false));
   addEventListener('focus',dmPull);addEventListener('online',dmPull);
   dmPush()})();
 const dmRev={};let dmQ=Promise.resolve();
@@ -3426,7 +3443,7 @@ const SF={
   <div class="stats"><div class="stat"><b>${A.attT(st)}</b><span>davamiyyət${st.k?`: ${st.k} dərsdən ${st.a}`:''}</span></div><div class="stat"><b>${A.recs.filter(r=>!noV(r)&&gs.some(g=>g.id===r.g)).length}</b><span>dərs yazısı</span></div><div class="stat"><b>${gs.map(g=>g.id).join(', ')||'—'}</b><span>qrup</span></div><div class="stat"><b>${pr}</b><span>təsdiq gözləyən ödəniş</span></div></div>`},
  ders:()=>{const n=who(),rs=A.recs.filter(r=>A.myGroups(n).some(g=>g.id===r.g));return`<h2>Dərslərim və yazılar</h2><p class="mini">Bütün dərslərin yazısı burada qalır, gəlmədiyiniz dərslər də. 20 dəqiqədən çox gecikmə qayıb sayılır.</p><div class="card">${recList(rs,n)}</div>`},
  sinaq:()=>{const n=who();return`<h2>Sınaqlar</h2><div class="grid g5">${A.tests.filter(t=>t.pub).map(t=>{const ok=A.access(t,n),pe=A.pending(t,n);return`<div class="card hov"><div class="row start" style="margin-bottom:8px">${t.p?tg(A.money(t.p),'y'):tg('Pulsuz','g')}${t.p&&ok?tg('Açıqdır','g'):''}${pe?tg('Təsdiq gözləyir','y'):''}</div><h3>${esc(t.n)}</h3><p class="k">${A.qCount(t)} sual · ${t.dur} dəq · Müəllim: <b>${esc(t.by||'—')}</b></p>${S.role==='admin'?`<button class="btn s m" data-test="${t.id}">Başla</button>`:S.role!=='sagird'?'':pe?`<button class="btn s" disabled>${t.by&&!A.ADMINS.includes(t.by)?'Müəllim':'Rəhbərlik'} təsdiqləyəndə açılacaq</button>`:`<button class="btn s ${ok?'m':'y'}" data-test="${t.id}">${ok?'Başla':'Ödə və aç'}</button>`}</div>`}).join('')}</div>`},
- mat:()=>{const gs=A.myGroups(who()).map(g=>g.id),ms=A.mats.filter(m=>!m.lb&&(m.open||m.g==='Hamı'||gs.includes(m.g)));return`<h2>Materiallar</h2><div class="card">${tbl(['Fayl','Kimə','Tarix',''],ms.map(m=>`<tr><td><b>📄 ${esc(m.n)}</b></td><td>${esc(m.g)}</td><td>${m.d}</td><td>${A.safeUrl(m.url)?`<a class="btn s" href="${A.safeUrl(m.url)}" download="${esc(m.n)}" target="_blank" rel="noopener">Aç</a>`:'<button class="btn s" data-demo-mat>Aç</button>'}</td></tr>`))}</div>`},
+ mat:()=>{const gs=A.myGroups(who()).map(g=>g.id),ms=A.mats.filter(m=>!m.lb&&A.safeUrl(m.url)&&(m.open||m.g==='Hamı'||gs.includes(m.g)));return`<h2>Materiallar</h2><div class="card">${tbl(['Fayl','Kimə','Tarix',''],ms.map(m=>`<tr><td><b>📄 ${esc(m.n)}</b></td><td>${esc(m.g)}</td><td>${m.d}</td><td>${A.safeUrl(m.url)?`<a class="btn s" href="${A.safeUrl(m.url)}" download="${esc(m.n)}" target="_blank" rel="noopener">Aç</a>`:'<button class="btn s" data-demo-mat>Aç</button>'}</td></tr>`))}</div>`},
  odenis:()=>{const n=who(),gs=A.myGroups(n);return`<h2>Ödənişlər</h2>
   <div class="card"><h3>Sorğularım</h3>${tbl(['Kod','Nə üçün','Vaxt','Məbləğ, ₼','Status'],A.reqs.filter(r=>r.s===n).map(r=>`<tr><td class="code">${r.id}</td><td>${esc(r.w)}</td><td class="nw">${esc(r.t)}</td><td class="n">${A.money(r.m)}</td><td>${stTag(r.st)}</td></tr>`))}</div>`},
  netice:()=>`<h2>Nəticələrim</h2><div class="card">${tbl(['Sınaq','Tarix','Bal','Faiz','Həll'],A.results.filter(r=>r.w===who()).map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${r.d}</td><td>${A.resT(r)}${r.ng&&r.ng.l?`<br><span class="mini">${r.ng.w} səhv ${r.ng.l} bal apardı</span>`:''}</td><td>${r.of?Math.round(r.s*100/r.of):0}%</td><td class="nw">${r.st==='Yoxlanılır'?tg('Müəllim yoxlayır','y'):r.st==='Yoxlanıldı'?tg('Yoxlanıldı','g'):''}${r.sh&&r.sh.length?` <button class="btn s ghost" data-rview="${r.id}">Həllimə bax</button>`:''}</td></tr>`))}</div>`};
@@ -3448,6 +3465,7 @@ const keepJn=()=>{const l=A.lesOf(RM.g);if(!l||!A.isLive(l))return;const j={...(
 const sendPpl=()=>{if(RM&&isHost())keepJn();if(RM&&isHost())LV('ppl',{ppl:RM.ppl.map(p=>({n:p.n,late:p.late,j:p.j,out:p.out,hand:p.hand,cam:p.cam,mic:p.mic,real:p.real}))})};
 const anyReal=()=>RM&&(RM.remote||RM.ppl.some(p=>p.real));
 function sendState(){if(!RM||!isHost())return;LV('state',{rm:{name:RM.name,start:RM.start,dur:RM.dur,spen:RM.spen,pens:RM.pens||[],rec:RM.rec!==false,notes:RM.notes,chat:RM.chat.slice(-80),teacher:RM.teacher,ppl:RM.ppl.map(p=>({n:p.n,late:p.late,j:p.j,out:p.out,hand:p.hand,cam:p.cam,real:p.real}))},board:A.B.snapshot(),quiz:A.quizState?A.quizState():null,tool:A.toolState?A.toolState():null})}
+setInterval(()=>{if(!RM||curH!=='ders'||S.role==='sagird')return;const l=A.lesOf(RM.g);if(l&&l.st==='Canlı'&&(!l.hb||A.now()-l.hb>70000)){l.hb=A.now();A.save()}},15000);
 const hostOut=()=>{if(!RM)return;stopMedia();RM=null;A.B.onRec=null;A.B.reset();const v=cabOf(S.role);if(curH==='ders'){go(v);A.toast('Bu dərs başqa cihazdan bitirildi')}};
 A.onData(ks=>{if(!RM||!ks.includes('lessons')||curH==='ders-sagird'||!isHost())return;const l=A.lesOf(RM.g);if(l&&l.st==='Bitib'&&(l.ls||0)>=RM.start-5000)hostOut()});
 A.bus.on('lesson',(m,from)=>{
@@ -3524,10 +3542,12 @@ function startLesson(gid,student){const g=A.grp(gid);if(!g)return;S.group=gid;
       if(l&&A.isLive(l)){RM.start=l.ls;RM.dur=+l.dur||RM.dur;Object.entries(l.jn||{}).forEach(([n,at])=>{let p=RM.ppl.find(x=>x.n===n);if(!p)RM.ppl.push(p={n,cam:false,mic:false,hand:false,out:false,invited:true});p.at=at;p.j=p.late=Math.max(0,Math.round((at-l.ls)/60000))});RM.restoring=true;setTimeout(()=>{if(RM&&RM.restoring){RM.restoring=false;sendState()}},6000);setTimeout(()=>LV('askb'),400)}
       else{if(l){/* the last lesson was left without «Dərsi bitir»: its list of who came is not lost */
           if(l.st==='Canlı'&&l.ls&&Date.now()-l.ls>180000&&l.jn&&Object.keys(l.jn).length&&!A.recs.some(r=>r.g===gid&&+String(r.id).slice(1)>=l.ls)){const s0=new Date(l.ls);A.recs.unshift({id:'r'+(l.ls+1),g:gid,d:A.p2(s0.getDate())+'.'+A.p2(s0.getMonth()+1),wd:A.WD[s0.getDay()],t:'Dərs ('+A.hm(s0)+')',m:+l.dur||60,aj:A.hm(s0),ops:[],dur:3000,notes:[],chat:[],qz:[],vp:0,live:1,no:1,jn:Object.fromEntries(Object.entries(l.jn).map(([n,at])=>[n,A.hm(new Date(at))])),mem:g.s.slice()})}
-          }A.lessons=A.lessons.filter(x=>x.g!==gid);A.lessons.unshift({id:'L_'+gid,t:g.time||A.hm(new Date()),g:gid,st:'Canlı',ls:RM.start,dur:RM.dur});A.save();A.pushLesson&&A.pushLesson(g)}}}
+          }A.lessons=A.lessons.filter(x=>x.g!==gid);A.lessons.unshift({id:'L_'+gid,t:g.time||A.hm(new Date()),g:gid,st:'Canlı',ls:RM.start,hb:A.now(),dur:RM.dur});A.save();A.pushLesson&&A.pushLesson(g)}}}
   go(student?'ders-sagird':'ders');
   if(student)LV('hello',{n:S.user});else LV('open')}
-R.ders=()=>{if(!RM){const mg=S.role==='sagird'?A.myGroups(S.user):[];const g=S.role==='sagird'?(mg.find(x=>A.lessons.some(l=>l.g===x.id&&A.isLive(l)))||mg[0]):A.grp(S.group);if(!g){A.info('Dərs tapılmadı','<p>Qrupunuz yoxdur.</p>');go(cabOf(S.role));return}startLesson(g.id,curH==='ders-sagird');return}
+R.ders=()=>{if(!RM){const mg=S.role==='sagird'?A.myGroups(S.user):[];const g=S.role==='sagird'?(mg.find(x=>A.lessons.some(l=>l.g===x.id&&A.isLive(l)))||mg[0]):A.grp(S.group);if(!g){A.info('Dərs tapılmadı','<p>Qrupunuz yoxdur.</p>');go(cabOf(S.role));return}
+  if(!A.isLive(A.lesOf(g.id))){if(!A.dbReady&&(R._w=(R._w||0)+1)<20){setTimeout(()=>{if(!RM&&VIEW[curH]==='ders')R.ders()},500);return}R._w=0;go(cabOf(S.role));return}
+  R._w=0;startLesson(g.id,curH==='ders-sagird');return}
   const stu=curH==='ders-sagird';
   if(stu&&S.role==='sagird'&&!A.grp(RM.g).s.includes(S.user)){A.info('Giriş yoxdur','<p>Bu dərsə yalnız qrupun şagirdləri, müəllimi və rəhbərlik daxil ola bilər.</p>');go('sagird');return}
   $('#rName').textContent=RM.name;$('#rDur').value=RM.dur;recUI();A.B.can=!stu||penOf(S.user);A.B.nav=!stu;A.B.pens=()=>RM?RM.spen?'hamı':(RM.pens||[]).length||'':'';A.B.onView=stu?null:vwOut;
@@ -3877,12 +3897,13 @@ document.addEventListener('change',e=>{if(!e.target.matches||!e.target.matches('
   if(on){delete o.onh;A.save();A.presNow()}else{A.bus.emit('pres',{n:S.user,on:false,ts:0,hid:1});o.onh=1;A.save()}
   document.querySelectorAll('[data-onsw]').forEach(x=>x.checked=on);presRefresh();A.toast(on?'İzləyiciləriniz onlayn olduğunuzu görəcək':'Onlayn olduğunuz artıq heç kimə görünmür')});
 let presT=0,lastHi=0;
-const presSay=(on=true)=>{if(!S.user||!S.role||A.onHid(S.user))return;A.bus.emit('pres',{n:S.user,on,ts:Date.now()})};
+const presSay=(on=true)=>{if(!S.user||!S.role||A.onHid(S.user))return;if(window.__ping&&Date.now()-window.__ping<30000&&window.SB&&!window.SB.live())return;/* the server already knows */A.bus.emit('pres',{n:S.user,on,ts:Date.now()})};
 A.presNow=()=>{presSay(true);lastHi=Date.now()};
 A.bus.on('pres',d=>{if(!d||!d.n||d.n===S.user)return;const was=rawOn(d.n);if(d.hid)delete A.pres[d.n];else A.pres[d.n]={ts:Date.now(),on:d.on!==false};presSave();
   /* someone just came in: answer at once so they see us too (at most every 5 s) */
   if(d.on!==false&&!was&&Date.now()-lastHi>5000)A.presNow();
   if(was!==rawOn(d.n))presRefresh()});
+A.presIn=m=>{let ch=0;for(const n in m){const[s,on]=m[n],o=A.pres[n],was=rawOn(n),ts=Date.now()-s*1000;if(!on&&o&&o.on&&o.ts>ts+2000)continue;A.pres[n]={ts:on?Date.now()-Math.min(s,45)*(s>45?2:1)*1000:ts,on:!!on&&s<=45};if(A.pres[n].on!==was||!o||Math.abs(o.ts-A.pres[n].ts)>60000)ch=1}if(ch){presSave();presRefresh()}};
 setInterval(()=>{if(document.visibilityState!=='hidden')presSay(true)},PRES_EVERY);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')A.presNow()});
 addEventListener('pagehide',()=>presSay(false));
